@@ -157,9 +157,28 @@ assert.equal(canDoLatteArt({ warmMilk: 1, cocoa: 1 }), true);
 assert.equal(canDoLatteArt({ warmMilk: 2, espresso: 1 }), true);
 assert.equal(canDoLatteArt({ warmMilk: 1, matcha: 1 }), true);
 
-// 3. Puff no-espresso Easter egg (both standard and secret drinks)
-const puhOrder = generateOrder(1, 'sunny');
-assert.equal(puhOrder.guestId, 'puh');
+// 3. Family opening order (Anyutka #1 -> Mariyka #2 -> random #3+) & Puff no-espresso Easter egg
+const firstVisitor = generateOrder(1, 'sunny');
+assert.equal(firstVisitor.guestId, 'anyutka');
+assert.equal(firstVisitor.isHonoraryGuest, true);
+assert.equal(firstVisitor.drinkId, 'cocoa_marshmallow');
+
+const secondVisitor = generateOrder(2, 'sunny', firstVisitor.guestId);
+assert.equal(secondVisitor.guestId, 'mariyka');
+assert.equal(secondVisitor.isHonoraryGuest, true);
+assert.equal(secondVisitor.drinkId, 'vanilla_milk_cloud');
+
+const thirdVisitor = generateOrder(3, 'sunny', secondVisitor.guestId);
+assert.ok(REGULAR_GUEST_IDS.includes(thirdVisitor.guestId as (typeof REGULAR_GUEST_IDS)[number]));
+
+const puhOrder = {
+  id: 1,
+  guestId: 'puh' as const,
+  drinkId: 'cocoa_marshmallow' as const,
+  isCombo: false,
+  weatherAtArrival: 'sunny' as const,
+  serviceMode: 'dine-in' as const,
+};
 const puhEspressoCheck = validateOrder(
   puhOrder,
   { category: 'hot', ingredients: { espresso: 1 } },
@@ -187,19 +206,24 @@ for (let i = 0; i < 25; i++) {
 // 4. Take-away packaging enforcement
 const takeawayOrder = generateOrder(4, 'sunny');
 assert.equal(takeawayOrder.serviceMode, 'takeaway');
+const takeawayDrinkSample =
+  DRINK_RECIPES[takeawayOrder.drinkId as keyof typeof DRINK_RECIPES].sampleDrink;
+const takeawayPastrySample = takeawayOrder.pastryId
+  ? PASTRY_RECIPES[takeawayOrder.pastryId].expected
+  : null;
 const unpackedRes = validateOrder(
   takeawayOrder,
-  DRINK_RECIPES.kids_mojito.sampleDrink,
-  null
+  takeawayDrinkSample,
+  takeawayPastrySample
 );
 assert.equal(unpackedRes.ok, false);
 const packedRes = validateOrder(
   takeawayOrder,
   {
-    ...DRINK_RECIPES.kids_mojito.sampleDrink,
+    ...takeawayDrinkSample,
     takeaway: { stickers: [], wishText: 'Гарного дня!' },
   },
-  null
+  takeawayPastrySample
 );
 assert.equal(packedRes.ok, true);
 

@@ -984,25 +984,27 @@ export function generateOrder(
     };
   }
 
-  // Friendly opening pair: simple single dine-in drinks
+  // Warm family opening pair: first café owner Anyutka (#1), then little sister Mariyka (#2)!
   if (orderNumber === 1) {
     return {
       id: 1,
-      guestId: 'puh',
+      guestId: 'anyutka',
       drinkId: 'cocoa_marshmallow',
       isCombo: false,
       weatherAtArrival: weather,
       serviceMode: 'dine-in',
+      isHonoraryGuest: true,
     };
   }
   if (orderNumber === 2) {
     return {
       id: 2,
-      guestId: 'sofiya',
-      drinkId: 'americano',
+      guestId: 'mariyka',
+      drinkId: 'vanilla_milk_cloud',
       isCombo: false,
       weatherAtArrival: weather,
       serviceMode: 'dine-in',
+      isHonoraryGuest: true,
     };
   }
 
@@ -1012,52 +1014,7 @@ export function generateOrder(
       ? 'takeaway'
       : 'dine-in';
 
-  // Orders 3–6 showcase all remaining characters & features smoothly
-  if (orderNumber === 3) {
-    return {
-      id: 3,
-      guestId: 'persyk',
-      drinkId: 'cappuccino_cinnamon',
-      pastryId: 'warm_croissant',
-      isCombo: true,
-      weatherAtArrival: weather,
-      serviceMode: 'dine-in',
-      wantsLatteArt: true,
-    };
-  }
-  if (orderNumber === 4) {
-    return {
-      id: 4,
-      guestId: 'miya',
-      drinkId: 'kids_mojito',
-      isCombo: false,
-      weatherAtArrival: weather,
-      serviceMode: 'takeaway',
-    };
-  }
-  if (orderNumber === 5) {
-    return {
-      id: 5,
-      guestId: 'luna',
-      drinkId: 'strawberry_milkshake',
-      pastryId: 'chocolate_cookie',
-      isCombo: true,
-      weatherAtArrival: weather,
-      serviceMode: 'dine-in',
-    };
-  }
-  if (orderNumber === 6) {
-    return {
-      id: 6,
-      guestId: 'marsel',
-      drinkId: 'latte',
-      isCombo: false,
-      weatherAtArrival: weather,
-      serviceMode: 'dine-in',
-      wantsLatteArt: true,
-    };
-  }
-
+  // From Order #3 onward: full random rotation across all 9 animal friends + living events + periodic family visits!
   // 3b. Living Friendship Events (Cross-guest secret gifts & cozy mood riddles!)
   if (livingFriendship) {
     const livingEvent = resolveNextLivingEvent(
@@ -1353,8 +1310,11 @@ export function buildOrderGreeting(
     return `Я вже знаю про ваш секретний «${drinkName}»! Приготуєш мені його?`;
   }
 
-  // Take-away greeting
+  // Take-away greeting (mentions combo pastry/pizza when present!)
   if (order.serviceMode === 'takeaway') {
+    if (order.pastryId) {
+      return `Ой, дуже поспішаю! Зроби, будь ласка, мені «${drinkName}» із собою (зі стікером!) та «${PASTRY_RECIPES[order.pastryId].name}»!`;
+    }
     return `Ой, дуже поспішаю! Зроби, будь ласка, мені «${drinkName}» із собою — і наклей гарний стікер на стаканчик!`;
   }
 
@@ -1418,7 +1378,7 @@ export function buildOrderGreeting(
     guest.favoriteDrinks.includes(order.drinkId);
 
   let base: string;
-  if (!isSignatureDrink && order.id >= 7) {
+  if (!isSignatureDrink && order.id >= 3) {
     const intro = guest.greetings[order.id % guest.greetings.length];
     base = order.pastryId
       ? `${intro} Сьогодні хочу спробувати «${drinkName}» та «${PASTRY_RECIPES[order.pastryId].name}»!`
