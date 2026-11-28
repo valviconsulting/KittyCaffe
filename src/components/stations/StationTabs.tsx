@@ -3,6 +3,7 @@ import React from 'react';
 import { DAY_THEMES } from '../../data/days';
 import type {
   DayProgressState,
+  LunaStarlightStoryState,
   PuhBirthdayStoryState,
   RecipeMysteryStoryState,
   StationTab,
@@ -17,6 +18,7 @@ interface StationTabsProps {
   dayProgress: DayProgressState;
   puhBirthday?: PuhBirthdayStoryState;
   recipeMystery?: RecipeMysteryStoryState;
+  lunaStarlight?: LunaStarlightStoryState;
   unreadLettersCount?: number;
   onSelectTab: (tab: StationTab) => void;
   onToggleOpen: () => void;
@@ -61,6 +63,7 @@ export const StationTabs: React.FC<StationTabsProps> = ({
   dayProgress,
   puhBirthday,
   recipeMystery,
+  lunaStarlight,
   unreadLettersCount = 0,
   onSelectTab,
   onToggleOpen,
@@ -70,6 +73,7 @@ export const StationTabs: React.FC<StationTabsProps> = ({
   const servedToday = dayProgress.guestsServedToday.length;
   const isBirthdayActive = puhBirthday?.status === 'active';
   const isMysteryActive = recipeMystery?.status === 'active';
+  const isStarlightActive = lunaStarlight?.status === 'active';
 
   return (
     <nav
@@ -188,6 +192,13 @@ export const StationTabs: React.FC<StationTabsProps> = ({
             >
               💌
             </span>
+          ) : isStarlightActive ? (
+            <span
+              aria-hidden="true"
+              className="absolute -right-0.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#7A5BB5] px-1 text-[9px] font-bold text-white ring-2 ring-[#E5CEAB]"
+            >
+              🌟
+            </span>
           ) : isMysteryActive ? (
             <span
               aria-hidden="true"
@@ -197,7 +208,13 @@ export const StationTabs: React.FC<StationTabsProps> = ({
             </span>
           ) : null}
           <span aria-hidden="true" className="text-xs sm:text-sm leading-none">
-            {isMysteryActive ? '🔍' : isBirthdayActive ? '🎂' : '📖'}
+            {isStarlightActive
+              ? '🌟'
+              : isMysteryActive
+                ? '🔍'
+                : isBirthdayActive
+                  ? '🎂'
+                  : '📖'}
           </span>
           <span className="sm:hidden tabular-nums">
             Д{dayProgress.dayNumber}·{servedToday}/{dayProgress.guestsTarget}

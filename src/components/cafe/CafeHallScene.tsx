@@ -16,11 +16,16 @@ import {
   MYSTERY_DAY1_CHOICES,
   MYSTERY_DAY2_CHOICES,
 } from '../../data/recipeMystery';
+import {
+  STARLIGHT_DAY1_CHOICES,
+  STARLIGHT_DAY2_CHOICES,
+} from '../../data/starlightStory';
 import type {
   BirthdayThemeId,
   CafeDecorId,
   GuestEmotion,
   GuestId,
+  LunaStarlightStoryState,
   MarzipanEquipped,
   MysteryDay1ChoiceId,
   MysteryDay2ChoiceId,
@@ -31,6 +36,8 @@ import type {
   RareStickerId,
   RecipeMysteryStoryState,
   SecretDrinkRecipe,
+  StarlightDay1ChoiceId,
+  StarlightDay2ChoiceId,
   StationTab,
   WallArtState,
   WeatherType,
@@ -42,6 +49,7 @@ import {
   CatWallClockSvg,
   DaisyVaseSvg,
   GoldenRecipeBookCounterSvg,
+  LunaTelescopeCounterSvg,
   MusicBoxCounterSvg,
   SouvenirSvg,
   TwinkleStarsGarlandSvg,
@@ -88,9 +96,12 @@ interface CafeHallSceneProps {
   birthdayDecor?: { theme: BirthdayThemeId; level: 1 | 2 | 3 } | null;
   puhBirthday?: PuhBirthdayStoryState;
   recipeMystery?: RecipeMysteryStoryState;
+  lunaStarlight?: LunaStarlightStoryState;
+  starfallActive?: boolean;
   ambientObservation?: string | null;
   unreadLettersCount?: number;
   canOfferMysteryInvite?: boolean;
+  canOfferStarlightInvite?: boolean;
   wallArt?: WallArtState;
   guidedHint?: GuidedHintState | null;
   hintsActive?: boolean;
@@ -98,8 +109,11 @@ interface CafeHallSceneProps {
   onOpenHowToPlay?: () => void;
   onOpenStoryHub?: (tab?: DayJournalTab) => void;
   onOpenMysteryModal?: (mode: 'intro' | 'clues' | 'solved') => void;
+  onOpenStarlightModal?: (mode: 'intro' | 'keepsake') => void;
   onSelectMysteryDay1Choice?: (choice: MysteryDay1ChoiceId) => void;
   onSelectMysteryDay2Choice?: (choice: MysteryDay2ChoiceId) => void;
+  onSelectStarlightDay1Choice?: (choice: StarlightDay1ChoiceId) => void;
+  onSelectStarlightDay2Choice?: (choice: StarlightDay2ChoiceId) => void;
   onPetMarzipan: () => void;
   onOpenMarzipanCare?: () => void;
   onOpenWallArt?: () => void;
@@ -141,9 +155,12 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
   birthdayDecor = null,
   puhBirthday,
   recipeMystery,
+  lunaStarlight,
+  starfallActive = false,
   ambientObservation = null,
   unreadLettersCount = 0,
   canOfferMysteryInvite = false,
+  canOfferStarlightInvite = false,
   wallArt,
   guidedHint = null,
   hintsActive = false,
@@ -151,8 +168,11 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
   onOpenHowToPlay,
   onOpenStoryHub,
   onOpenMysteryModal,
+  onOpenStarlightModal,
   onSelectMysteryDay1Choice,
   onSelectMysteryDay2Choice,
+  onSelectStarlightDay1Choice,
+  onSelectStarlightDay2Choice,
   onPetMarzipan,
   onOpenMarzipanCare,
   onOpenWallArt,
@@ -184,6 +204,9 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
   const showGoldenBookSouvenir = Boolean(
     recipeMystery?.status === 'completed' && recipeMystery.showCounterSouvenir
   );
+  const showTelescopeSouvenir = Boolean(
+    lunaStarlight?.status === 'completed' && lunaStarlight.showTelescope
+  );
   const needsMysteryDay1Choice = Boolean(
     !isHappy &&
       order.mysteryRole === 'mystery_day1_marsel' &&
@@ -196,7 +219,23 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
       recipeMystery?.status === 'active' &&
       !recipeMystery.day2Choice
   );
-  const isWaitingForChoice = needsMysteryDay1Choice || needsMysteryDay2Choice;
+  const needsStarlightDay1Choice = Boolean(
+    !isHappy &&
+      order.starlightRole === 'starlight_day1_luna' &&
+      lunaStarlight?.status === 'active' &&
+      !lunaStarlight.day1Choice
+  );
+  const needsStarlightDay2Choice = Boolean(
+    !isHappy &&
+      order.starlightRole === 'starlight_day2_miya' &&
+      lunaStarlight?.status === 'active' &&
+      !lunaStarlight.day2Choice
+  );
+  const isWaitingForChoice =
+    needsMysteryDay1Choice ||
+    needsMysteryDay2Choice ||
+    needsStarlightDay1Choice ||
+    needsStarlightDay2Choice;
 
   const unlockedFriendSouvenirs = REGULAR_GUEST_IDS.filter(
     (id) => (friendship[id] ?? 0) >= BEST_FRIEND_THRESHOLD
@@ -286,6 +325,47 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
         </div>
       )}
 
+      {/* Live Interactive Starlight Night Choices (Chapter 3, Day 1 & Day 2) */}
+      {needsStarlightDay1Choice && onSelectStarlightDay1Choice && (
+        <div
+          data-starlight-choices="day1"
+          className="relative z-10 mt-1.5 flex flex-wrap gap-1.5"
+        >
+          {STARLIGHT_DAY1_CHOICES.map((ch) => (
+            <button
+              key={ch.id}
+              type="button"
+              data-starlight-choice={ch.id}
+              onClick={() => onSelectStarlightDay1Choice(ch.id)}
+              className="inline-flex min-h-[30px] items-center gap-1 rounded-xl border-2 border-[#8D71BF] border-b-[3px] bg-gradient-to-b from-[#F8F3FE] to-[#E4D5FA] px-2.5 py-0.5 text-[10.5px] sm:text-[11px] font-bold text-[#452870] shadow-2xs transition-transform hover:scale-[1.02] active:translate-y-[1px]"
+            >
+              <span aria-hidden="true">{ch.emoji}</span>
+              <span>{ch.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {needsStarlightDay2Choice && onSelectStarlightDay2Choice && (
+        <div
+          data-starlight-choices="day2"
+          className="relative z-10 mt-1.5 flex flex-wrap gap-1.5"
+        >
+          {STARLIGHT_DAY2_CHOICES.map((ch) => (
+            <button
+              key={ch.id}
+              type="button"
+              data-starlight-choice={ch.id}
+              onClick={() => onSelectStarlightDay2Choice(ch.id)}
+              className="inline-flex min-h-[30px] items-center gap-1 rounded-xl border-2 border-[#8D71BF] border-b-[3px] bg-gradient-to-b from-[#F8F3FE] to-[#E4D5FA] px-2.5 py-0.5 text-[10.5px] sm:text-[11px] font-bold text-[#452870] shadow-2xs transition-transform hover:scale-[1.02] active:translate-y-[1px]"
+            >
+              <span aria-hidden="true">{ch.emoji}</span>
+              <span>{ch.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {!isHappy ? (
         isWaitingForChoice ? null : (
         <div className="relative z-10 mt-1.5 flex flex-col gap-1">
@@ -325,6 +405,18 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
                     {order.birthdayStoryRole === 'finale_party'
                       ? 'День народження Пуха!'
                       : 'Свято Пуха'}
+                  </span>
+                )}
+
+                {order.starlightRole && (
+                  <span
+                    data-starlight-badge="true"
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#8E70C2] bg-[#F3ECFD] px-2 py-0.5 text-[10px] sm:text-[11px] font-bold text-[#492D73]"
+                  >
+                    🌟{' '}
+                    {order.starlightRole === 'starlight_day3_finale'
+                      ? 'Вечір Зорепаду!'
+                      : 'Зоряна ніч Луни'}
                   </span>
                 )}
 
@@ -380,7 +472,9 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
                       ? 'border-[#C6892C] bg-[#FFF0BE] text-[#5C3406]'
                       : order.isMoodRiddle
                         ? 'border-[#9B7AC4] bg-[#F3EAFB] text-[#4A2B72]'
-                        : isSecretOrder || order.drinkId === 'golden_cocoa'
+                        : isSecretOrder ||
+                            order.drinkId === 'golden_cocoa' ||
+                            order.drinkId === 'starlight_cocktail'
                           ? 'border-[#D9A143] bg-[#FFF4D6] text-[#6C420C]'
                           : 'border-[#DFBE97] bg-[#FBF0DE] text-[#664128]'
                   }`}
@@ -392,11 +486,13 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
                         ? '✨'
                         : isSecretOrder
                           ? (order.secretDrink?.icon ?? '⭐')
-                          : order.drinkId === 'golden_cocoa'
-                            ? '⭐'
-                            : drinkTab === 'hot'
-                              ? '☕'
-                              : '🍹'}
+                          : order.drinkId === 'starlight_cocktail'
+                            ? '🌟'
+                            : order.drinkId === 'golden_cocoa'
+                              ? '⭐'
+                              : drinkTab === 'hot'
+                                ? '☕'
+                                : '🍹'}
                   </span>
                   <span>
                     {order.mysteryRole === 'mystery_day3_finale'
@@ -491,7 +587,8 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
                 <span>
                   {isSecretOrder
                     ? `Напій дня (+${order.isCombo ? 40 : 25} 🐟)`
-                    : order.drinkId === 'golden_cocoa'
+                    : order.drinkId === 'golden_cocoa' ||
+                        order.drinkId === 'starlight_cocktail'
                       ? `Легендарний напій (+${order.isCombo ? 40 : 25} 🐟)`
                       : order.isCombo
                         ? 'Комбо (+30 🐟)'
@@ -568,6 +665,7 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
           guestsTarget={guestsTarget}
           isLateAfternoon={isLateAfternoon}
           isDayComplete={isDayComplete}
+          starfallActive={starfallActive}
         />
 
         {/* Seamless top plaster fade on portrait phones so upper speech-bubble area melts gently into the café wall */}
@@ -649,40 +747,67 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
             className={`relative flex items-center gap-1.5 rounded-xl border-[1.5px] px-2.5 py-1 text-left shadow-[0_3px_10px_rgba(48,28,14,0.22)] backdrop-blur-[2px] ${
               unreadLettersCount > 0
                 ? 'border-[#D87E9C] bg-[#FFF2F6]/92 text-[#7A2843]'
-                : recipeMystery?.status === 'active'
-                  ? 'border-[#CFA044] bg-[#FFF6DA]/92 text-[#5D3507]'
-                  : 'border-[#C8A170] bg-[#FAF0DC]/90 text-[#5A3E32]'
+                : lunaStarlight?.status === 'active'
+                  ? 'border-[#8F72C4] bg-[#F4EEFD]/92 text-[#482C72]'
+                  : recipeMystery?.status === 'active'
+                    ? 'border-[#CFA044] bg-[#FFF6DA]/92 text-[#5D3507]'
+                    : 'border-[#C8A170] bg-[#FAF0DC]/90 text-[#5A3E32]'
             }`}
           >
             <span className="text-sm leading-none" aria-hidden="true">
               {unreadLettersCount > 0
                 ? '💌'
-                : recipeMystery?.status === 'active'
-                  ? '🔍'
-                  : puhBirthday?.status === 'active'
-                    ? '🎂'
-                    : '📖'}
+                : lunaStarlight?.status === 'active'
+                  ? '🌟'
+                  : recipeMystery?.status === 'active'
+                    ? '🔍'
+                    : puhBirthday?.status === 'active'
+                      ? '🎂'
+                      : '📖'}
             </span>
             <div className="leading-tight">
               <span className="block text-[8.5px] font-bold uppercase tracking-wider opacity-80">
                 {unreadLettersCount > 0
                   ? `Пошта: +${unreadLettersCount} нових`
-                  : recipeMystery?.status === 'active'
-                    ? `Глава 2 • День ${recipeMystery.stageDay}/3`
-                    : puhBirthday?.status === 'active'
-                      ? `Глава 1 • День ${puhBirthday.stageDay}/3`
-                      : 'Історії та пошта'}
+                  : lunaStarlight?.status === 'active'
+                    ? `Глава 3 • День ${lunaStarlight.stageDay}/3`
+                    : recipeMystery?.status === 'active'
+                      ? `Глава 2 • День ${recipeMystery.stageDay}/3`
+                      : puhBirthday?.status === 'active'
+                        ? `Глава 1 • День ${puhBirthday.stageDay}/3`
+                        : 'Історії та пошта'}
               </span>
               <span className="block text-[10.5px] font-bold leading-none mt-0.5">
                 {unreadLettersCount > 0
                   ? 'Прочитати листи →'
-                  : recipeMystery?.status === 'active'
-                    ? `Підказки: ${recipeMystery.discoveredClues.length}/3`
-                    : puhBirthday?.status === 'active'
-                      ? 'Свято Пуха'
-                      : 'Книга Історій →'}
+                  : lunaStarlight?.status === 'active'
+                    ? 'Зоряна ніч Луни'
+                    : recipeMystery?.status === 'active'
+                      ? `Підказки: ${recipeMystery.discoveredClues.length}/3`
+                      : puhBirthday?.status === 'active'
+                        ? 'Свято Пуха'
+                        : 'Книга Історій →'}
               </span>
             </div>
+          </motion.button>
+        )}
+
+        {canOfferStarlightInvite && onOpenStarlightModal && (
+          <motion.button
+            type="button"
+            data-hall-starlight-invite="true"
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenStarlightModal('intro');
+            }}
+            className="flex items-center gap-1.5 rounded-xl border-2 border-[#8D71BF] bg-gradient-to-r from-[#F4EEFD] to-[#E5D7FA] px-2.5 py-1 text-left text-[10.5px] font-bold text-[#462A70] shadow-sm"
+          >
+            <span aria-hidden="true">🌟</span>
+            <span>Луна кличе на Зорепад!</span>
           </motion.button>
         )}
 
@@ -821,9 +946,31 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
           }}
           aria-label="Золота книга рецептів «Мур-Лате»"
           title="Золота книга рецептів «Мур-Лате» — натисни, щоб переглянути пам’ятну картку!"
-          className="hidden sm:flex absolute bottom-7 lg:bottom-8 right-[27%] xl:right-[25.5%] z-20 items-center justify-center rounded-xl focus:outline-none"
+          className="hidden sm:flex absolute bottom-7 lg:bottom-8 right-[27%] xl:right-[25.5%] z-[25] items-center justify-center rounded-xl focus:outline-none"
         >
-          <GoldenRecipeBookCounterSvg className="h-10 w-12 drop-shadow-[0_3px_5px_rgba(70,40,18,0.32)]" />
+          <GoldenRecipeBookCounterSvg className="pointer-events-none h-10 w-12 drop-shadow-[0_3px_5px_rgba(70,40,18,0.32)]" />
+        </motion.button>
+      )}
+
+      {/* Clickable Chapter 3 Trophy: Luna's Brass Telescope on right counter beside Music Box */}
+      {showTelescopeSouvenir && (
+        <motion.button
+          type="button"
+          data-luna-telescope-souvenir="true"
+          whileHover={{ scale: 1.08 }}
+          whileTap={{ scale: 0.92 }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenStarlightModal?.('keepsake');
+          }}
+          aria-label="Латунний телескоп Лисички Луни"
+          title="Латунний телескоп Луни — натисни, щоб увімкнути Зорепад або відкрити листівку!"
+          className="hidden sm:flex absolute bottom-7 lg:bottom-8 right-[14.8%] xl:right-[14.2%] z-[25] items-center justify-center rounded-xl focus:outline-none"
+        >
+          <LunaTelescopeCounterSvg
+            starfallOn={starfallActive}
+            className="pointer-events-none h-11 w-11 drop-shadow-[0_3px_5px_rgba(62,36,24,0.34)]"
+          />
         </motion.button>
       )}
 
@@ -842,18 +989,32 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
               ? 'Музична скринька грає! Натисни, щоб поставити на паузу.'
               : 'Музична скринька на паузі. Натисни, щоб увімкнути затишну мелодію!'
           }
-          className="hidden sm:flex absolute bottom-7 lg:bottom-8 right-[21%] xl:right-[20%] z-20 items-center justify-center rounded-xl focus:outline-none"
+          className="hidden sm:flex absolute bottom-7 lg:bottom-8 right-[21%] xl:right-[20%] z-[25] items-center justify-center rounded-xl focus:outline-none"
         >
           <MusicBoxCounterSvg
             isPlaying={musicBoxPlaying && !muted}
-            className="h-10 w-12 drop-shadow-[0_3px_4px_rgba(70,40,18,0.3)]"
+            className="pointer-events-none h-10 w-12 drop-shadow-[0_3px_4px_rgba(70,40,18,0.3)]"
           />
         </motion.button>
       )}
 
-      {/* PORTRAIT PHONE (<640px) Top Row: Speech Bubble + compact Story Invite chip when Chapter 2 awaits */}
+      {/* PORTRAIT PHONE (<640px) Top Row: Speech Bubble + compact Story Invite chip when Chapter 2 or 3 awaits */}
       <div className="relative z-20 w-full max-w-[368px] mx-auto sm:hidden space-y-1">
         {speechBubbleContent}
+        {isMobileOpenCafe && canOfferStarlightInvite && onOpenStarlightModal && (
+          <button
+            type="button"
+            data-mobile-starlight-invite="true"
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenStarlightModal('intro');
+            }}
+            className="mx-auto flex items-center gap-1.5 rounded-full border-2 border-[#8D71BF] bg-gradient-to-r from-[#F4EEFD] to-[#E4D5FA] px-3 py-0.5 text-[10.5px] font-bold text-[#462A70] shadow-xs"
+          >
+            <span aria-hidden="true">🌟</span>
+            <span>Нова пригода: Зоряна ніч Луни! →</span>
+          </button>
+        )}
         {isMobileOpenCafe && canOfferMysteryInvite && onOpenMysteryModal && (
           <button
             type="button"

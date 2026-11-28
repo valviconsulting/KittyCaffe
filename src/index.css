@@ -403,6 +403,24 @@
   }
 }
 
+@keyframes shooting-star {
+  0%, 62% {
+    transform: translate3d(-6px, -4px, 0) scale(0.7);
+    opacity: 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  88% {
+    transform: translate3d(12px, 8px, 0) scale(1);
+    opacity: 0.88;
+  }
+  100% {
+    transform: translate3d(17px, 11px, 0) scale(0.7);
+    opacity: 0;
+  }
+}
+
 @keyframes heart-rise {
   0% {
     transform: translate3d(0, 12px, 0) scale(0.55);
@@ -436,6 +454,10 @@
 .animate-lamp-pulse {
   animation: lamp-filament-pulse 4.4s ease-in-out infinite;
 }
+.animate-shooting-star {
+  animation: shooting-star 5s ease-out infinite;
+  will-change: transform, opacity;
+}
 .animate-heart-rise {
   animation: heart-rise 1.45s ease-out infinite;
   will-change: transform, opacity;
@@ -447,6 +469,7 @@
   .animate-marzipan-breathe,
   .animate-marzipan-stretch,
   .animate-lamp-pulse,
+  .animate-shooting-star,
   .animate-heart-rise,
   .animate-sun-shimmer,
   .animate-mote,

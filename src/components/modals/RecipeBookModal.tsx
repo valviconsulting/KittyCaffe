@@ -20,6 +20,7 @@ interface RecipeBookModalProps {
   secretDrink: SecretDrinkRecipe | null;
   unlockedRecipes?: UnlockableRecipeId[];
   goldenCocoaUnlocked?: boolean;
+  starlightCocktailUnlocked?: boolean;
   onClose: () => void;
   onOpenSecretCreator: () => void;
 }
@@ -30,6 +31,7 @@ export const RecipeBookModal: React.FC<RecipeBookModalProps> = ({
   secretDrink,
   unlockedRecipes = [],
   goldenCocoaUnlocked = false,
+  starlightCocktailUnlocked = false,
   onClose,
   onOpenSecretCreator,
 }) => {
@@ -41,6 +43,7 @@ export const RecipeBookModal: React.FC<RecipeBookModalProps> = ({
           secretDrink={secretDrink}
           unlockedRecipes={unlockedRecipes}
           goldenCocoaUnlocked={goldenCocoaUnlocked}
+          starlightCocktailUnlocked={starlightCocktailUnlocked}
           onClose={onClose}
           onOpenSecretCreator={onOpenSecretCreator}
         />
@@ -54,6 +57,7 @@ const RecipeBookModalInner: React.FC<{
   secretDrink: SecretDrinkRecipe | null;
   unlockedRecipes: UnlockableRecipeId[];
   goldenCocoaUnlocked: boolean;
+  starlightCocktailUnlocked: boolean;
   onClose: () => void;
   onOpenSecretCreator: () => void;
 }> = ({
@@ -61,6 +65,7 @@ const RecipeBookModalInner: React.FC<{
   secretDrink,
   unlockedRecipes,
   goldenCocoaUnlocked,
+  starlightCocktailUnlocked,
   onClose,
   onOpenSecretCreator,
 }) => {
@@ -81,7 +86,10 @@ const RecipeBookModalInner: React.FC<{
       (!r.storyUnlocked || (r.id === 'golden_cocoa' && goldenCocoaUnlocked))
   );
   const coldRecipes = Object.values(DRINK_RECIPES).filter(
-    (r) => r.bookTab === 'cold'
+    (r) =>
+      r.bookTab === 'cold' &&
+      (!r.storyUnlocked ||
+        (r.id === 'starlight_cocktail' && starlightCocktailUnlocked))
   );
   const pastryCards = RECIPE_BOOK_PASTRY_CARDS.filter(
     (c) => !c.unlockableId || unlockedRecipes.includes(c.unlockableId)
@@ -303,15 +311,26 @@ const RecipeBookModalInner: React.FC<{
               {coldRecipes.map((recipe) => (
                 <div
                   key={recipe.id}
-                  className="watercolor-card flex items-center gap-4 rounded-3xl border-2 border-[#C2DEC9] p-4"
+                  className={`watercolor-card flex items-center gap-4 rounded-3xl border-2 p-4 ${
+                    recipe.storyUnlocked
+                      ? 'border-[#9B7EC9] bg-gradient-to-br from-[#F6F0FE] to-[#FFF7E3]'
+                      : 'border-[#C2DEC9]'
+                  }`}
                 >
                   <div className="flex h-24 w-20 shrink-0 items-center justify-center rounded-2xl bg-[#EDF7F0]">
                     <DrinkPreviewSvg drink={recipe.sampleDrink} className="h-22 w-18" />
                   </div>
                   <div className="flex flex-1 flex-col gap-1.5">
-                    <h3 className="font-handwriting text-2xl leading-none font-bold text-[#2D5E3F]">
-                      {recipe.name}
-                    </h3>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-handwriting text-2xl leading-none font-bold text-[#2D5E3F]">
+                        {recipe.name}
+                      </h3>
+                      {recipe.storyUnlocked && (
+                        <span className="rounded-full border border-[#8E70C2] bg-[#EFE8FA] px-2.5 py-0.5 text-[10px] font-bold text-[#4A2E75]">
+                          🌟 Легенда
+                        </span>
+                      )}
+                    </div>
 
                     <div className="flex flex-wrap gap-1.5">
                       {recipe.badges.map((badge) => (

@@ -444,6 +444,41 @@ export const DRINK_RECIPES: Record<DrinkRecipeId, DrinkRecipe> = {
       ingredients: { ice: 1, orangeJuice: 1, strawberrySyrup: 1 },
     },
   },
+  starlight_cocktail: {
+    id: 'starlight_cocktail',
+    name: 'Зоряний коктейль Луни',
+    bookTab: 'cold',
+    category: 'cocktail',
+    cocktailIngredients: [
+      'ice',
+      'soda',
+      'orangeJuice',
+      'strawberrySyrup',
+      'mint',
+    ],
+    badges: [
+      'Лід',
+      'Газована вода',
+      'Апельсиновий сік',
+      'Полуничний сироп',
+      'М’ята',
+    ],
+    specialTip:
+      'Легендарний коктейль Зоряної ночі Луни! Іскриться бульбашками, без кави й приносить +25 🐟!',
+    funFact:
+      'Лисичка Луна вигадала цей коктейль під час Зорепаду — бульбашки газованої води в яскравому сиропі мерехтять, мов маленькі зірочки в келиху!',
+    storyUnlocked: true,
+    sampleDrink: {
+      category: 'cocktail',
+      ingredients: {
+        ice: 1,
+        soda: 1,
+        orangeJuice: 1,
+        strawberrySyrup: 1,
+        mint: 1,
+      },
+    },
+  },
 };
 
 export interface PastryRecipe {

@@ -434,3 +434,74 @@ export const GoldenRecipeBookCounterSvg: React.FC<{ className?: string }> = ({
     />
   </svg>
 );
+
+/** Chapter 3 Souvenir: Luna's Vintage Brass Tabletop Telescope with Star Charm */
+export const LunaTelescopeCounterSvg: React.FC<{
+  starfallOn?: boolean;
+  className?: string;
+}> = ({ starfallOn = true, className = 'w-11 h-11' }) => (
+  <svg
+    viewBox="0 0 60 60"
+    className={className}
+    aria-label="Латунний телескоп Лисички Луни"
+  >
+    <defs>
+      <linearGradient id="lt-brass" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#FCE094" />
+        <stop offset="52%" stopColor="#DDA244" />
+        <stop offset="100%" stopColor="#A96F20" />
+      </linearGradient>
+      <linearGradient id="lt-lens" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#FFFDF8" />
+        <stop offset="55%" stopColor="#B8DDF5" />
+        <stop offset="100%" stopColor="#7C6BB8" />
+      </linearGradient>
+    </defs>
+    {/* Contact shadow on honey-wood counter */}
+    <ellipse cx="30" cy="54" rx="20" ry="3.8" fill="#4A2B14" opacity="0.28" />
+    {/* Wooden tripod legs */}
+    <path
+      d="M31 32 L17 52 M31 32 L31 53 M31 32 L45 52"
+      stroke="#784C2B"
+      strokeWidth="3.2"
+      strokeLinecap="round"
+    />
+    <circle cx="31" cy="31" r="3.4" fill="#C98D32" stroke={INK} strokeWidth="1.5" />
+    {/* Angled brass telescope tube aimed skyward */}
+    <g transform="translate(31, 25) rotate(-28)">
+      <rect
+        x="-21"
+        y="-5"
+        width="38"
+        height="10"
+        rx="4"
+        fill="url(#lt-brass)"
+        stroke={INK}
+        strokeWidth="2"
+      />
+      <rect
+        x="11"
+        y="-6.5"
+        width="10"
+        height="13"
+        rx="2.5"
+        fill="#E9B75B"
+        stroke={INK}
+        strokeWidth="1.9"
+      />
+      <ellipse cx="21" cy="0" rx="2.6" ry="5.2" fill="url(#lt-lens)" stroke={INK} strokeWidth="1.4" />
+      <rect x="-24" y="-3.2" width="5" height="6.4" rx="1.8" fill="#8C5932" stroke={INK} strokeWidth="1.5" />
+      <line x1="-12" y1="-2.2" x2="8" y2="-2.2" stroke="#FFF6D4" strokeWidth="1.6" strokeLinecap="round" opacity="0.8" />
+    </g>
+    {/* Glowing tiny star sparkle above lens when Starfall is ON */}
+    {starfallOn && (
+      <path
+        d="M49 7 L50.6 11 L54.8 11.4 L51.5 14 L52.5 18 L49 15.8 L45.5 18 L46.5 14 L43.2 11.4 L47.4 11 Z"
+        fill="#FFE685"
+        stroke="#A86E1C"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+    )}
+  </svg>
+);

@@ -178,6 +178,7 @@ export interface AmbientObservationContext {
   musicBoxPlaying: boolean;
   muted: boolean;
   goldenBookVisible: boolean;
+  telescopeVisible?: boolean;
 }
 
 /**
@@ -241,6 +242,12 @@ export function buildAmbientObservation(
   if (ctx.goldenBookVisible) {
     candidates.push(
       '📖 Вау, на стійці лежить та сама Золота книга рецептів «Мур-Лате»!'
+    );
+  }
+
+  if (ctx.telescopeVisible) {
+    candidates.push(
+      '🔭 Який казковий латунний телескоп Луни — крізь нього, мабуть, видно всі сузір’я!'
     );
   }
 

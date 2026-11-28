@@ -7,6 +7,10 @@ import {
   getMysteryGreeting,
   getMysteryPraise,
 } from './recipeMystery.ts';
+import {
+  getStarlightGreeting,
+  getStarlightPraise,
+} from './starlightStory.ts';
 import type {
   BirthdayThemeId,
   DrinkRecipeId,
@@ -20,6 +24,9 @@ import type {
   RegularGuestId,
   SecretDrinkRecipe,
   ServiceMode,
+  StarlightDay1ChoiceId,
+  StarlightDay2ChoiceId,
+  StarlightStoryRole,
   TravelerWishCategory,
   UnlockableRecipeId,
   WeatherType,
@@ -32,6 +39,7 @@ const COLD_DRINK_IDS = new Set<DrinkRecipeId>([
   'strawberry_milkshake',
   'kids_mojito',
   'sunrise',
+  'starlight_cocktail',
 ]);
 
 const LATTE_ART_ELIGIBLE_DRINKS = new Set<DrinkRecipeId>([
@@ -312,7 +320,11 @@ export interface GenerateOrderOptions {
     role: RecipeMysteryRole;
     day1Choice?: MysteryDay1ChoiceId | null;
   } | null;
+  starlightStory?: {
+    role: StarlightStoryRole;
+  } | null;
   goldenCocoaUnlocked?: boolean;
+  starlightCocktailUnlocked?: boolean;
   livingFriendship?: LivingFriendshipState | null;
 }
 
@@ -339,7 +351,9 @@ export function generateOrder(
     forceUnlockedRecipe,
     birthdayStory,
     mysteryStory,
+    starlightStory,
     goldenCocoaUnlocked = false,
+    starlightCocktailUnlocked = false,
     livingFriendship = null,
   } = options;
 
@@ -445,6 +459,54 @@ export function generateOrder(
       weatherAtArrival: weather,
       serviceMode: 'dine-in',
       mysteryRole: 'mystery_day3_finale',
+    };
+  }
+
+  // 0c. Scripted Chapter 3 Story («Зоряна ніч Лисички Луни»)
+  if (starlightStory) {
+    if (starlightStory.role === 'starlight_day1_luna') {
+      return {
+        id: orderNumber,
+        guestId: 'luna',
+        drinkId: 'strawberry_milkshake',
+        pastryId: 'chocolate_cookie',
+        isCombo: true,
+        weatherAtArrival: weather,
+        serviceMode: 'takeaway',
+        starlightRole: 'starlight_day1_luna',
+      };
+    }
+    if (starlightStory.role === 'starlight_day2_miya') {
+      return {
+        id: orderNumber,
+        guestId: 'miya',
+        drinkId: 'kids_mojito',
+        isCombo: false,
+        weatherAtArrival: weather,
+        serviceMode: 'takeaway',
+        starlightRole: 'starlight_day2_miya',
+      };
+    }
+    if (starlightStory.role === 'starlight_day2_marsel') {
+      return {
+        id: orderNumber,
+        guestId: 'marsel',
+        drinkId: 'latte',
+        pastryId: 'warm_croissant',
+        isCombo: true,
+        weatherAtArrival: weather,
+        serviceMode: 'dine-in',
+        starlightRole: 'starlight_day2_marsel',
+      };
+    }
+    return {
+      id: orderNumber,
+      guestId: 'luna',
+      drinkId: 'starlight_cocktail',
+      isCombo: false,
+      weatherAtArrival: weather,
+      serviceMode: 'dine-in',
+      starlightRole: 'starlight_day3_finale',
     };
   }
 
@@ -709,6 +771,9 @@ export function generateOrder(
       ? (['matcha_latte'] as DrinkRecipeId[])
       : []),
     ...(goldenCocoaUnlocked ? (['golden_cocoa'] as DrinkRecipeId[]) : []),
+    ...(starlightCocktailUnlocked
+      ? (['starlight_cocktail'] as DrinkRecipeId[])
+      : []),
   ];
 
   const coldDrinks = availableDrinks.filter((d) => COLD_DRINK_IDS.has(d));
@@ -767,8 +832,19 @@ export function buildOrderGreeting(
   mysteryContext?: {
     day1Choice?: MysteryDay1ChoiceId | null;
     day2Choice?: MysteryDay2ChoiceId | null;
+    starlightDay1Choice?: StarlightDay1ChoiceId | null;
+    starlightDay2Choice?: StarlightDay2ChoiceId | null;
   }
 ): string {
+  // Chapter 3: Luna's Starlight Night scripted dialogues with remembered choices
+  if (order.starlightRole) {
+    return getStarlightGreeting(
+      order.starlightRole,
+      mysteryContext?.starlightDay1Choice ?? null,
+      mysteryContext?.starlightDay2Choice ?? null
+    );
+  }
+
   // Chapter 2: Detective Story scripted dialogues with remembered choices
   if (order.mysteryRole) {
     return getMysteryGreeting(
@@ -830,7 +906,10 @@ export function buildOrderGreeting(
     return `Ой, дуже поспішаю! Зроби, будь ласка, мені «${drinkName}» із собою — і наклей гарний стікер на стаканчик!`;
   }
 
-  // Newly unlocked Matcha-Latte, Golden Cocoa, or Carrot Cake dedicated greetings so text ALWAYS matches order pill!
+  // Newly unlocked Matcha-Latte, Golden Cocoa, Starlight Cocktail, or Carrot Cake dedicated greetings so text ALWAYS matches order pill!
+  if (order.drinkId === 'starlight_cocktail') {
+    return 'Яка чарівна легенда — «Зоряний коктейль Луни»! Зроби, будь ласка, мені цей іскристий келих!';
+  }
   if (order.drinkId === 'golden_cocoa') {
     const baseGolden =
       'Усі в містечку говорять про розгадане «Золоте какао «Мур-Лате»»! Приготуєш мені чашечку цієї легенди?';
@@ -880,8 +959,15 @@ export function buildOrderPraise(
     travelerGiftLabel?: string;
     travelerAllCollected?: boolean;
     mysteryDay2Choice?: MysteryDay2ChoiceId | null;
+    starlightDay2Choice?: StarlightDay2ChoiceId | null;
   }
 ): string {
+  if (order.starlightRole) {
+    return getStarlightPraise(
+      order.starlightRole,
+      options.starlightDay2Choice ?? null
+    );
+  }
   if (order.mysteryRole) {
     return getMysteryPraise(
       order.mysteryRole,
@@ -924,6 +1010,9 @@ export function buildOrderPraise(
   }
   if (order.drinkId === 'golden_cocoa') {
     return `Ммм!! Легендарне «Золоте какао «Мур-Лате»» — найзатишніший смак у світі! Ось +25 🐟!${friendNote}`;
+  }
+  if (order.drinkId === 'starlight_cocktail') {
+    return `Вау!! «Зоряний коктейль Луни» іскриться як справжній зорепад! Ось +25 🐟!${friendNote}`;
   }
   if (options.hasTakeawayDecor) {
     const wishNote = options.wishText ? ` І дякую за «${options.wishText}»!` : '';

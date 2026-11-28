@@ -13,12 +13,18 @@ import {
   MYSTERY_STORY_DAYS,
   getDay2ChoiceMeta,
 } from '../../data/recipeMystery';
+import {
+  STARLIGHT_FINALE_BONUS_COINS,
+  STARLIGHT_STORY_DAYS,
+  getStarlightDay2ChoiceMeta,
+} from '../../data/starlightStory';
 import { WEATHER_CONFIG } from '../../data/weather';
 import type {
   BirthdayThemeId,
   CafeLetter,
   DayMemoryEntry,
   DayProgressState,
+  LunaStarlightStoryState,
   PuhBirthdayStoryState,
   RecipeMysteryStoryState,
   WallArtState,
@@ -38,6 +44,7 @@ interface DayJournalModalProps {
   weather: WeatherType;
   puhBirthday: PuhBirthdayStoryState;
   recipeMystery: RecipeMysteryStoryState;
+  lunaStarlight: LunaStarlightStoryState;
   unlockedLetters: CafeLetter[];
   readLetterIds: string[];
   wallArt: WallArtState;
@@ -46,6 +53,7 @@ interface DayJournalModalProps {
   onOpenBirthdayChooser: () => void;
   onOpenBirthdayPostcard: (theme?: BirthdayThemeId) => void;
   onOpenMysteryModal: (mode: 'intro' | 'clues' | 'solved') => void;
+  onOpenStarlightModal: (mode: 'intro' | 'keepsake') => void;
   onMarkLetterRead: (id: string) => void;
   onOpenWallArt: () => void;
   onClose: () => void;
@@ -70,6 +78,7 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
   weather,
   puhBirthday,
   recipeMystery,
+  lunaStarlight,
   unlockedLetters,
   readLetterIds,
   wallArt,
@@ -78,6 +87,7 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
   onOpenBirthdayChooser,
   onOpenBirthdayPostcard,
   onOpenMysteryModal,
+  onOpenStarlightModal,
   onMarkLetterRead,
   onOpenWallArt,
   onClose,
@@ -88,6 +98,13 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
   const readSet = new Set(readLetterIds);
   const unreadCount = unlockedLetters.filter((l) => !readSet.has(l.id)).length;
   const mysteryDay2Meta = getDay2ChoiceMeta(recipeMystery.day2Choice);
+  const starlightDay2Meta = getStarlightDay2ChoiceMeta(lunaStarlight.day2Choice);
+  const anyOtherChapterActive = (
+    except: 'birthday' | 'mystery' | 'starlight'
+  ) =>
+    (except !== 'birthday' && puhBirthday.status === 'active') ||
+    (except !== 'mystery' && recipeMystery.status === 'active') ||
+    (except !== 'starlight' && lunaStarlight.status === 'active');
 
   const theme = DAY_THEMES[dayProgress.themeId];
   const weatherMeta = WEATHER_CONFIG[weather];
@@ -108,6 +125,10 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
     mode === 'evening' &&
     recipeMystery.status === 'completed' &&
     recipeMystery.servedStepsToday.includes('mystery_day3_finale');
+  const isEveningOfStarlightSolved =
+    mode === 'evening' &&
+    lunaStarlight.status === 'completed' &&
+    lunaStarlight.servedStepsToday.includes('starlight_day3_finale');
 
   const canDismissBackdrop = mode === 'diary';
 
@@ -246,8 +267,30 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
                     ☕ Відкрити кав’ярню!
                   </button>
 
+                  {lunaStarlight.status === 'not_started' &&
+                    !anyOtherChapterActive('starlight') && (
+                      <button
+                        type="button"
+                        data-starlight-open="intro"
+                        onClick={() => {
+                          onStartDay();
+                          onOpenStarlightModal('intro');
+                        }}
+                        className="w-full min-h-[42px] rounded-2xl border-2 border-[#8D71BF] bg-gradient-to-r from-[#F4EEFD] via-[#FFF9EE] to-[#EFE8FA] px-3.5 py-2 text-xs font-bold text-[#4A2E75] shadow-2xs hover:brightness-98"
+                      >
+                        🌟 Глава 3: Зоряна ніч Лисички Луни (Зорепад!) →
+                      </button>
+                    )}
+
+                  {lunaStarlight.status === 'active' && (
+                    <div className="rounded-2xl border-2 border-[#9B7FC9] bg-[#F4EEFD] px-3 py-2 text-xs font-bold text-[#492D73]">
+                      🌟 Глава 3 «Зоряна ніч Лисички Луни» • День{' '}
+                      {lunaStarlight.stageDay}/{STARLIGHT_STORY_DAYS}
+                    </div>
+                  )}
+
                   {recipeMystery.status === 'not_started' &&
-                    puhBirthday.status !== 'active' && (
+                    !anyOtherChapterActive('mystery') && (
                       <button
                         type="button"
                         data-mystery-open="intro"
@@ -270,7 +313,7 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
                   )}
 
                   {puhBirthday.status === 'not_started' &&
-                    recipeMystery.status !== 'active' && (
+                    !anyOtherChapterActive('birthday') && (
                       <button
                         type="button"
                         data-birthday-open="chooser"
@@ -354,6 +397,29 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
                       )}
                     </div>
                   </div>
+
+                  {/* Special Chapter 3 Starlight Night Keepsake Banner */}
+                  {isEveningOfStarlightSolved && (
+                    <button
+                      type="button"
+                      data-starlight-open="keepsake"
+                      onClick={() => onOpenStarlightModal('keepsake')}
+                      className="w-full flex items-center justify-between gap-2 rounded-2xl border-2 border-[#8D70C2] bg-gradient-to-r from-[#EFE8FA] via-[#FFFBF0] to-[#F4EEFD] px-3.5 py-2.5 text-left shadow-sm transition-transform hover:scale-[1.01]"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-handwriting text-xl leading-none font-bold text-[#4A2E75]">
+                          🌟 Зорепад у «Мур-Лате» та «Зоряний коктейль Луни»!
+                        </p>
+                        <p className="mt-0.5 text-[11px] font-bold text-[#6E4932]">
+                          Коктейль у книзі + телескоп на стійці (+
+                          {STARLIGHT_FINALE_BONUS_COINS} 🐟)
+                        </p>
+                      </div>
+                      <span className="shrink-0 rounded-full border border-[#7E60B3] bg-[#FFFDF8] px-2.5 py-1 text-[11px] font-bold text-[#4A2E75]">
+                        Відкрити →
+                      </span>
+                    </button>
+                  )}
 
                   {/* Special Chapter 2 Mystery Solved Banner */}
                   {isEveningOfMysterySolved && (
@@ -473,7 +539,8 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
                     >
                       ✨ Історії
                       {(recipeMystery.status === 'active' ||
-                        puhBirthday.status === 'active') && (
+                        puhBirthday.status === 'active' ||
+                        lunaStarlight.status === 'active') && (
                         <span className="ml-1 inline-block h-2 w-2 rounded-full bg-[#E69A28]" />
                       )}
                     </button>
@@ -576,6 +643,82 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
                     </div>
                   ) : diaryTab === 'stories' ? (
                     <div className="space-y-3">
+                      {/* CHAPTER 3 CARD: LUNA'S STARLIGHT NIGHT */}
+                      <div
+                        data-story-card="luna-starlight"
+                        className="rounded-2xl border-2 border-[#9A7EC9] bg-gradient-to-br from-[#F4EEFD] via-[#FFFDF8] to-[#FFF6DF] p-3.5 shadow-2xs space-y-2.5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-handwriting text-xl leading-none font-bold text-[#4A2D75]">
+                            🌟 Глава 3: Зоряна ніч Лисички Луни
+                          </span>
+                          {lunaStarlight.status === 'active' && (
+                            <span className="rounded-full border border-[#8E70C2] bg-[#FFFDF8] px-2 py-0.5 text-[10.5px] font-bold text-[#4B2E75]">
+                              День {lunaStarlight.stageDay}/{STARLIGHT_STORY_DAYS}
+                            </span>
+                          )}
+                          {lunaStarlight.status === 'completed' && (
+                            <span className="rounded-full border border-[#6A4CA3] bg-[#EAE1FA] px-2 py-0.5 text-[10.5px] font-bold text-[#3F246B]">
+                              ✨ Зорепад відкрито!
+                            </span>
+                          )}
+                        </div>
+
+                        {lunaStarlight.status === 'not_started' && (
+                          <>
+                            <p className="text-xs font-semibold leading-snug text-[#6D4735]">
+                              Лисичка Луна мріє влаштувати вечір падаючих зірок для всіх друзів! Допоможи їй зробити запрошення «із собою», обери назву сузір’я й відкрий «✨ Зорепад у вікні» та «Зоряний коктейль Луни»!
+                            </p>
+                            {anyOtherChapterActive('starlight') ? (
+                              <p className="rounded-xl border border-[#CBB4E6] bg-[#FFFDF8] px-2.5 py-1.5 text-[11px] font-bold text-[#5A3A87]">
+                                ✨ Спочатку заверши поточну главу, а потім одразу почнемо Зоряну ніч із Луною!
+                              </p>
+                            ) : (
+                              <button
+                                type="button"
+                                data-starlight-open="intro"
+                                onClick={() => onOpenStarlightModal('intro')}
+                                className="min-h-[38px] rounded-xl border-2 border-[#6B4EA3] border-b-[3px] bg-gradient-to-b from-[#A387D8] to-[#7B5DB5] px-3.5 py-1.5 text-xs font-bold text-[#FFFDF8] hover:brightness-105"
+                              >
+                                🌟 Почати Зоряну ніч →
+                              </button>
+                            )}
+                          </>
+                        )}
+
+                        {lunaStarlight.status === 'active' && (
+                          <p className="text-xs font-semibold leading-snug text-[#6D4735]">
+                            {lunaStarlight.stageDay === 1
+                              ? 'День 1/3 — поговори з Лисичкою Луною в залі й підготуй перше запрошення «із собою»!'
+                              : lunaStarlight.stageDay === 2
+                                ? 'День 2/3 — Мія допоможе назвати сузір’я, а Марсель принесе латунний телескоп!'
+                                : 'День 3/3 — за вікном спалахнув Зорепад! Приготуй «Зоряний коктейль Луни»!'}
+                          </p>
+                        )}
+
+                        {lunaStarlight.status === 'completed' && (
+                          <div className="space-y-2">
+                            <p className="text-xs font-semibold leading-snug text-[#6D4735]">
+                              Над «Мур-Лате» сяє{' '}
+                              <strong>
+                                {starlightDay2Meta
+                                  ? `«${starlightDay2Meta.commemorativeLabel}»`
+                                  : 'зоряне небо Луни'}
+                              </strong>
+                              , а в Книзі рецептів — легендарний «Зоряний коктейль Луни»!
+                            </p>
+                            <button
+                              type="button"
+                              data-starlight-open="keepsake"
+                              onClick={() => onOpenStarlightModal('keepsake')}
+                              className="min-h-[36px] rounded-xl border-2 border-[#8E70C2] bg-[#FFFDF8] px-3 py-1 text-xs font-bold text-[#4A2E75] hover:bg-[#EFE8FA]"
+                            >
+                              ✨ Пам’ятна картка й перемикач Зорепаду →
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
                       {/* CHAPTER 2 CARD: DETECTIVE MYSTERY */}
                       <div
                         data-story-card="recipe-mystery"
@@ -603,9 +746,9 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
                             <p className="text-xs font-semibold leading-snug text-[#6D4735]">
                               Ведмедик Марсель знайшов потертий аркуш легендарного напою «Мур-Лате»! Збери за 3 дні 3 підказки від друзів, зроби власний вибір у діалогах і відкрий рецепт назавжди!
                             </p>
-                            {puhBirthday.status === 'active' ? (
+                            {anyOtherChapterActive('mystery') ? (
                               <p className="rounded-xl border border-[#DFC092] bg-[#FFFDF8] px-2.5 py-1.5 text-[11px] font-bold text-[#855A2A]">
-                                🎂 Спочатку заверши свято Пуха (День {puhBirthday.stageDay}/3), а потім одразу почнемо розслідування з Марселем!
+                                ✨ Спочатку заверши поточну главу, а потім одразу почнемо розслідування з Марселем!
                               </p>
                             ) : (
                               <button
@@ -709,9 +852,9 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
                             <p className="text-xs font-semibold leading-snug text-[#6D4735]">
                               Луна та Мія готують секретне свято для Кошеняти Пуха! Обери тему декору (полунична, космічна або лісова) на 3 ігрові дні.
                             </p>
-                            {recipeMystery.status === 'active' ? (
+                            {anyOtherChapterActive('birthday') ? (
                               <p className="rounded-xl border border-[#E5B8C7] bg-[#FFFDF8] px-2.5 py-1.5 text-[11px] font-bold text-[#832C49]">
-                                🔍 Спочатку заверши розслідування рецепта (День {recipeMystery.stageDay}/3), а потім влаштуємо свято Пуха!
+                                ✨ Спочатку заверши поточну главу, а потім влаштуємо свято Пуха!
                               </p>
                             ) : (
                               <button
@@ -756,7 +899,7 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
                               );
                             })}
                             {puhBirthday.status !== 'active' &&
-                              recipeMystery.status !== 'active' &&
+                              !anyOtherChapterActive('birthday') &&
                               puhBirthday.completedThemes.length < 3 && (
                                 <button
                                   type="button"

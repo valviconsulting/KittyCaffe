@@ -100,6 +100,7 @@ export type DrinkRecipeId =
   | 'cocoa_marshmallow'
   | 'matcha_latte'
   | 'golden_cocoa'
+  | 'starlight_cocktail'
   | 'strawberry_milkshake'
   | 'kids_mojito'
   | 'sunrise';
@@ -223,6 +224,42 @@ export interface RecipeMysteryStoryState {
   showCounterSouvenir: boolean;
 }
 
+export type StarlightStoryStatus = 'not_started' | 'active' | 'completed';
+
+export type StarlightDay1ChoiceId =
+  | 'cup_wishes'
+  | 'constellations'
+  | 'sweet_treats';
+
+export type StarlightDay2ChoiceId =
+  | 'fox_constellation'
+  | 'cat_constellation'
+  | 'cup_constellation';
+
+export type StarlightStoryRole =
+  | 'starlight_day1_luna'
+  | 'starlight_day2_miya'
+  | 'starlight_day2_marsel'
+  | 'starlight_day3_finale';
+
+export interface LunaStarlightStoryState {
+  status: StarlightStoryStatus;
+  /** 1 = Shy Luna asks how to invite friends, 2 = Miya & Marsel prepare, 3 = Starfall Night Finale! */
+  stageDay: 1 | 2 | 3;
+  /** Scripted Chapter 3 visits already served today */
+  servedStepsToday: StarlightStoryRole[];
+  /** Remembered player invitation idea from Day 1 with Luna */
+  day1Choice: StarlightDay1ChoiceId | null;
+  /** Remembered player constellation name from Day 2 with Miya */
+  day2Choice: StarlightDay2ChoiceId | null;
+  /** Idempotent guard preventing duplicate +50 fish finale bonus across reloads */
+  finaleRewardClaimed: boolean;
+  /** Toggleable cozy Starfall / shooting stars window effect (unlocked on Day 3 & kept after!) */
+  starfallEnabled: boolean;
+  /** Shows Luna's clickable brass telescope souvenir on the counter */
+  showTelescope: boolean;
+}
+
 export type FriendshipMomentId =
   | 'persyk_to_sofiya'
   | 'miya_to_puh'
@@ -338,6 +375,8 @@ export interface Order {
   birthdayTheme?: BirthdayThemeId;
   /** Chapter 2: Present when this guest's visit is part of «Таємниця загубленого рецепта» */
   mysteryRole?: RecipeMysteryRole;
+  /** Chapter 3: Present when this guest's visit is part of «Зоряна ніч Лисички Луни» */
+  starlightRole?: StarlightStoryRole;
   /** Living Friendship: 2-step cross-guest gift exchange */
   friendGiftRole?: 'send' | 'receive';
   friendGiftMomentId?: FriendshipMomentId;
@@ -388,6 +427,8 @@ export interface CafeSaveState {
   puhBirthday: PuhBirthdayStoryState;
   /** Chapter 2: Detective Story — «Таємниця загубленого рецепта» (3 days + choices + Golden Cocoa) */
   recipeMystery: RecipeMysteryStoryState;
+  /** Chapter 3: Starlight Night — «Зоряна ніч Лисички Луни» (3 days + choices + Starfall + Starlight Cocktail) */
+  lunaStarlight: LunaStarlightStoryState;
   /** Living Friendship: Cross-guest secret gifts & mood riddles progress */
   livingFriendship: LivingFriendshipState;
   /** Step 06: Personalization — read letter IDs, child's framed wall art & Marzipan care */

@@ -724,14 +724,26 @@ export const TallGlassSvg: React.FC<TallGlassSvgProps> = ({
         ) : (
           <g>
             {isSunrise ? (
-              <motion.rect
-                x="28"
-                width="74"
-                fill={`url(#sunrise-${uid})`}
-                initial={{ y: 154, height: 0 }}
-                animate={{ y: 56, height: 98 }}
-                transition={{ type: 'spring', stiffness: 150, damping: 18 }}
-              />
+              <g>
+                <motion.rect
+                  x="28"
+                  width="74"
+                  fill={`url(#sunrise-${uid})`}
+                  initial={{ y: 154, height: 0 }}
+                  animate={{ y: 56, height: 98 }}
+                  transition={{ type: 'spring', stiffness: 150, damping: 18 }}
+                />
+                {/* Starlight Cocktail shimmering star-sparkles when Sunrise + Soda + Mint are combined */}
+                {hasSoda && hasMint && (
+                  <g fill="#FFF6C4" opacity="0.92">
+                    <path d="M52 78 L53.5 81.5 L57 83 L53.5 84.5 L52 88 L50.5 84.5 L47 83 L50.5 81.5 Z" />
+                    <path d="M77 96 L78.2 98.8 L81 100 L78.2 101.2 L77 104 L75.8 101.2 L73 100 L75.8 98.8 Z" />
+                    <circle cx="64" cy="118" r="2.2" />
+                    <circle cx="56" cy="132" r="1.7" />
+                    <circle cx="76" cy="74" r="1.9" />
+                  </g>
+                )}
+              </g>
             ) : (
               <>
                 {hasSoda && (

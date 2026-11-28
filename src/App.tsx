@@ -45,6 +45,7 @@ import type {
   DayJournalTab,
 } from './components/modals/DayJournalModal';
 import type { RecipeMysteryModalMode } from './components/modals/RecipeMysteryModal';
+import type { StarlightModalMode } from './components/modals/StarlightStoryModal';
 import { BIRTHDAY_THEMES } from './data/birthdayStory';
 import { DEFAULT_CAFE_LETTERS } from './data/letters';
 import {
@@ -54,6 +55,7 @@ import {
   buildAmbientObservation,
 } from './data/livingFriendship';
 import { MYSTERY_FINALE_BONUS_COINS } from './data/recipeMystery';
+import { STARLIGHT_FINALE_BONUS_COINS } from './data/starlightStory';
 import {
   DEFAULT_MARZIPAN_CARE,
   DEFAULT_SAVE_STATE,
@@ -72,6 +74,7 @@ import type {
   GuestEmotion,
   HotIngredientId,
   LivingFriendshipState,
+  LunaStarlightStoryState,
   MarzipanAccessoryId,
   MysteryDay1ChoiceId,
   MysteryDay2ChoiceId,
@@ -81,6 +84,8 @@ import type {
   PuhBirthdayStoryState,
   RecipeMysteryStoryState,
   SecretDrinkRecipe,
+  StarlightDay1ChoiceId,
+  StarlightDay2ChoiceId,
   StationTab,
   TakeawayDecoration,
   TallGlassIngredientId,
@@ -128,6 +133,18 @@ import {
   settleRecipeMysteryAtEvening,
   startRecipeMysteryChapter,
 } from './utils/recipeMystery';
+import {
+  advanceStarlightStageOnNextMorning,
+  createInitialStarlightStoryState,
+  getStarlightOrderRoleForSlot,
+  isStarfallActiveInWindow,
+  isStarlightCocktailUnlocked,
+  markStarlightStepServed,
+  recordStarlightDay1Choice,
+  recordStarlightDay2Choice,
+  settleStarlightAtEvening,
+  startStarlightChapter,
+} from './utils/starlightStory';
 
 const INTRO_SEEN_STORAGE_KEY = 'mur_late_intro_seen_v1';
 
@@ -213,6 +230,11 @@ const RecipeMysteryModal = lazy(() =>
     default: m.RecipeMysteryModal,
   }))
 );
+const StarlightStoryModal = lazy(() =>
+  import('./components/modals/StarlightStoryModal').then((m) => ({
+    default: m.StarlightStoryModal,
+  }))
+);
 
 function buildBirthdayOrderOpt(
   story: PuhBirthdayStoryState,
@@ -238,6 +260,17 @@ function buildMysteryOrderOpt(
   return role ? { role, day1Choice: story.day1Choice } : null;
 }
 
+function buildStarlightOrderOpt(
+  story: LunaStarlightStoryState,
+  dayProgress: DayProgressState
+) {
+  const role = getStarlightOrderRoleForSlot(
+    story,
+    dayProgress.guestsServedToday.length
+  );
+  return role ? { role } : null;
+}
+
 export function App() {
   // Safe initial load from localStorage (never silently overwrites corrupted or future-version saves!)
   const [initialLoad] = useState(() => {
@@ -254,11 +287,16 @@ export function App() {
       const mysteryEvening = settleRecipeMysteryAtEvening(
         loaded.state.recipeMystery
       );
+      const starlightEvening = settleStarlightAtEvening(
+        loaded.state.lunaStarlight
+      );
       const { nextDay, nextHistory, bonusCoins } = completeDayIntoEvening(
         loaded.state.dayProgress,
         loaded.state.dayHistory,
         loaded.state.weather,
-        eveningHighlightOverride ?? mysteryEvening.eveningHighlightOverride
+        eveningHighlightOverride ??
+          mysteryEvening.eveningHighlightOverride ??
+          starlightEvening.eveningHighlightOverride
       );
       return {
         ...loaded,
@@ -269,6 +307,7 @@ export function App() {
           dayHistory: nextHistory,
           puhBirthday: nextStory,
           recipeMystery: mysteryEvening.nextStory,
+          lunaStarlight: starlightEvening.nextStory,
         },
         forceInitialPersist: true,
       };
@@ -305,8 +344,15 @@ export function App() {
           initialLoad.state.recipeMystery,
           initialLoad.state.dayProgress
         ),
+        starlightStory: buildStarlightOrderOpt(
+          initialLoad.state.lunaStarlight,
+          initialLoad.state.dayProgress
+        ),
         goldenCocoaUnlocked: isGoldenCocoaUnlocked(
           initialLoad.state.recipeMystery
+        ),
+        starlightCocktailUnlocked: isStarlightCocktailUnlocked(
+          initialLoad.state.lunaStarlight
         ),
         livingFriendship: initialLoad.state.livingFriendship,
       }
@@ -321,6 +367,8 @@ export function App() {
       {
         day1Choice: initialLoad.state.recipeMystery.day1Choice,
         day2Choice: initialLoad.state.recipeMystery.day2Choice,
+        starlightDay1Choice: initialLoad.state.lunaStarlight.day1Choice,
+        starlightDay2Choice: initialLoad.state.lunaStarlight.day2Choice,
       }
     )
   );
@@ -345,6 +393,8 @@ export function App() {
     useState<BirthdayThemeId | null>(null);
   const [mysteryModalMode, setMysteryModalMode] =
     useState<RecipeMysteryModalMode | null>(null);
+  const [starlightModalMode, setStarlightModalMode] =
+    useState<StarlightModalMode | null>(null);
   const [isWallArtOpen, setIsWallArtOpen] = useState<boolean>(false);
   const [isMarzipanCareOpen, setIsMarzipanCareOpen] = useState<boolean>(false);
   const [isHowToPlayOpen, setIsHowToPlayOpen] = useState<boolean>(
@@ -414,6 +464,9 @@ export function App() {
   const recipeMysteryRef = useRef<RecipeMysteryStoryState>(
     saveState.recipeMystery
   );
+  const lunaStarlightRef = useRef<LunaStarlightStoryState>(
+    saveState.lunaStarlight
+  );
   const livingFriendshipRef = useRef<LivingFriendshipState>(
     saveState.livingFriendship
   );
@@ -432,6 +485,7 @@ export function App() {
     dayProgressRef.current = saveState.dayProgress;
     puhBirthdayRef.current = saveState.puhBirthday;
     recipeMysteryRef.current = saveState.recipeMystery;
+    lunaStarlightRef.current = saveState.lunaStarlight;
     livingFriendshipRef.current = saveState.livingFriendship;
   }, [
     saveState.weather,
@@ -440,6 +494,7 @@ export function App() {
     saveState.dayProgress,
     saveState.puhBirthday,
     saveState.recipeMystery,
+    saveState.lunaStarlight,
     saveState.livingFriendship,
   ]);
 
@@ -530,6 +585,7 @@ export function App() {
     dayJournalMode !== null ||
     birthdayModalMode !== null ||
     mysteryModalMode !== null ||
+    starlightModalMode !== null ||
     isWallArtOpen ||
     isMarzipanCareOpen ||
     Boolean(pendingTakeawayDrink);
@@ -550,11 +606,14 @@ export function App() {
         const { nextStory, finaleBonusCoins, eveningHighlightOverride } =
           settleBirthdayChapterAtEvening(prev.puhBirthday);
         const mysteryEvening = settleRecipeMysteryAtEvening(prev.recipeMystery);
+        const starlightEvening = settleStarlightAtEvening(prev.lunaStarlight);
         const { nextDay, nextHistory, bonusCoins } = completeDayIntoEvening(
           prev.dayProgress,
           prev.dayHistory,
           prev.weather,
-          eveningHighlightOverride ?? mysteryEvening.eveningHighlightOverride
+          eveningHighlightOverride ??
+            mysteryEvening.eveningHighlightOverride ??
+            starlightEvening.eveningHighlightOverride
         );
         return {
           ...prev,
@@ -563,6 +622,7 @@ export function App() {
           dayHistory: nextHistory,
           puhBirthday: nextStory,
           recipeMystery: mysteryEvening.nextStory,
+          lunaStarlight: starlightEvening.nextStory,
         };
       });
       setEmotion('waiting');
@@ -608,7 +668,14 @@ export function App() {
           recipeMysteryRef.current,
           dayProgressRef.current
         ),
+        starlightStory: buildStarlightOrderOpt(
+          lunaStarlightRef.current,
+          dayProgressRef.current
+        ),
         goldenCocoaUnlocked: isGoldenCocoaUnlocked(recipeMysteryRef.current),
+        starlightCocktailUnlocked: isStarlightCocktailUnlocked(
+          lunaStarlightRef.current
+        ),
         livingFriendship: livingFriendshipRef.current,
       }
     );
@@ -619,6 +686,8 @@ export function App() {
       buildOrderGreeting(next, getOrderDrinkName(next), currentWeather, {
         day1Choice: recipeMysteryRef.current.day1Choice,
         day2Choice: recipeMysteryRef.current.day2Choice,
+        starlightDay1Choice: lunaStarlightRef.current.day1Choice,
+        starlightDay2Choice: lunaStarlightRef.current.day2Choice,
       })
     );
     setEmotion('waiting');
@@ -671,6 +740,8 @@ export function App() {
           {
             day1Choice: recipeMysteryRef.current.day1Choice,
             day2Choice: recipeMysteryRef.current.day2Choice,
+            starlightDay1Choice: lunaStarlightRef.current.day1Choice,
+            starlightDay2Choice: lunaStarlightRef.current.day2Choice,
           }
         )
       );
@@ -804,11 +875,15 @@ export function App() {
     const nextMystery = advanceMysteryStageOnNextMorning(
       saveState.recipeMystery
     );
+    const nextStarlight = advanceStarlightStageOnNextMorning(
+      saveState.lunaStarlight
+    );
     canAutoSaveRef.current = true;
     weatherRef.current = suggestedWeather;
     dayProgressRef.current = nextDay;
     puhBirthdayRef.current = nextStory;
     recipeMysteryRef.current = nextMystery;
+    lunaStarlightRef.current = nextStarlight;
 
     const freshOrder = generateOrder(
       saveState.servedCount + 1,
@@ -819,7 +894,9 @@ export function App() {
         unlockedRecipes: unlockedRecipesRef.current,
         birthdayStory: buildBirthdayOrderOpt(nextStory, nextDay),
         mysteryStory: buildMysteryOrderOpt(nextMystery, nextDay),
+        starlightStory: buildStarlightOrderOpt(nextStarlight, nextDay),
         goldenCocoaUnlocked: isGoldenCocoaUnlocked(nextMystery),
+        starlightCocktailUnlocked: isStarlightCocktailUnlocked(nextStarlight),
         livingFriendship: livingFriendshipRef.current,
       }
     );
@@ -838,6 +915,8 @@ export function App() {
         {
           day1Choice: nextMystery.day1Choice,
           day2Choice: nextMystery.day2Choice,
+          starlightDay1Choice: nextStarlight.day1Choice,
+          starlightDay2Choice: nextStarlight.day2Choice,
         }
       )
     );
@@ -847,6 +926,7 @@ export function App() {
       dayProgress: nextDay,
       puhBirthday: nextStory,
       recipeMystery: nextMystery,
+      lunaStarlight: nextStarlight,
     }));
     sound.playSecretSaved();
   };
@@ -1045,12 +1125,139 @@ export function App() {
     sound.playPop();
   };
 
+  // --- Chapter 3: «Зоряна ніч Лисички Луни» Handlers (StrictMode-pure) ---
+  const handleStartStarlightChapter = () => {
+    const nextStarlight = startStarlightChapter(saveState.lunaStarlight);
+    canAutoSaveRef.current = true;
+    lunaStarlightRef.current = nextStarlight;
+    setSaveState((prev) => ({
+      ...prev,
+      lunaStarlight: startStarlightChapter(prev.lunaStarlight),
+    }));
+    setStarlightModalMode(null);
+    setIsDiaryOpen(false);
+    sound.playSecretSaved();
+
+    showCelebration({
+      icon: '🌟',
+      title: 'Глава 3 почалася: Зоряна ніч!',
+      subtitle: 'Лисичка Луна вже чекає біля стійки — запросімо всіх друзів на Зорепад!',
+      tone: 'friend',
+    });
+
+    if (
+      emotion === 'waiting' &&
+      saveState.dayProgress.phase === 'open' &&
+      !isDayTargetReached(saveState.dayProgress)
+    ) {
+      const starOrder = generateOrder(
+        orderRef.current.id,
+        weatherRef.current,
+        undefined,
+        {
+          secretDrink: secretDrinkRef.current,
+          unlockedRecipes: unlockedRecipesRef.current,
+          starlightStory: { role: 'starlight_day1_luna' },
+        }
+      );
+      orderRef.current = starOrder;
+      servedOrderIdRef.current = null;
+      setOrder(starOrder);
+      setSpeechText(
+        buildOrderGreeting(
+          starOrder,
+          getOrderDrinkName(starOrder),
+          weatherRef.current,
+          {
+            starlightDay1Choice: nextStarlight.day1Choice,
+            starlightDay2Choice: nextStarlight.day2Choice,
+          }
+        )
+      );
+    }
+  };
+
+  const handleSelectStarlightDay1Choice = (choice: StarlightDay1ChoiceId) => {
+    sound.playPop();
+    canAutoSaveRef.current = true;
+    const nextStarlight = recordStarlightDay1Choice(
+      lunaStarlightRef.current,
+      choice
+    );
+    lunaStarlightRef.current = nextStarlight;
+    setSaveState((prev) => ({
+      ...prev,
+      lunaStarlight: recordStarlightDay1Choice(prev.lunaStarlight, choice),
+    }));
+    setSpeechText(
+      buildOrderGreeting(
+        orderRef.current,
+        getOrderDrinkName(orderRef.current),
+        weatherRef.current,
+        {
+          starlightDay1Choice: choice,
+          starlightDay2Choice: nextStarlight.day2Choice,
+        }
+      )
+    );
+  };
+
+  const handleSelectStarlightDay2Choice = (choice: StarlightDay2ChoiceId) => {
+    sound.playPop();
+    canAutoSaveRef.current = true;
+    const nextStarlight = recordStarlightDay2Choice(
+      lunaStarlightRef.current,
+      choice
+    );
+    lunaStarlightRef.current = nextStarlight;
+    setSaveState((prev) => ({
+      ...prev,
+      lunaStarlight: recordStarlightDay2Choice(prev.lunaStarlight, choice),
+    }));
+    setSpeechText(
+      buildOrderGreeting(
+        orderRef.current,
+        getOrderDrinkName(orderRef.current),
+        weatherRef.current,
+        {
+          starlightDay1Choice: nextStarlight.day1Choice,
+          starlightDay2Choice: choice,
+        }
+      )
+    );
+  };
+
+  const handleToggleStarfall = () => {
+    canAutoSaveRef.current = true;
+    setSaveState((prev) => ({
+      ...prev,
+      lunaStarlight: {
+        ...prev.lunaStarlight,
+        starfallEnabled: !prev.lunaStarlight.starfallEnabled,
+      },
+    }));
+    sound.playPop();
+  };
+
+  const handleToggleTelescope = () => {
+    canAutoSaveRef.current = true;
+    setSaveState((prev) => ({
+      ...prev,
+      lunaStarlight: {
+        ...prev.lunaStarlight,
+        showTelescope: !prev.lunaStarlight.showTelescope,
+      },
+    }));
+    sound.playPop();
+  };
+
   const handleImportSave = (imported: CafeSaveState) => {
     canAutoSaveRef.current = true;
     setStorageWarning(null);
     setIsDiaryOpen(false);
     setBirthdayModalMode(null);
     setMysteryModalMode(null);
+    setStarlightModalMode(null);
     sound.setMuted(imported.muted);
     weatherRef.current = imported.weather;
     secretDrinkRef.current = imported.secretDrink;
@@ -1058,6 +1265,7 @@ export function App() {
     dayProgressRef.current = imported.dayProgress;
     puhBirthdayRef.current = imported.puhBirthday;
     recipeMysteryRef.current = imported.recipeMystery;
+    lunaStarlightRef.current = imported.lunaStarlight;
     livingFriendshipRef.current = imported.livingFriendship;
     setSaveState(imported);
     saveCafeProgress(imported);
@@ -1077,7 +1285,14 @@ export function App() {
           imported.recipeMystery,
           imported.dayProgress
         ),
+        starlightStory: buildStarlightOrderOpt(
+          imported.lunaStarlight,
+          imported.dayProgress
+        ),
         goldenCocoaUnlocked: isGoldenCocoaUnlocked(imported.recipeMystery),
+        starlightCocktailUnlocked: isStarlightCocktailUnlocked(
+          imported.lunaStarlight
+        ),
         livingFriendship: imported.livingFriendship,
       }
     );
@@ -1096,6 +1311,8 @@ export function App() {
         {
           day1Choice: imported.recipeMystery.day1Choice,
           day2Choice: imported.recipeMystery.day2Choice,
+          starlightDay1Choice: imported.lunaStarlight.day1Choice,
+          starlightDay2Choice: imported.lunaStarlight.day2Choice,
         }
       )
     );
@@ -1110,6 +1327,7 @@ export function App() {
       dayHistory: [],
       puhBirthday: createInitialBirthdayStoryState(),
       recipeMystery: createInitialRecipeMysteryState(),
+      lunaStarlight: createInitialStarlightStoryState(),
       livingFriendship: createInitialLivingFriendshipState(),
       readLetterIds: [],
       wallArt: { ...DEFAULT_WALL_ART },
@@ -1661,9 +1879,10 @@ export function App() {
       return;
     }
 
-    // Regular Guests (Secret Drink, Golden Cocoa, Combo, Latte Art, Take-away & Best Friend +5 🐟 tips)
+    // Regular Guests (Secret Drink, Golden Cocoa, Starlight Cocktail, Combo, Latte Art, Take-away & Best Friend +5 🐟 tips)
     const isSecretDrink = order.drinkId === 'secret_daily';
     const isGoldenCocoa = order.drinkId === 'golden_cocoa';
+    const isStarlightCocktail = order.drinkId === 'starlight_cocktail';
     const hasLatteArt = Boolean(
       trayDrink?.category === 'hot' && trayDrink.latteArtDataUrl
     );
@@ -1677,7 +1896,8 @@ export function App() {
       prevFriendScore < BEST_FRIEND_THRESHOLD &&
       nextFriendScore >= BEST_FRIEND_THRESHOLD;
 
-    let reward = isSecretDrink || isGoldenCocoa ? 25 : 15;
+    let reward =
+      isSecretDrink || isGoldenCocoa || isStarlightCocktail ? 25 : 15;
     if (order.isCombo) reward += 15;
     if (hasLatteArt) reward += order.wantsLatteArt ? 5 : 3;
     if (hasTakeawayDecor) reward += 5;
@@ -1688,7 +1908,13 @@ export function App() {
     const mysteryResult = order.mysteryRole
       ? markMysteryStepServed(recipeMysteryRef.current, order.mysteryRole)
       : null;
-    const totalReward = reward + (mysteryResult?.finaleBonusCoins ?? 0);
+    const starlightResult = order.starlightRole
+      ? markStarlightStepServed(lunaStarlightRef.current, order.starlightRole)
+      : null;
+    const totalReward =
+      reward +
+      (mysteryResult?.finaleBonusCoins ?? 0) +
+      (starlightResult?.finaleBonusCoins ?? 0);
 
     // Update Living Friendship state atomically via ref so next guest immediately sees pendingGift!
     let nextLivingFriendship = livingFriendshipRef.current;
@@ -1720,6 +1946,7 @@ export function App() {
         isSecretDrink,
         isBestFriendBonus: alreadyBestFriend,
         mysteryDay2Choice: recipeMysteryRef.current.day2Choice,
+        starlightDay2Choice: lunaStarlightRef.current.day2Choice,
       })
     );
     setLastReward(totalReward);
@@ -1744,10 +1971,16 @@ export function App() {
     if (mysteryResult) {
       recipeMysteryRef.current = mysteryResult.nextStory;
     }
+    if (starlightResult) {
+      lunaStarlightRef.current = starlightResult.nextStory;
+    }
 
     setSaveState((prev) => {
       const nextMysteryRes = order.mysteryRole
         ? markMysteryStepServed(prev.recipeMystery, order.mysteryRole)
+        : null;
+      const nextStarlightRes = order.starlightRole
+        ? markStarlightStepServed(prev.lunaStarlight, order.starlightRole)
         : null;
       let prevLiving = prev.livingFriendship;
       if (order.friendGiftRole === 'send' && order.friendGiftMomentId) {
@@ -1769,7 +2002,11 @@ export function App() {
       }
       return {
         ...prev,
-        coins: prev.coins + reward + (nextMysteryRes?.finaleBonusCoins ?? 0),
+        coins:
+          prev.coins +
+          reward +
+          (nextMysteryRes?.finaleBonusCoins ?? 0) +
+          (nextStarlightRes?.finaleBonusCoins ?? 0),
         servedCount: prev.servedCount + 1,
         weather: nextWeather,
         friendship: {
@@ -1783,11 +2020,22 @@ export function App() {
         recipeMystery: nextMysteryRes
           ? nextMysteryRes.nextStory
           : prev.recipeMystery,
+        lunaStarlight: nextStarlightRes
+          ? nextStarlightRes.nextStory
+          : prev.lunaStarlight,
         livingFriendship: prevLiving,
       };
     });
 
-    if (mysteryResult?.justSolvedMystery) {
+    if (starlightResult?.justCompletedStarlight) {
+      sound.playBestFriendFanfare();
+      showCelebration({
+        icon: '🌟',
+        title: 'Зоряна ніч Луни відбулася!',
+        subtitle: `«Зоряний коктейль», телескоп і Зорепад у вікні (+${STARLIGHT_FINALE_BONUS_COINS} 🐟)!`,
+        tone: 'friend',
+      });
+    } else if (mysteryResult?.justSolvedMystery) {
       sound.playBestFriendFanfare();
       showCelebration({
         icon: '⭐',
@@ -1892,6 +2140,7 @@ export function App() {
     order.guestId !== 'mandrivnyk' &&
     !order.birthdayStoryRole &&
     !order.mysteryRole &&
+    !order.starlightRole &&
     !order.friendGiftRole &&
     !order.isMoodRiddle
       ? buildAmbientObservation({
@@ -1905,8 +2154,13 @@ export function App() {
           goldenBookVisible:
             saveState.recipeMystery.status === 'completed' &&
             saveState.recipeMystery.showCounterSouvenir,
+          telescopeVisible:
+            saveState.lunaStarlight.status === 'completed' &&
+            saveState.lunaStarlight.showTelescope,
         })
       : null;
+
+  const starfallActive = isStarfallActiveInWindow(saveState.lunaStarlight);
 
   const handleToggleHints = () => {
     sound.playPop();
@@ -2004,11 +2258,19 @@ export function App() {
             birthdayDecor={getActiveBirthdayDecor(saveState.puhBirthday)}
             puhBirthday={saveState.puhBirthday}
             recipeMystery={saveState.recipeMystery}
+            lunaStarlight={saveState.lunaStarlight}
+            starfallActive={starfallActive}
             ambientObservation={ambientObservation}
             unreadLettersCount={unreadLettersCount}
             canOfferMysteryInvite={
               saveState.servedCount >= 2 &&
               saveState.recipeMystery.status === 'not_started' &&
+              saveState.puhBirthday.status !== 'active' &&
+              saveState.lunaStarlight.status !== 'active'
+            }
+            canOfferStarlightInvite={
+              saveState.recipeMystery.status === 'completed' &&
+              saveState.lunaStarlight.status === 'not_started' &&
               saveState.puhBirthday.status !== 'active'
             }
             wallArt={saveState.wallArt}
@@ -2024,8 +2286,14 @@ export function App() {
               sound.playPop();
               setMysteryModalMode(mode);
             }}
+            onOpenStarlightModal={(mode) => {
+              sound.playPop();
+              setStarlightModalMode(mode);
+            }}
             onSelectMysteryDay1Choice={handleSelectMysteryDay1Choice}
             onSelectMysteryDay2Choice={handleSelectMysteryDay2Choice}
+            onSelectStarlightDay1Choice={handleSelectStarlightDay1Choice}
+            onSelectStarlightDay2Choice={handleSelectStarlightDay2Choice}
             onPetMarzipan={handlePetMarzipan}
             onOpenMarzipanCare={() => {
               sound.playPop();
@@ -2073,6 +2341,7 @@ export function App() {
               dayProgress={saveState.dayProgress}
               puhBirthday={saveState.puhBirthday}
               recipeMystery={saveState.recipeMystery}
+              lunaStarlight={saveState.lunaStarlight}
               unreadLettersCount={unreadLettersCount}
               onSelectTab={handleOpenStationTab}
               onToggleOpen={() => {
@@ -2171,6 +2440,9 @@ export function App() {
                 unlockedRecipes={saveState.unlockedRecipes}
                 goldenCocoaUnlocked={isGoldenCocoaUnlocked(
                   saveState.recipeMystery
+                )}
+                starlightCocktailUnlocked={isStarlightCocktailUnlocked(
+                  saveState.lunaStarlight
                 )}
                 onClose={() => {
                   sound.playPop();
@@ -2279,6 +2551,7 @@ export function App() {
             {dayJournalMode &&
               !birthdayModalMode &&
               !mysteryModalMode &&
+              !starlightModalMode &&
               !isWallArtOpen && (
                 <DayJournalModal
                   key={`${dayJournalMode}-${diaryInitialTab}`}
@@ -2290,6 +2563,7 @@ export function App() {
                   weather={saveState.weather}
                   puhBirthday={saveState.puhBirthday}
                   recipeMystery={saveState.recipeMystery}
+                  lunaStarlight={saveState.lunaStarlight}
                   unlockedLetters={unlockedLetters}
                   readLetterIds={saveState.readLetterIds}
                   wallArt={saveState.wallArt}
@@ -2310,6 +2584,11 @@ export function App() {
                     setIsDiaryOpen(false);
                     setMysteryModalMode(mode);
                   }}
+                  onOpenStarlightModal={(mode) => {
+                    sound.playPop();
+                    setIsDiaryOpen(false);
+                    setStarlightModalMode(mode);
+                  }}
                   onMarkLetterRead={handleMarkLetterRead}
                   onOpenWallArt={() => {
                     sound.playPop();
@@ -2322,6 +2601,21 @@ export function App() {
                   }}
                 />
               )}
+
+            {starlightModalMode && (
+              <StarlightStoryModal
+                isOpen={true}
+                mode={starlightModalMode}
+                story={saveState.lunaStarlight}
+                onStartStarlight={handleStartStarlightChapter}
+                onToggleStarfall={handleToggleStarfall}
+                onToggleTelescope={handleToggleTelescope}
+                onClose={() => {
+                  sound.playPop();
+                  setStarlightModalMode(null);
+                }}
+              />
+            )}
 
             {mysteryModalMode && (
               <RecipeMysteryModal

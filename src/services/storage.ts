@@ -14,6 +14,11 @@ import {
   VALID_DAY2_CHOICES,
   VALID_MYSTERY_ROLES,
 } from '../data/recipeMystery.ts';
+import {
+  VALID_STARLIGHT_DAY1_CHOICES,
+  VALID_STARLIGHT_DAY2_CHOICES,
+  VALID_STARLIGHT_ROLES,
+} from '../data/starlightStory.ts';
 import type {
   BirthdayStoryStatus,
   BirthdayThemeId,
@@ -28,6 +33,7 @@ import type {
   GuestId,
   HotIngredientId,
   LivingFriendshipState,
+  LunaStarlightStoryState,
   MarzipanAccessoryId,
   MarzipanCareState,
   MarzipanEquipped,
@@ -43,6 +49,9 @@ import type {
   RecipeMysteryStoryState,
   RegularGuestId,
   SecretDrinkRecipe,
+  StarlightDay1ChoiceId,
+  StarlightDay2ChoiceId,
+  StarlightStoryStatus,
   TallGlassIngredientId,
   UnlockableRecipeId,
   WallArtState,
@@ -53,8 +62,9 @@ import { createInitialBirthdayStoryState } from '../utils/birthdayStory.ts';
 import { createFreshDayProgress } from '../utils/dayDirector.ts';
 import { createInitialLivingFriendshipState } from '../utils/livingFriendship.ts';
 import { createInitialRecipeMysteryState } from '../utils/recipeMystery.ts';
+import { createInitialStarlightStoryState } from '../utils/starlightStory.ts';
 
-export const CURRENT_SAVE_VERSION = 8;
+export const CURRENT_SAVE_VERSION = 9;
 export const STORAGE_KEY = 'mur_late_save_v1';
 export const STORAGE_BACKUP_KEY = 'mur_late_save_v1_backup';
 export const MAX_WALL_ART_DATA_URL_LENGTH = 65_000;
@@ -71,6 +81,11 @@ const VALID_BIRTHDAY_STATUSES: BirthdayStoryStatus[] = [
   'completed',
 ];
 const VALID_MYSTERY_STATUSES: RecipeMysteryStatus[] = [
+  'not_started',
+  'active',
+  'completed',
+];
+const VALID_STARLIGHT_STATUSES: StarlightStoryStatus[] = [
   'not_started',
   'active',
   'completed',
@@ -174,6 +189,7 @@ export const DEFAULT_SAVE_STATE: CafeSaveState = {
   dayHistory: [],
   puhBirthday: createInitialBirthdayStoryState(),
   recipeMystery: createInitialRecipeMysteryState(),
+  lunaStarlight: createInitialStarlightStoryState(),
   livingFriendship: createInitialLivingFriendshipState(),
   readLetterIds: [],
   wallArt: { ...DEFAULT_WALL_ART },
@@ -525,6 +541,43 @@ function sanitizeLivingFriendship(raw: unknown): LivingFriendshipState {
   };
 }
 
+function sanitizeLunaStarlight(raw: unknown): LunaStarlightStoryState {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return createInitialStarlightStoryState();
+  }
+  const c = raw as Partial<LunaStarlightStoryState>;
+  const status: StarlightStoryStatus =
+    c.status && VALID_STARLIGHT_STATUSES.includes(c.status)
+      ? c.status
+      : 'not_started';
+  const stageDay: 1 | 2 | 3 =
+    c.stageDay === 1 || c.stageDay === 2 || c.stageDay === 3 ? c.stageDay : 1;
+  const servedStepsToday = sanitizeStringArray(
+    c.servedStepsToday,
+    VALID_STARLIGHT_ROLES
+  );
+  const day1Choice: StarlightDay1ChoiceId | null =
+    c.day1Choice && VALID_STARLIGHT_DAY1_CHOICES.includes(c.day1Choice)
+      ? c.day1Choice
+      : null;
+  const day2Choice: StarlightDay2ChoiceId | null =
+    c.day2Choice && VALID_STARLIGHT_DAY2_CHOICES.includes(c.day2Choice)
+      ? c.day2Choice
+      : null;
+
+  return {
+    status,
+    stageDay,
+    servedStepsToday,
+    day1Choice,
+    day2Choice,
+    finaleRewardClaimed: Boolean(c.finaleRewardClaimed),
+    starfallEnabled: Boolean(c.starfallEnabled),
+    showTelescope:
+      typeof c.showTelescope === 'boolean' ? c.showTelescope : true,
+  };
+}
+
 function sanitizeReadLetterIds(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
   const unique = new Set<string>();
@@ -746,6 +799,7 @@ export function parseAndSanitizeSave(rawObj: unknown): ParseSaveResult {
   const dayHistory = sanitizeDayHistory(parsed.dayHistory);
   const puhBirthday = sanitizeBirthdayStory(parsed.puhBirthday);
   const recipeMystery = sanitizeRecipeMystery(parsed.recipeMystery);
+  const lunaStarlight = sanitizeLunaStarlight(parsed.lunaStarlight);
   const livingFriendship = sanitizeLivingFriendship(parsed.livingFriendship);
   const readLetterIds = sanitizeReadLetterIds(parsed.readLetterIds);
   const wallArt = sanitizeWallArt(parsed.wallArt);
@@ -775,6 +829,7 @@ export function parseAndSanitizeSave(rawObj: unknown): ParseSaveResult {
       dayHistory,
       puhBirthday,
       recipeMystery,
+      lunaStarlight,
       livingFriendship,
       readLetterIds,
       wallArt,

@@ -8,6 +8,8 @@ interface WindowWeatherOverlayProps {
   guestsTarget?: number;
   isLateAfternoon?: boolean;
   isDayComplete?: boolean;
+  /** Chapter 3 magical Starfall / shooting stars window mode */
+  starfallActive?: boolean;
 }
 
 const RAIN_STREAKS = [
@@ -59,6 +61,28 @@ const FAIRY_GLINTS = [
   { cx: 124.2, cy: 8.0, delay: '1.9s' },
 ];
 
+/** Twinkling storybook stars strictly inside the central window glass (54.2..94.8 × 22..66.6) */
+const STARFALL_STARS = [
+  { cx: 58.2, cy: 26.8, r: 0.55, delay: '0s' },
+  { cx: 63.5, cy: 31.2, r: 0.72, delay: '0.6s' },
+  { cx: 69.0, cy: 25.4, r: 0.52, delay: '1.2s' },
+  { cx: 75.2, cy: 29.8, r: 0.68, delay: '0.3s' },
+  { cx: 81.4, cy: 25.8, r: 0.58, delay: '1.7s' },
+  { cx: 91.2, cy: 33.4, r: 0.62, delay: '0.9s' },
+  { cx: 60.4, cy: 40.5, r: 0.48, delay: '1.4s' },
+  { cx: 68.4, cy: 43.2, r: 0.6, delay: '0.2s' },
+  { cx: 79.8, cy: 39.6, r: 0.55, delay: '1.1s' },
+  { cx: 88.2, cy: 46.0, r: 0.52, delay: '1.8s' },
+  { cx: 64.0, cy: 54.4, r: 0.45, delay: '0.7s' },
+  { cx: 83.6, cy: 56.2, r: 0.5, delay: '1.5s' },
+];
+
+const SHOOTING_STARS = [
+  { x1: 60, y1: 24, x2: 67.5, y2: 28.5, delay: '0.4s', dur: '4.6s' },
+  { x1: 77, y1: 23.5, x2: 85.2, y2: 28.4, delay: '2.1s', dur: '5.4s' },
+  { x1: 68, y1: 35, x2: 76.0, y2: 39.8, delay: '3.7s', dur: '5.0s' },
+];
+
 /**
  * Wave C Atmosphere & Lighting Director (60 FPS pure-alpha, zero mix-blend-mode):
  * - 5 cozy day-arc & weather lighting moods: morning_fresh, afternoon_golden,
@@ -73,6 +97,7 @@ export const WindowWeatherOverlay: React.FC<WindowWeatherOverlayProps> = React.m
     guestsTarget = 5,
     isLateAfternoon = false,
     isDayComplete = false,
+    starfallActive = false,
   }) => {
     const lighting = resolveCafeLightingMood({
       weather,
@@ -81,10 +106,20 @@ export const WindowWeatherOverlay: React.FC<WindowWeatherOverlayProps> = React.m
       isLateAfternoon,
       isDayComplete,
     });
+    const effectivePendantGlow = starfallActive
+      ? Math.max(lighting.pendantGlow, 0.88)
+      : lighting.pendantGlow;
+    const effectiveSconceGlow = starfallActive
+      ? Math.max(lighting.sconceGlow, 0.84)
+      : lighting.sconceGlow;
+    const effectiveFairyOpacity = starfallActive
+      ? Math.max(lighting.fairyTwinkleOpacity, 0.94)
+      : lighting.fairyTwinkleOpacity;
 
     return (
       <div
         data-lighting-mood={lighting.mood}
+        data-starfall={starfallActive ? 'true' : 'false'}
         className="pointer-events-none absolute inset-0 z-[2] overflow-hidden"
         aria-hidden="true"
       >
@@ -129,6 +164,17 @@ export const WindowWeatherOverlay: React.FC<WindowWeatherOverlayProps> = React.m
               <stop offset="0%" stopColor="#88B0D6" stopOpacity="0.32" />
               <stop offset="100%" stopColor="#DCEBF8" stopOpacity="0.24" />
             </linearGradient>
+            <linearGradient id="starfall-sky-tint" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#26245A" stopOpacity="0.42" />
+              <stop offset="18%" stopColor="#2A2760" stopOpacity="0.78" />
+              <stop offset="65%" stopColor="#433A7B" stopOpacity="0.68" />
+              <stop offset="100%" stopColor="#815E96" stopOpacity="0.48" />
+            </linearGradient>
+            <linearGradient id="shooting-star-trail" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#FFF7D4" stopOpacity="0" />
+              <stop offset="65%" stopColor="#FFE699" stopOpacity="0.72" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.98" />
+            </linearGradient>
             <radialGradient id="amber-lamp-halo" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stopColor="#FFF0B8" stopOpacity="0.65" />
               <stop offset="42%" stopColor="#FFCA6A" stopOpacity="0.28" />
@@ -146,7 +192,7 @@ export const WindowWeatherOverlay: React.FC<WindowWeatherOverlayProps> = React.m
           </defs>
 
           {/* Warm sunset-apricot sky wash inside window panes on late afternoon / evening */}
-          {lighting.windowSunsetOpacity > 0 && (
+          {!starfallActive && lighting.windowSunsetOpacity > 0 && (
             <g clipPath="url(#panoramic-window-clip)">
               <rect
                 x="54.2"
@@ -158,6 +204,65 @@ export const WindowWeatherOverlay: React.FC<WindowWeatherOverlayProps> = React.m
             </g>
           )}
 
+          {/* Chapter 3: Magical Starfall Twilight Sky, Crescent Moon & Shooting Stars inside window panes */}
+          {starfallActive && (
+            <g clipPath="url(#panoramic-window-clip)">
+              <rect
+                x="54.2"
+                y="23.0"
+                width="40.6"
+                height="43.6"
+                fill="url(#starfall-sky-tint)"
+              />
+              {/* True crisp crescent moon path (zero dark cutout artifact!) */}
+              <g transform="translate(87.2, 29.2)">
+                <path
+                  d="M 1.1 -2.7 A 2.8 2.8 0 1 0 1.1 2.7 A 2.15 2.15 0 1 1 1.1 -2.7 Z"
+                  fill="#FFF2B8"
+                  opacity="0.94"
+                />
+              </g>
+              {/* Soft twinkling starfield */}
+              <g fill="#FFF7D2">
+                {STARFALL_STARS.map((st, idx) => (
+                  <circle
+                    key={idx}
+                    cx={st.cx}
+                    cy={st.cy}
+                    r={st.r}
+                    className="animate-twinkle"
+                    style={{
+                      animationDelay: st.delay,
+                      transformOrigin: `${st.cx}px ${st.cy}px`,
+                    }}
+                  />
+                ))}
+              </g>
+              {/* Graceful GPU-composited shooting stars */}
+              {SHOOTING_STARS.map((s, idx) => (
+                <g
+                  key={idx}
+                  className="animate-shooting-star"
+                  style={{
+                    animationDelay: s.delay,
+                    animationDuration: s.dur,
+                  }}
+                >
+                  <line
+                    x1={s.x1}
+                    y1={s.y1}
+                    x2={s.x2}
+                    y2={s.y2}
+                    stroke="url(#shooting-star-trail)"
+                    strokeWidth="0.72"
+                    strokeLinecap="round"
+                  />
+                  <circle cx={s.x2} cy={s.y2} r="0.85" fill="#FFFDF4" />
+                </g>
+              ))}
+            </g>
+          )}
+
           {/* Pixel-locked warm glow halos directly over painted pendant lamps & brass wall sconce */}
           <g className="animate-lamp-pulse">
             <circle
@@ -165,27 +270,27 @@ export const WindowWeatherOverlay: React.FC<WindowWeatherOverlayProps> = React.m
               cy="32.2"
               r="18"
               fill="url(#amber-lamp-halo)"
-              opacity={lighting.pendantGlow}
+              opacity={effectivePendantGlow}
             />
             <circle
               cx="119.0"
               cy="19.5"
               r="16"
               fill="url(#amber-lamp-halo)"
-              opacity={lighting.pendantGlow * 0.92}
+              opacity={effectivePendantGlow * 0.92}
             />
             <circle
               cx="27.2"
               cy="28.2"
               r="11.5"
               fill="url(#sconce-halo)"
-              opacity={lighting.sconceGlow}
+              opacity={effectiveSconceGlow}
             />
           </g>
 
-          {/* Subtle warm twinkle glints along painted ceiling fairy lights (brighter at rain/snow/evening) */}
-          {lighting.fairyTwinkleOpacity > 0.2 && (
-            <g opacity={lighting.fairyTwinkleOpacity}>
+          {/* Subtle warm twinkle glints along painted ceiling fairy lights (brighter at rain/snow/evening/starfall) */}
+          {effectiveFairyOpacity > 0.2 && (
+            <g opacity={effectiveFairyOpacity}>
               {FAIRY_GLINTS.map((pt, idx) => (
                 <circle
                   key={idx}
@@ -203,7 +308,7 @@ export const WindowWeatherOverlay: React.FC<WindowWeatherOverlayProps> = React.m
             </g>
           )}
 
-          {weather === 'sunny' && (
+          {weather === 'sunny' && !starfallActive && (
             <g>
               <g className="animate-sun-shimmer">
                 <polygon points="56,21 86,21 112,93 74,93" fill="url(#ghibli-sunbeam)" />

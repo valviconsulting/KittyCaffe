@@ -92,6 +92,19 @@ import {
   MYSTERY_CLUES,
   MYSTERY_FINALE_BONUS_COINS,
 } from '../src/data/recipeMystery.ts';
+import { STARLIGHT_FINALE_BONUS_COINS } from '../src/data/starlightStory.ts';
+import {
+  advanceStarlightStageOnNextMorning,
+  createInitialStarlightStoryState,
+  getStarlightOrderRoleForSlot,
+  isStarfallActiveInWindow,
+  isStarlightCocktailUnlocked,
+  markStarlightStepServed,
+  recordStarlightDay1Choice,
+  recordStarlightDay2Choice,
+  settleStarlightAtEvening,
+  startStarlightChapter,
+} from '../src/utils/starlightStory.ts';
 import {
   advanceMysteryStageOnNextMorning,
   createInitialRecipeMysteryState,
@@ -956,6 +969,102 @@ if (v8Import.ok) {
       sendOrder7.friendGiftMomentId!
     )
   );
+}
+
+// 18. Chapter 3 («Зоряна ніч Лисички Луни» + Starfall window + Starlight Cocktail + v9 persistence)
+let starlight = createInitialStarlightStoryState();
+assert.equal(isStarlightCocktailUnlocked(starlight), false);
+assert.equal(isStarfallActiveInWindow(starlight), false);
+assert.equal(getStarlightOrderRoleForSlot(starlight, 0), null);
+
+// Start Chapter 3 -> Day 1 Shy Luna + Day 1 choice
+starlight = startStarlightChapter(starlight);
+assert.equal(starlight.status, 'active');
+assert.equal(starlight.stageDay, 1);
+assert.equal(getStarlightOrderRoleForSlot(starlight, 0), 'starlight_day1_luna');
+starlight = recordStarlightDay1Choice(starlight, 'cup_wishes');
+const sDay1Order = generateOrder(60, 'sunny', undefined, {
+  starlightStory: { role: 'starlight_day1_luna' },
+});
+assert.equal(sDay1Order.guestId, 'luna');
+assert.equal(sDay1Order.serviceMode, 'takeaway');
+assert.equal(sDay1Order.drinkId, 'strawberry_milkshake');
+starlight = markStarlightStepServed(starlight, 'starlight_day1_luna').nextStory;
+assert.equal(getStarlightOrderRoleForSlot(starlight, 1), null);
+const sEve1 = settleStarlightAtEvening(starlight);
+assert.ok(sEve1.eveningHighlightOverride?.includes('День 1/3'));
+
+// Day 2 -> Miya remembers Day 1 choice + names constellation + Marsel brings telescope
+starlight = advanceStarlightStageOnNextMorning(sEve1.nextStory);
+assert.equal(starlight.stageDay, 2);
+assert.equal(getStarlightOrderRoleForSlot(starlight, 0), 'starlight_day2_miya');
+const sDay2Miya = generateOrder(65, 'sunny', undefined, {
+  starlightStory: { role: 'starlight_day2_miya' },
+});
+const miyaAsk = buildOrderGreeting(sDay2Miya, 'Дитячий Мохіто', 'sunny', {
+  starlightDay1Choice: starlight.day1Choice,
+  starlightDay2Choice: null,
+});
+assert.ok(miyaAsk.includes('стаканчиках'));
+starlight = recordStarlightDay2Choice(starlight, 'fox_constellation');
+starlight = markStarlightStepServed(starlight, 'starlight_day2_miya').nextStory;
+assert.equal(getStarlightOrderRoleForSlot(starlight, 2), 'starlight_day2_marsel');
+starlight = markStarlightStepServed(starlight, 'starlight_day2_marsel').nextStory;
+const sEve2 = settleStarlightAtEvening(starlight);
+assert.ok(sEve2.eveningHighlightOverride?.includes('День 2/3'));
+
+// Day 3 Finale -> Starfall ignites automatically in window! Brew «Зоряний коктейль Луни»!
+starlight = advanceStarlightStageOnNextMorning(sEve2.nextStory);
+assert.equal(starlight.stageDay, 3);
+assert.equal(isStarfallActiveInWindow(starlight), true);
+assert.equal(getStarlightOrderRoleForSlot(starlight, 0), 'starlight_day3_finale');
+const sFinaleOrder = generateOrder(70, 'sunny', undefined, {
+  starlightStory: { role: 'starlight_day3_finale' },
+});
+assert.equal(sFinaleOrder.guestId, 'luna');
+assert.equal(sFinaleOrder.drinkId, 'starlight_cocktail');
+const starlightSample = DRINK_RECIPES.starlight_cocktail.sampleDrink;
+assert.equal(validateOrder(sFinaleOrder, starlightSample, null).ok, true);
+// Caffeine-free: Puff safely enjoys Starlight Cocktail too!
+assert.equal(
+  validateOrder({ ...sFinaleOrder, guestId: 'puh' }, starlightSample, null).ok,
+  true
+);
+
+const sSolved = markStarlightStepServed(starlight, 'starlight_day3_finale');
+assert.equal(sSolved.justCompletedStarlight, true);
+assert.equal(sSolved.finaleBonusCoins, STARLIGHT_FINALE_BONUS_COINS);
+assert.equal(sSolved.nextStory.status, 'completed');
+assert.equal(isStarlightCocktailUnlocked(sSolved.nextStory), true);
+assert.equal(isStarfallActiveInWindow(sSolved.nextStory), true);
+// Idempotent reload check: calling again awards 0 bonus!
+assert.equal(
+  markStarlightStepServed(sSolved.nextStory, 'starlight_day3_finale')
+    .finaleBonusCoins,
+  0
+);
+
+// v9 save export/import & v8 backward migration preserve Chapter 3 cleanly
+const v9Export = exportSaveJson({
+  ...DEFAULT_SAVE_STATE,
+  coins: 680,
+  lunaStarlight: sSolved.nextStory,
+});
+const v9Import = importSaveJson(v9Export);
+assert.equal(v9Import.ok, true);
+if (v9Import.ok) {
+  assert.equal(v9Import.state.version, CURRENT_SAVE_VERSION);
+  assert.equal(v9Import.state.lunaStarlight.status, 'completed');
+  assert.equal(v9Import.state.lunaStarlight.day1Choice, 'cup_wishes');
+  assert.equal(v9Import.state.lunaStarlight.day2Choice, 'fox_constellation');
+  assert.equal(v9Import.state.lunaStarlight.starfallEnabled, true);
+}
+
+const legacyV8 = parseAndSanitizeSave({ version: 8, coins: 220, servedCount: 14 });
+assert.equal(legacyV8.ok, true);
+if (legacyV8.ok) {
+  assert.equal(legacyV8.migrated, true);
+  assert.equal(legacyV8.state.lunaStarlight.status, 'not_started');
 }
 
 console.log('ALL_DOMAIN_TESTS_PASSED');
