@@ -68,6 +68,7 @@ interface DayJournalModalProps {
   ) => void;
   onMarkLetterRead: (id: string) => void;
   onOpenWallArt: () => void;
+  onSpeakText?: (text: string) => void;
   onClose: () => void;
 }
 
@@ -104,6 +105,7 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
   onOpenExpeditionModal,
   onMarkLetterRead,
   onOpenWallArt,
+  onSpeakText,
   onClose,
 }) => {
   const [showHistoryInEvening, setShowHistoryInEvening] = useState(false);
@@ -703,9 +705,27 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
                                 <p className="font-handwriting text-xl leading-snug font-bold text-[#5A3E32]">
                                   {letter.body}
                                 </p>
-                                <p className="mt-2 text-right text-[11px] font-bold text-[#8A6142]">
-                                  — {letter.fromName} {letter.stampEmoji}
-                                </p>
+                                <div className="mt-2.5 flex items-center justify-between gap-2">
+                                  {onSpeakText ? (
+                                    <button
+                                      type="button"
+                                      data-letter-speak="true"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        onSpeakText(`${letter.title}. ${letter.body}`);
+                                      }}
+                                      className="inline-flex min-h-[30px] items-center gap-1 rounded-xl border border-[#D4A968] bg-[#FFF5DA] px-2.5 py-1 text-[11px] font-bold text-[#6A410B] hover:bg-[#FDE9B2] active:scale-95 transition-transform"
+                                    >
+                                      <span aria-hidden="true">🔊</span>
+                                      <span>Прочитати</span>
+                                    </button>
+                                  ) : (
+                                    <span />
+                                  )}
+                                  <p className="text-right text-[11px] font-bold text-[#8A6142]">
+                                    — {letter.fromName} {letter.stampEmoji}
+                                  </p>
+                                </div>
                               </div>
                             )}
                           </div>

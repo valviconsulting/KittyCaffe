@@ -1,5 +1,13 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import {
+  VOICE_CLIP_MANIFEST,
+  VOICE_CLIP_TEXT,
+} from '../src/data/voiceManifest.ts';
+import {
+  buildGuidedHintVoiceClips,
+  buildOrderVoiceClips,
+} from '../src/services/voice.ts';
 import {
   BIRTHDAY_FINALE_BONUS_COINS,
   BIRTHDAY_THEMES,
@@ -1656,6 +1664,134 @@ if (newFriendsSave.ok) {
   assert.equal(newFriendsSave.state.friendship.mariyka, 5);
   assert.equal(newFriendsSave.state.friendship.anyutka, 3);
   assert.equal(newFriendsSave.state.friendship.sisters, 2);
+}
+
+// 22. Hybrid Ukrainian Voice Manifest, Generated MP3 Integrity, Order/Hint Clip Composers & Kids Mode Persistence
+assert.ok(VOICE_CLIP_MANIFEST.length >= 115, `Expected >=115 voice clips, got ${VOICE_CLIP_MANIFEST.length}`);
+const seenVoiceClipIds = new Set<string>();
+for (const clip of VOICE_CLIP_MANIFEST) {
+  assert.ok(!seenVoiceClipIds.has(clip.id), `Duplicate voice clip id: ${clip.id}`);
+  seenVoiceClipIds.add(clip.id);
+  const mp3Path = `public/audio/voice/${clip.id}.mp3`;
+  assert.equal(existsSync(mp3Path), true, `Missing generated voice clip: ${mp3Path}`);
+  assert.ok(
+    statSync(mp3Path).size > 500,
+    `Voice clip looks empty or truncated: ${mp3Path}`
+  );
+}
+
+// Every single drink (23) and pastry/pizza (18) builds a valid sequence of existing clips!
+for (const drinkId of Object.keys(DRINK_RECIPES) as (keyof typeof DRINK_RECIPES)[]) {
+  const clips = buildOrderVoiceClips({
+    id: 400,
+    guestId: 'anyutka',
+    drinkId,
+    isCombo: false,
+    weatherAtArrival: 'sunny',
+    serviceMode: 'takeaway',
+    wantsLatteArt: true,
+  });
+  assert.ok(clips.includes('ord_want_anyutka'));
+  assert.ok(clips.includes(`drink_${drinkId}`));
+  assert.ok(clips.includes('ord_takeaway'));
+  assert.ok(clips.includes('ord_latte_art'));
+  for (const cid of clips) {
+    assert.ok(VOICE_CLIP_TEXT[cid], `Unknown clip ID produced: ${cid}`);
+  }
+}
+
+for (const pastryId of Object.keys(PASTRY_RECIPES) as (keyof typeof PASTRY_RECIPES)[]) {
+  const clips = buildOrderVoiceClips({
+    id: 401,
+    guestId: 'mariyka',
+    drinkId: 'vanilla_milk_cloud',
+    pastryId,
+    isCombo: true,
+    weatherAtArrival: 'sunny',
+    serviceMode: 'dine-in',
+  });
+  assert.ok(clips.includes('ord_want_mariyka'));
+  assert.ok(clips.includes('ord_and'));
+  assert.ok(clips.includes(`pastry_${pastryId}`));
+  for (const cid of clips) {
+    assert.ok(VOICE_CLIP_TEXT[cid], `Unknown clip ID produced: ${cid}`);
+  }
+}
+
+assert.deepEqual(
+  buildOrderVoiceClips({
+    id: 402,
+    guestId: 'mandrivnyk',
+    drinkId: 'traveler_any',
+    isCombo: false,
+    weatherAtArrival: 'sunny',
+    serviceMode: 'dine-in',
+    isTravelerGuest: true,
+  }),
+  ['ord_traveler']
+);
+
+const sistersClips = buildOrderVoiceClips({
+  id: 403,
+  guestId: 'sisters',
+  drinkId: 'secret_daily',
+  isCombo: false,
+  weatherAtArrival: 'sunny',
+  serviceMode: 'dine-in',
+  isHonoraryGuest: true,
+});
+assert.deepEqual(sistersClips, ['ord_want_sisters', 'ord_secret']);
+
+// Guided hint voice clips resolve cleanly for hot ingredient, pizza topping, bake & serve steps!
+const voiceHintOpenHot = buildGuidedHintVoiceClips(
+  computeGuidedHint({
+    order: {
+      id: 410,
+      guestId: 'mariyka',
+      drinkId: 'vanilla_milk_cloud',
+      isCombo: false,
+      weatherAtArrival: 'sunny',
+      serviceMode: 'dine-in',
+    },
+    emotion: 'waiting',
+    isWorkbenchOpen: false,
+    activeTab: 'hot',
+    trayDrink: null,
+    trayPastry: null,
+    hotIngredients: {},
+    coldGlassMode: 'empty',
+    cocktailIngredients: {},
+    blenderIngredients: {},
+    whippedCream: false,
+    selectedPastry: null,
+  })
+);
+assert.deepEqual(voiceHintOpenHot, ['hint_open_hot']);
+
+const voiceHintPizzaBake = buildGuidedHintVoiceClips(hStep3);
+assert.deepEqual(voiceHintPizzaBake, ['hint_bake']);
+
+const voiceHintTray = buildGuidedHintVoiceClips(hStep4);
+assert.deepEqual(voiceHintTray, ['hint_put_tray']);
+
+// Kids Mode (`kidsMode`) defaults safely to `false` on legacy saves and persists cleanly on export/import!
+const legacyNoKids = parseAndSanitizeSave({ version: 10, coins: 42 });
+assert.equal(legacyNoKids.ok, true);
+if (legacyNoKids.ok) {
+  assert.equal(legacyNoKids.state.kidsMode, false);
+}
+
+const kidsSaveRoundTrip = importSaveJson(
+  exportSaveJson({
+    ...DEFAULT_SAVE_STATE,
+    kidsMode: true,
+    coins: 77,
+  })
+);
+assert.equal(kidsSaveRoundTrip.ok, true);
+if (kidsSaveRoundTrip.ok) {
+  assert.equal(kidsSaveRoundTrip.state.kidsMode, true);
+  assert.equal(kidsSaveRoundTrip.state.coins, 77);
 }
 
 console.log('ALL_DOMAIN_TESTS_PASSED');

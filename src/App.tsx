@@ -39,7 +39,15 @@ import {
 import { MARZIPAN_WARDROBE } from './data/shop';
 import { RARE_STICKER_CATALOG, RARE_STICKER_ORDER } from './data/stickers';
 import { getNextWeather } from './data/weather';
+import {
+  getBlenderIngredientClip,
+  getDonutGlazeClip,
+  getHotIngredientClip,
+  getTallIngredientClip,
+  type VoiceClipId,
+} from './data/voiceManifest';
 import { sound } from './services/sound';
+import { buildOrderVoiceClips, voice } from './services/voice';
 import type { BirthdayModalMode } from './components/modals/BirthdayStoryModal';
 import type {
   DayJournalMode,
@@ -314,6 +322,7 @@ export function App() {
   const [initialLoad] = useState(() => {
     const loaded = loadCafeSaveWithStatus();
     sound.setMuted(loaded.state.muted);
+    voice.setMuted(loaded.state.muted);
     // Reload-safe evening recovery: if player served 5/5 guests & reloaded before evening opened,
     // settle evening & birthday chapter idempotently ONCE without duplicating bonus coins or diary history.
     if (
@@ -530,6 +539,7 @@ export function App() {
   const livingFriendshipRef = useRef<LivingFriendshipState>(
     saveState.livingFriendship
   );
+  const kidsModeRef = useRef<boolean>(saveState.kidsMode);
   const forceNextSecretRef = useRef<boolean>(false);
   const forceNextRecipeRef = useRef<UnlockableRecipeId | null>(null);
   const isFirstSaveEffectRef = useRef<boolean>(true);
@@ -548,6 +558,7 @@ export function App() {
     lunaStarlightRef.current = saveState.lunaStarlight;
     travelerExpeditionRef.current = saveState.travelerExpedition;
     livingFriendshipRef.current = saveState.livingFriendship;
+    kidsModeRef.current = saveState.kidsMode;
   }, [
     saveState.weather,
     saveState.secretDrink,
@@ -558,6 +569,7 @@ export function App() {
     saveState.lunaStarlight,
     saveState.travelerExpedition,
     saveState.livingFriendship,
+    saveState.kidsMode,
   ]);
 
   // Persist saveState cleanly whenever progress changes (never clobbering unreadable saves on mount!)
@@ -612,6 +624,7 @@ export function App() {
       if (ovenTimerRef.current) window.clearTimeout(ovenTimerRef.current);
       if (celebrationTimerRef.current)
         window.clearTimeout(celebrationTimerRef.current);
+      voice.stop();
     };
   }, []);
 
@@ -758,17 +771,21 @@ export function App() {
     );
     orderRef.current = next;
     servedOrderIdRef.current = null;
-    setOrder(next);
-    setSpeechText(
-      buildOrderGreeting(next, getOrderDrinkName(next), currentWeather, {
+    const nextGreeting = buildOrderGreeting(
+      next,
+      getOrderDrinkName(next),
+      currentWeather,
+      {
         day1Choice: recipeMysteryRef.current.day1Choice,
         day2Choice: recipeMysteryRef.current.day2Choice,
         starlightDay1Choice: lunaStarlightRef.current.day1Choice,
         starlightDay2Choice: lunaStarlightRef.current.day2Choice,
         expeditionDay2Choice: travelerExpeditionRef.current.day2Choice,
         expeditionTravelWish: travelerExpeditionRef.current.travelWishText,
-      })
+      }
     );
+    setOrder(next);
+    setSpeechText(nextGreeting);
     setEmotion('waiting');
     setLastReward(null);
     setTrayDrink(null);
@@ -782,9 +799,12 @@ export function App() {
     } else {
       sound.playGuestBell();
     }
+    if (kidsModeRef.current) {
+      voice.speakOrder(next, nextGreeting);
+    }
   }, [showCelebration]);
 
-  // Auto-advance after 2.8s when happy (pauses if any modal is open)
+  // Auto-advance after 2.8s (3.3s in Kids Mode so praise voice finishes) when happy
   useEffect(() => {
     if (emotion !== 'happy' || anyModalOpen) {
       if (nextGuestTimerRef.current) {
@@ -794,9 +814,12 @@ export function App() {
       return;
     }
 
-    nextGuestTimerRef.current = window.setTimeout(() => {
-      goToNextGuest();
-    }, 2800);
+    nextGuestTimerRef.current = window.setTimeout(
+      () => {
+        goToNextGuest();
+      },
+      saveState.kidsMode ? 3300 : 2800
+    );
 
     return () => {
       if (nextGuestTimerRef.current) {
@@ -804,7 +827,7 @@ export function App() {
         nextGuestTimerRef.current = null;
       }
     };
-  }, [emotion, anyModalOpen, goToNextGuest]);
+  }, [emotion, anyModalOpen, goToNextGuest, saveState.kidsMode]);
 
   // StrictMode-pure handlers (zero side effects inside state updaters!)
   const handleCycleWeather = () => {
@@ -836,9 +859,40 @@ export function App() {
   const handleToggleMute = () => {
     const nextMuted = !saveState.muted;
     sound.setMuted(nextMuted);
+    voice.setMuted(nextMuted);
     if (!nextMuted) sound.playPop();
     canAutoSaveRef.current = true;
     setSaveState((prev) => ({ ...prev, muted: nextMuted }));
+  };
+
+  const handleToggleKidsMode = () => {
+    sound.playPop();
+    const nextKidsMode = !saveState.kidsMode;
+    kidsModeRef.current = nextKidsMode;
+    canAutoSaveRef.current = true;
+    setSaveState((prev) => ({ ...prev, kidsMode: nextKidsMode }));
+    setHintsOverride(null);
+    if (nextKidsMode) {
+      const currentOrder = orderRef.current;
+      const isScripted = Boolean(
+        currentOrder.birthdayStoryRole ||
+          currentOrder.mysteryRole ||
+          currentOrder.starlightRole ||
+          currentOrder.expeditionRole ||
+          currentOrder.friendGiftRole ||
+          currentOrder.isMoodRiddle
+      );
+      if (isScripted) {
+        voice.playClip('kids_mode_on');
+      } else {
+        void voice.playClips([
+          'kids_mode_on',
+          ...buildOrderVoiceClips(currentOrder),
+        ]);
+      }
+    } else {
+      voice.stop();
+    }
   };
 
   const handlePetMarzipan = () => {
@@ -949,6 +1003,9 @@ export function App() {
       sound.playTravelerBell();
     } else {
       sound.playGuestBell();
+    }
+    if (kidsModeRef.current) {
+      voice.speakOrder(orderRef.current, speechText);
     }
   };
 
@@ -1457,6 +1514,9 @@ export function App() {
     setExpeditionModalMode(null);
     setExpeditionPostcardRoute(null);
     sound.setMuted(imported.muted);
+    voice.setMuted(imported.muted);
+    voice.stop();
+    kidsModeRef.current = imported.kidsMode;
     weatherRef.current = imported.weather;
     secretDrinkRef.current = imported.secretDrink;
     unlockedRecipesRef.current = imported.unlockedRecipes;
@@ -1677,6 +1737,7 @@ export function App() {
   const handleAddHotIngredient = (id: HotIngredientId) => {
     const meta = HOT_INGREDIENTS.find((i) => i.id === id);
     const max = meta?.maxCount ?? 1;
+    const willAdd = (hotIngredients[id] ?? 0) < max;
     setHotIngredients((prev) => {
       const current = prev[id] ?? 0;
       if (current >= max) return prev;
@@ -1688,6 +1749,9 @@ export function App() {
       sound.playPop();
     } else {
       sound.playPour();
+    }
+    if (willAdd && kidsModeRef.current) {
+      voice.playClip(getHotIngredientClip(id));
     }
   };
 
@@ -1745,6 +1809,9 @@ export function App() {
     setHotLatteArtUrl(undefined);
     if (emotion !== 'happy') setEmotion('waiting');
     sound.playTrayPlace();
+    if (kidsModeRef.current) {
+      voice.playClip('act_tray');
+    }
 
     if (order.isCombo && !order.isTravelerGuest && !trayPastry) {
       setActiveTab('pastry');
@@ -1766,6 +1833,9 @@ export function App() {
     } else {
       sound.playPour();
     }
+    if (kidsModeRef.current) {
+      voice.playClip(getTallIngredientClip(id));
+    }
   };
 
   const handleRemoveCocktailIngredient = (id: TallGlassIngredientId) => {
@@ -1786,6 +1856,9 @@ export function App() {
     } else {
       sound.playPour();
     }
+    if (kidsModeRef.current) {
+      voice.playClip(getBlenderIngredientClip(id));
+    }
   };
 
   const handleRemoveBlenderIngredient = (id: BlenderIngredientId) => {
@@ -1803,6 +1876,9 @@ export function App() {
     const snapshot = { ...blenderIngredients };
     setIsBlending(true);
     sound.playBlender(1.5);
+    if (kidsModeRef.current) {
+      voice.playClip('act_blend');
+    }
 
     if (blendTimerRef.current) window.clearTimeout(blendTimerRef.current);
     blendTimerRef.current = window.setTimeout(() => {
@@ -1818,8 +1894,12 @@ export function App() {
 
   const handleToggleWhippedCream = () => {
     if (coldGlassMode !== 'milkshake' || isBlending) return;
+    const willAdd = !whippedCream;
     setWhippedCream((prev) => !prev);
     sound.playPop();
+    if (willAdd && kidsModeRef.current) {
+      voice.playClip('ing_whippedCream');
+    }
   };
 
   const handleClearCold = () => {
@@ -1865,6 +1945,9 @@ export function App() {
     setColdGlassMode('empty');
     if (emotion !== 'happy') setEmotion('waiting');
     sound.playTrayPlace();
+    if (kidsModeRef.current) {
+      voice.playClip('act_tray');
+    }
 
     if (order.isCombo && !order.isTravelerGuest && !trayPastry) {
       setActiveTab('pastry');
@@ -1904,6 +1987,9 @@ export function App() {
   const handleSelectPastryBase = (type: PreparedPastry['type']) => {
     if (isOvenWarming) return;
     sound.playPop();
+    if (kidsModeRef.current) {
+      voice.playClip(`base_${type}`);
+    }
     if (type === 'croissant') {
       setSelectedPastry({ type: 'croissant', warmed: false });
     } else if (type === 'cookie') {
@@ -1923,10 +2009,16 @@ export function App() {
     if (isOvenWarming || selectedPastry?.type !== 'waffle') return;
     setSelectedPastry({ type: 'waffle', topping });
     sound.playPop();
+    if (kidsModeRef.current) {
+      voice.playClip(`waffle_${topping}`);
+    }
   };
 
   const handleTogglePizzaTopping = (topping: PizzaToppingId) => {
     if (isOvenWarming) return;
+    const willAdd =
+      selectedPastry?.type === 'pizza' &&
+      !selectedPastry.toppings.includes(topping);
     setSelectedPastry((prev) => {
       if (prev?.type !== 'pizza') return prev;
       const hasTopping = prev.toppings.includes(topping);
@@ -1940,6 +2032,9 @@ export function App() {
       };
     });
     sound.playPop();
+    if (willAdd && kidsModeRef.current) {
+      voice.playClip(`pizza_${topping}`);
+    }
   };
 
   const handleBakePizza = () => {
@@ -1954,6 +2049,9 @@ export function App() {
     setIsOvenWarming(true);
     setOvenProgress(8);
     sound.playOvenWarm(1.95);
+    if (kidsModeRef.current) {
+      voice.playClip('act_bake');
+    }
 
     const startTime = Date.now();
     if (ovenIntervalRef.current) window.clearInterval(ovenIntervalRef.current);
@@ -1989,6 +2087,9 @@ export function App() {
     setIsOvenWarming(true);
     setOvenProgress(8);
     sound.playOvenWarm(1.95);
+    if (kidsModeRef.current) {
+      voice.playClip('act_warm');
+    }
 
     const startTime = Date.now();
     if (ovenIntervalRef.current) window.clearInterval(ovenIntervalRef.current);
@@ -2014,15 +2115,23 @@ export function App() {
     if (selectedPastry?.type !== 'donut') return;
     setSelectedPastry({ ...selectedPastry, glaze });
     sound.playPop();
+    const glazeClip = getDonutGlazeClip(glaze);
+    if (kidsModeRef.current && glazeClip) {
+      voice.playClip(glazeClip);
+    }
   };
 
   const handleToggleDonutSprinkles = () => {
     if (selectedPastry?.type !== 'donut') return;
+    const willAdd = !selectedPastry.sprinkles;
     setSelectedPastry({
       ...selectedPastry,
-      sprinkles: !selectedPastry.sprinkles,
+      sprinkles: willAdd,
     });
     sound.playPop();
+    if (willAdd && kidsModeRef.current) {
+      voice.playClip('glaze_sprinkles');
+    }
   };
 
   const handleClearPastry = () => {
@@ -2037,6 +2146,9 @@ export function App() {
     setSelectedPastry(null);
     if (emotion !== 'happy') setEmotion('waiting');
     sound.playTrayPlace();
+    if (kidsModeRef.current) {
+      voice.playClip('act_tray');
+    }
 
     if (!order.isTravelerGuest && !trayDrink) {
       setActiveTab(getOrderDrinkTab(order));
@@ -2054,6 +2166,13 @@ export function App() {
       setEmotion(result.isPuhCoffeeReject ? 'no_coffee' : 'surprised');
       setSpeechText(result.feedback);
       sound.playGentleOops();
+      if (kidsModeRef.current) {
+        voice.speakValidationError(
+          result.feedback,
+          result.isPuhCoffeeReject,
+          order.guestId
+        );
+      }
       return;
     }
 
@@ -2129,6 +2248,9 @@ export function App() {
       });
 
       sound.playBestFriendFanfare();
+      if (kidsModeRef.current) {
+        voice.speakPraise('mandrivnyk');
+      }
       if (stickerMeta) {
         showCelebration({
           icon: stickerMeta.emoji,
@@ -2381,6 +2503,9 @@ export function App() {
     } else {
       sound.playSuccess();
     }
+    if (kidsModeRef.current) {
+      voice.speakPraise(order.guestId);
+    }
   };
 
   const handleClearTray = () => {
@@ -2423,7 +2548,7 @@ export function App() {
   const hintsActive =
     hintsOverride && hintsOverride.orderId === order.id
       ? hintsOverride.enabled
-      : saveState.servedCount < 2;
+      : saveState.kidsMode || saveState.servedCount < 2;
 
   const activeGuidedHint = hintsActive
     ? computeGuidedHint({
@@ -2478,7 +2603,41 @@ export function App() {
 
   const handleToggleHints = () => {
     sound.playPop();
-    setHintsOverride({ orderId: order.id, enabled: !hintsActive });
+    const nextEnabled = !hintsActive;
+    setHintsOverride({ orderId: order.id, enabled: nextEnabled });
+    if (nextEnabled && kidsModeRef.current) {
+      const hintNow = computeGuidedHint({
+        order,
+        emotion,
+        isWorkbenchOpen,
+        activeTab,
+        trayDrink,
+        trayPastry,
+        hotIngredients,
+        coldGlassMode,
+        cocktailIngredients,
+        blenderIngredients,
+        whippedCream,
+        selectedPastry,
+      });
+      if (hintNow) {
+        voice.speakGuidedHint(hintNow);
+      }
+    }
+  };
+
+  const handleReplayVoice = () => {
+    voice.speakOrder(order, speechText);
+  };
+
+  const handleSpeakGuidedHint = () => {
+    if (activeGuidedHint) {
+      voice.speakGuidedHint(activeGuidedHint);
+    }
+  };
+
+  const handleSpeakClip = (clipId: VoiceClipId) => {
+    voice.playClip(clipId);
   };
 
   const handleCloseHowToPlay = () => {
@@ -2495,12 +2654,18 @@ export function App() {
     }
     setActiveTab(tab);
     setIsWorkbenchOpen(true);
+    if (kidsModeRef.current) {
+      voice.playClip(`tab_${tab}`);
+    }
   };
 
   const handleOpenStationFromOrder = (tab: StationTab) => {
     sound.playPop();
     setActiveTab(tab);
     setIsWorkbenchOpen(true);
+    if (kidsModeRef.current) {
+      voice.playClip(`tab_${tab}`);
+    }
   };
 
   return (
@@ -2599,6 +2764,17 @@ export function App() {
             wallArt={saveState.wallArt}
             guidedHint={activeGuidedHint}
             hintsActive={hintsActive}
+            kidsMode={saveState.kidsMode}
+            hotIngredients={hotIngredients}
+            coldGlassMode={coldGlassMode}
+            cocktailIngredients={cocktailIngredients}
+            blenderIngredients={blenderIngredients}
+            whippedCream={whippedCream}
+            selectedPastry={selectedPastry}
+            onToggleKidsMode={handleToggleKidsMode}
+            onReplayVoice={handleReplayVoice}
+            onSpeakGuidedHint={handleSpeakGuidedHint}
+            onSpeakClip={handleSpeakClip}
             onToggleHints={handleToggleHints}
             onOpenHowToPlay={() => {
               sound.playPop();
@@ -2936,11 +3112,14 @@ export function App() {
                   onMarkLetterRead={handleMarkLetterRead}
                   onOpenWallArt={() => {
                     sound.playPop();
+                    voice.stop();
                     setIsDiaryOpen(false);
                     setIsWallArtOpen(true);
                   }}
+                  onSpeakText={(txt) => voice.speakText(txt)}
                   onClose={() => {
                     sound.playPop();
+                    voice.stop();
                     setIsDiaryOpen(false);
                   }}
                 />

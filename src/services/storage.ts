@@ -198,6 +198,7 @@ export const DEFAULT_SAVE_STATE: CafeSaveState = {
   servedCount: 0,
   weather: 'sunny',
   muted: false,
+  kidsMode: false,
   friendship: {},
   marzipanOutfitId: 'default',
   secretDrink: null,
@@ -826,6 +827,7 @@ export function parseAndSanitizeSave(rawObj: unknown): ParseSaveResult {
       ? parsed.weather
       : 'sunny';
   const muted = Boolean(parsed.muted);
+  const kidsMode = Boolean(parsed.kidsMode);
   const friendship = sanitizeFriendship(parsed.friendship);
   const marzipanOutfitId =
     typeof parsed.marzipanOutfitId === 'string'
@@ -890,6 +892,7 @@ export function parseAndSanitizeSave(rawObj: unknown): ParseSaveResult {
       servedCount,
       weather,
       muted,
+      kidsMode,
       friendship,
       marzipanOutfitId,
       secretDrink,

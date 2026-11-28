@@ -27,10 +27,12 @@ import {
 } from '../../data/travelerExpedition';
 import type {
   BirthdayThemeId,
+  BlenderIngredientId,
   CafeDecorId,
   ExpeditionDay2ChoiceId,
   GuestEmotion,
   GuestId,
+  HotIngredientId,
   LunaStarlightStoryState,
   MarzipanEquipped,
   MysteryDay1ChoiceId,
@@ -45,11 +47,13 @@ import type {
   StarlightDay1ChoiceId,
   StarlightDay2ChoiceId,
   StationTab,
+  TallGlassIngredientId,
   TravelerExpeditionStoryState,
   TravelerRouteId,
   WallArtState,
   WeatherType,
 } from '../../types/game';
+import type { VoiceClipId } from '../../data/voiceManifest';
 import { AssetIllustration } from '../common/AssetIllustration';
 import { BirthdayDecorOverlaySvg } from '../svg/BirthdayDecorOverlaySvg';
 import { CafeBackgroundSvg } from '../svg/CafeBackgroundSvg';
@@ -67,6 +71,7 @@ import type { DayJournalTab } from '../modals/DayJournalModal';
 import { CafeWallArtFrame } from './CafeWallArtFrame';
 import { GuestCard } from './GuestCard';
 import { MarzipanHelper } from './MarzipanHelper';
+import { PictureRecipeStrip } from './PictureRecipeStrip';
 import { ServingTray } from './ServingTray';
 import { WindowWeatherOverlay } from './WindowWeatherOverlay';
 import type { GuidedHintState } from '../../utils/guidedHints';
@@ -116,6 +121,17 @@ interface CafeHallSceneProps {
   wallArt?: WallArtState;
   guidedHint?: GuidedHintState | null;
   hintsActive?: boolean;
+  kidsMode?: boolean;
+  hotIngredients?: Partial<Record<HotIngredientId, number>>;
+  coldGlassMode?: 'empty' | 'cocktail' | 'milkshake';
+  cocktailIngredients?: Partial<Record<TallGlassIngredientId, number>>;
+  blenderIngredients?: Partial<Record<BlenderIngredientId, number>>;
+  whippedCream?: boolean;
+  selectedPastry?: PreparedPastry | null;
+  onToggleKidsMode?: () => void;
+  onReplayVoice?: () => void;
+  onSpeakGuidedHint?: () => void;
+  onSpeakClip?: (clipId: VoiceClipId) => void;
   onToggleHints?: () => void;
   onOpenHowToPlay?: () => void;
   onOpenStoryHub?: (tab?: DayJournalTab) => void;
@@ -182,6 +198,17 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
   wallArt,
   guidedHint = null,
   hintsActive = false,
+  kidsMode = false,
+  hotIngredients = {},
+  coldGlassMode = 'empty',
+  cocktailIngredients = {},
+  blenderIngredients = {},
+  whippedCream = false,
+  selectedPastry = null,
+  onToggleKidsMode,
+  onReplayVoice,
+  onSpeakGuidedHint,
+  onSpeakClip,
   onToggleHints,
   onOpenHowToPlay,
   onOpenStoryHub,
@@ -610,9 +637,48 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
               </>
             )}
 
-            {/* Friendly on-demand Hint & How-to-Play buttons grouped together so `?` never wraps alone */}
-            {(onToggleHints || onOpenHowToPlay) && (
+            {/* Voice Replay, Kids Mode, Hint & How-to-Play buttons grouped cleanly */}
+            {(onReplayVoice || onToggleKidsMode || onToggleHints || onOpenHowToPlay) && (
               <div className="ml-auto inline-flex shrink-0 items-center gap-1">
+                {onReplayVoice && (
+                  <button
+                    type="button"
+                    data-voice-replay="true"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onReplayVoice();
+                    }}
+                    title="Послухати замовлення ще раз"
+                    aria-label="Послухати замовлення голосом"
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#D4A968] bg-[#FFF6DC] text-xs font-bold text-[#6E440C] hover:bg-[#FDEAB6] active:scale-95 transition-transform"
+                  >
+                    🔊
+                  </button>
+                )}
+                {onToggleKidsMode && (
+                  <button
+                    type="button"
+                    data-kids-mode-toggle="true"
+                    aria-pressed={kidsMode}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleKidsMode();
+                    }}
+                    title={
+                      kidsMode
+                        ? 'Вимкнути «Режим для Марійки» (озвучка + картинки-підказки)'
+                        : 'Увімкнути «Режим для Марійки» (озвучка замовлень і картинкові підказки)'
+                    }
+                    className={`inline-flex min-h-[28px] items-center gap-0.5 rounded-xl border px-2 py-0.5 text-[10px] font-bold transition-colors whitespace-nowrap ${
+                      kidsMode
+                        ? 'border-[#D9779B] bg-[#FCE2EC] text-[#7D2245] shadow-2xs'
+                        : 'border-[#DFC6A6] bg-[#FFF8EB] text-[#7D583B] hover:bg-[#FCEFD6]'
+                    }`}
+                  >
+                    <span aria-hidden="true">👶</span>
+                    <span>{kidsMode ? 'Марійці ✓' : 'Марійці'}</span>
+                  </button>
+                )}
                 {onToggleHints && (
                   <button
                     type="button"
@@ -655,13 +721,39 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
             )}
           </div>
 
+          {kidsMode && (
+            <PictureRecipeStrip
+              order={order}
+              trayDrink={trayDrink}
+              trayPastry={trayPastry}
+              hotIngredients={hotIngredients}
+              coldGlassMode={coldGlassMode}
+              cocktailIngredients={cocktailIngredients}
+              blenderIngredients={blenderIngredients}
+              whippedCream={whippedCream}
+              selectedPastry={selectedPastry}
+              onSpeakClip={onSpeakClip}
+            />
+          )}
+
           {hintsActive && guidedHint && (
-            <div
+            <button
+              type="button"
               data-guided-hint-banner="true"
-              className="mt-0.5 flex items-center gap-1 rounded-xl border border-[#DFB054] bg-[#FFF4CF] px-2 py-1 text-[10.5px] sm:text-[11px] font-bold leading-tight text-[#5E3709] shadow-2xs"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSpeakGuidedHint?.();
+              }}
+              title="Натисни, щоб почути підказку голосом!"
+              className="mt-0.5 flex w-full items-center justify-between gap-1.5 rounded-xl border border-[#DFB054] bg-[#FFF4CF] px-2 py-1 text-left text-[10.5px] sm:text-[11px] font-bold leading-tight text-[#5E3709] shadow-2xs hover:bg-[#FDEBB2] transition-colors"
             >
               <span>{guidedHint.hallText}</span>
-            </div>
+              {onSpeakGuidedHint && (
+                <span className="shrink-0 text-[11px]" aria-hidden="true">
+                  🔊
+                </span>
+              )}
+            </button>
           )}
 
           {!isWorkbenchOpen && !hintsActive && (

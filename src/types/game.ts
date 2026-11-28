@@ -476,6 +476,8 @@ export interface CafeSaveState {
   servedCount: number;
   weather: WeatherType;
   muted: boolean;
+  /** «👶 Режим для Марійки»: voice-assisted non-reader mode with picture-recipe strip & guided hints */
+  kidsMode: boolean;
   /** Number of served orders per guest (3+ unlocks Best Friend!) */
   friendship: Partial<Record<GuestId, number>>;
   /** Legacy field preserved for migration compatibility */
