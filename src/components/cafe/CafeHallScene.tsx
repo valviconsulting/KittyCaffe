@@ -11,6 +11,7 @@ import {
   PASTRY_RECIPES,
   getOrderDrinkName,
   getOrderDrinkTab,
+  isPizzaRecipeId,
 } from '../../data/recipes';
 import {
   MYSTERY_DAY1_CHOICES,
@@ -574,10 +575,16 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
                   <button
                     type="button"
                     onClick={() => onOpenStationForOrder?.('pastry')}
-                    title="Натисни, щоб відкрити вітрину випічки!"
-                    className="inline-flex items-center gap-1 rounded-xl border border-[#EAB5C4] bg-[#FDF0F4] px-2 py-0.5 sm:px-2.5 sm:py-0.5 text-[10.5px] sm:text-[11px] font-bold text-[#883C54] transition-transform hover:scale-[1.03] active:scale-[0.97]"
+                    title="Натисни, щоб відкрити вітрину випічки і піци!"
+                    className={`inline-flex items-center gap-1 rounded-xl border px-2 py-0.5 sm:px-2.5 sm:py-0.5 text-[10.5px] sm:text-[11px] font-bold transition-transform hover:scale-[1.03] active:scale-[0.97] ${
+                      isPizzaRecipeId(order.pastryId)
+                        ? 'border-[#DFAA6C] bg-[#FFF2DD] text-[#753C12]'
+                        : 'border-[#EAB5C4] bg-[#FDF0F4] text-[#883C54]'
+                    }`}
                   >
-                    <span aria-hidden="true">🥐</span>
+                    <span aria-hidden="true">
+                      {isPizzaRecipeId(order.pastryId) ? '🍕' : '🥐'}
+                    </span>
                     <span>{pastryRecipe.name}</span>
                   </button>
                 )}
@@ -653,13 +660,15 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
               ) : (
                 <span>
                   {isSecretOrder
-                    ? `Напій дня (+${order.isCombo ? 40 : 25} 🐟)`
+                    ? `Напій дня (+${order.isCombo ? (isPizzaRecipeId(order.pastryId) ? 45 : 40) : 25} 🐟)`
                     : order.drinkId === 'golden_cocoa' ||
                         order.drinkId === 'traveler_mocha' ||
                         order.drinkId === 'starlight_cocktail'
-                      ? `Легендарний напій (+${order.isCombo ? 40 : 25} 🐟)`
+                      ? `Легендарний напій (+${order.isCombo ? (isPizzaRecipeId(order.pastryId) ? 45 : 40) : 25} 🐟)`
                       : order.isCombo
-                        ? 'Комбо (+30 🐟)'
+                        ? isPizzaRecipeId(order.pastryId)
+                          ? 'Комбо з піцою (+35 🐟)'
+                          : 'Комбо (+30 🐟)'
                         : 'Замовлення (+15 🐟)'}
                   {order.serviceMode === 'takeaway' ? ' • +5 🐟 за стікер' : ''}
                   {order.wantsLatteArt ? ' • +5 🐟 за лате-арт' : ''}

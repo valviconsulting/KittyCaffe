@@ -12,6 +12,10 @@ import {
   getStarlightPraise,
 } from './starlightStory.ts';
 import {
+  PASTRY_RECIPES,
+  isPizzaRecipeId,
+} from './recipes.ts';
+import {
   TRAVELER_ROUTES,
   getExpeditionGreeting,
   getExpeditionPraise,
@@ -100,7 +104,12 @@ export const GUESTS: Record<GuestId, GuestProfile> = {
       'Няв-няв! Так ніжно й солодко! Ти супер-бариста!',
     ],
     favoriteDrinks: ['babyccino', 'cocoa_marshmallow', 'strawberry_milkshake'],
-    favoritePastries: ['donut_pink_sprinkles', 'donut_pink'],
+    favoritePastries: [
+      'donut_pink_sprinkles',
+      'donut_pink',
+      'pizza_cheese_corn',
+      'pizza_hawaiian',
+    ],
     secretFact:
       'Щовечора перед сном Пух рахує уявні зефірки-маршмелоу замість овечок!',
     favoriteComboLabel: 'Какао з маршмелоу + Пончик із рожевою глазур’ю',
@@ -127,7 +136,12 @@ export const GUESTS: Record<GuestId, GuestProfile> = {
       'Ідеально! Найзатишніша кав’ярня в місті!',
     ],
     favoriteDrinks: ['cappuccino_cinnamon', 'cappuccino'],
-    favoritePastries: ['warm_croissant', 'croissant'],
+    favoritePastries: [
+      'warm_croissant',
+      'croissant',
+      'pizza_margherita',
+      'pizza_mur_late',
+    ],
     secretFact:
       'Персик зберігає вдома цілу баночку запашних паличок кориці та веде щоденник найкращих круасанів!',
     favoriteComboLabel: 'Капучино з корицею + Теплий круасан',
@@ -154,7 +168,11 @@ export const GUESTS: Record<GuestId, GuestProfile> = {
       'Ох, аж хвостик радіє! Ти готуєш як справжня чарівниця!',
     ],
     favoriteDrinks: ['sunrise', 'strawberry_milkshake'],
-    favoritePastries: ['chocolate_cookie'],
+    favoritePastries: [
+      'chocolate_cookie',
+      'pizza_hawaiian',
+      'pizza_margherita',
+    ],
     secretFact:
       'Луна любить дивитися на вечірнє небо й вигадувати сузір’ям назви на честь смачних коктейлів!',
     favoriteComboLabel: 'Коктейль «Санрайз» + Печиво з шоколадом',
@@ -181,7 +199,12 @@ export const GUESTS: Record<GuestId, GuestProfile> = {
       'Чудова робота! Обов’язково завітаю ще!',
     ],
     favoriteDrinks: ['latte', 'americano'],
-    favoritePastries: ['donut_chocolate', 'donut_chocolate_sprinkles'],
+    favoritePastries: [
+      'donut_chocolate',
+      'donut_chocolate_sprinkles',
+      'pizza_mushroom',
+      'pizza_mur_late',
+    ],
     secretFact:
       'У Марселя вдома є аж сім бордових оксамитових краваток-метеликів — по одній на кожен день тижня!',
     favoriteComboLabel: 'Лате + Пончик із шоколадною глазур’ю',
@@ -208,7 +231,12 @@ export const GUESTS: Record<GuestId, GuestProfile> = {
       'Яка бадьора кава! Тепер прочитаю ще три книжки!',
     ],
     favoriteDrinks: ['espresso', 'americano'],
-    favoritePastries: ['warm_croissant', 'chocolate_cookie'],
+    favoritePastries: [
+      'warm_croissant',
+      'chocolate_cookie',
+      'pizza_margherita',
+      'pizza_mushroom',
+    ],
     secretFact:
       'Ночами при місячному світлі Софія пише добрі казки про кав’ярню «Мур-Лате» та її гостей!',
     favoriteComboLabel: 'Американо + Теплий круасан',
@@ -235,7 +263,12 @@ export const GUESTS: Record<GuestId, GuestProfile> = {
       'Неймовірно смачно! Велике кроляче дякую!',
     ],
     favoriteDrinks: ['kids_mojito'],
-    favoritePastries: ['warm_croissant', 'chocolate_cookie'],
+    favoritePastries: [
+      'warm_croissant',
+      'chocolate_cookie',
+      'pizza_cheese_corn',
+      'pizza_hawaiian',
+    ],
     secretFact:
       'Щоранку Мія робить рівно 100 веселих стрибків у саду й мріє про найпухкіший морквяний кекс!',
     favoriteComboLabel: 'Дитячий Мохіто + Морквяний кекс',
@@ -1008,6 +1041,13 @@ export function buildOrderGreeting(
     return order.wantsLatteArt
       ? `${baseCarrot} І гарний малюнок на пінці!`
       : baseCarrot;
+  }
+  if (order.pastryId && isPizzaRecipeId(order.pastryId)) {
+    const pizzaName = PASTRY_RECIPES[order.pastryId].name;
+    const basePizza = `Ммм, із пічки так пахне гарячим сиром! Приготуєш мені «${drinkName}» та «${pizzaName}»?`;
+    return order.wantsLatteArt
+      ? `${basePizza} І щось миле на пінці!`
+      : basePizza;
   }
 
   // Regular / Weather greeting + optional Latte Art wish

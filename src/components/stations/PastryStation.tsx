@@ -1,8 +1,9 @@
 import { motion } from 'framer-motion';
 import React from 'react';
-import { describePreparedPastry } from '../../data/recipes';
+import { PIZZA_TOPPINGS, describePreparedPastry } from '../../data/recipes';
 import type {
   DonutGlaze,
+  PizzaToppingId,
   PreparedPastry,
   UnlockableRecipeId,
 } from '../../types/game';
@@ -19,6 +20,8 @@ interface PastryStationProps {
   onWarmCroissant: () => void;
   onSetDonutGlaze: (glaze: DonutGlaze) => void;
   onToggleDonutSprinkles: () => void;
+  onTogglePizzaTopping: (topping: PizzaToppingId) => void;
+  onBakePizza: () => void;
   onClear: () => void;
   onPutOnTray: () => void;
 }
@@ -33,6 +36,8 @@ export const PastryStation: React.FC<PastryStationProps> = ({
   onWarmCroissant,
   onSetDonutGlaze,
   onToggleDonutSprinkles,
+  onTogglePizzaTopping,
+  onBakePizza,
   onClear,
   onPutOnTray,
 }) => {
@@ -46,7 +51,7 @@ export const PastryStation: React.FC<PastryStationProps> = ({
     },
     {
       type: 'cookie' as const,
-      title: 'Печиво з шоколадом',
+      title: 'Печиво',
       grad: 'linear-gradient(155deg, #FBF2E6 0%, #EAD0B0 100%)',
       sample: { type: 'cookie' } as PreparedPastry,
     },
@@ -64,13 +69,28 @@ export const PastryStation: React.FC<PastryStationProps> = ({
       ? [
           {
             type: 'carrot_cake' as const,
-            title: 'Морквяний кекс',
+            title: 'Кекс',
             grad: 'linear-gradient(155deg, #FFF6E8 0%, #F6D5A9 100%)',
             sample: { type: 'carrot_cake' } as PreparedPastry,
           },
         ]
       : []),
+    {
+      type: 'pizza' as const,
+      title: 'Міні-піца',
+      grad: 'linear-gradient(155deg, #FFF5E5 0%, #F5CCA0 100%)',
+      sample: {
+        type: 'pizza',
+        toppings: ['cheese', 'tomato', 'basil'],
+        baked: true,
+      } as PreparedPastry,
+    },
   ];
+  const pastryAnimKey = !selectedPastry
+    ? 'empty'
+    : selectedPastry.type === 'pizza'
+      ? `pizza-${selectedPastry.toppings.join(',')}-${selectedPastry.baked}`
+      : `${selectedPastry.type}-${'warmed' in selectedPastry ? selectedPastry.warmed : ''}-${'glaze' in selectedPastry ? selectedPastry.glaze : ''}-${'sprinkles' in selectedPastry ? selectedPastry.sprinkles : ''}`;
   return (
     <div className="flex h-full min-h-0 flex-col sm:grid sm:grid-cols-12 gap-2 sm:gap-2.5 lg:gap-3">
       {/* Left: Cozy Linen Mat for Pastry Plate (unified plate+napkin composition, zero hanging oval) */}
@@ -93,7 +113,7 @@ export const PastryStation: React.FC<PastryStationProps> = ({
           <div className="relative flex shrink-0 items-center justify-center">
             {selectedPastry ? (
               <motion.div
-                key={`${selectedPastry.type}-${'warmed' in selectedPastry ? selectedPastry.warmed : ''}-${'glaze' in selectedPastry ? selectedPastry.glaze : ''}-${'sprinkles' in selectedPastry ? selectedPastry.sprinkles : ''}`}
+                key={pastryAnimKey}
                 initial={{ scale: 0.9, opacity: 0.6 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 280, damping: 18 }}
@@ -203,7 +223,7 @@ export const PastryStation: React.FC<PastryStationProps> = ({
           className="relative z-10 flex shrink-0 items-center justify-between gap-2"
         >
           <h2 className="font-handwriting text-xl sm:text-2xl leading-none font-bold text-[#4F3323]">
-            Вітрина кондитерської:
+            Вітрина випічки і піци:
           </h2>
           {guidedHint?.stationText ? (
             <span className="max-w-[60%] truncate rounded-full border border-[#D99B38] bg-[#FFF1C2] px-2.5 py-0.5 text-[10px] font-bold text-[#613808] shadow-2xs">
@@ -211,15 +231,17 @@ export const PastryStation: React.FC<PastryStationProps> = ({
             </span>
           ) : (
             <span className="hidden md:inline rounded-full border border-[#CFA97F] bg-[#FCF2DC] px-2.5 py-0.5 text-[10px] font-bold text-[#7C522B]">
-              Свіжа випічка щодня 🥐
+              Свіжа випічка та гаряча піца 🥐🍕
             </span>
           )}
         </div>
 
-        {/* Compact Top Row: 3 (or 4 with Carrot Cake!) Tactile Pastry Showcase Cards in 1 clean row */}
+        {/* Compact Top Row: 4 (or 5 with Carrot Cake!) Tactile Showcase Cards in 1 clean row on sm+ */}
         <div
-          className={`shrink-0 grid gap-2 ${
-            hasCarrotCake ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'
+          className={`shrink-0 grid gap-1.5 sm:gap-2 ${
+            hasCarrotCake
+              ? 'grid-cols-3 sm:grid-cols-5'
+              : 'grid-cols-2 sm:grid-cols-4'
           }`}
         >
           {showcaseCards.map((card) => {
@@ -229,9 +251,10 @@ export const PastryStation: React.FC<PastryStationProps> = ({
               <button
                 key={card.type}
                 type="button"
+                data-pastry-base={card.type}
                 disabled={isOvenWarming}
                 onClick={() => onSelectBase(card.type)}
-                className={`barista-tile flex flex-col items-center justify-center rounded-2xl px-1.5 py-1.5 sm:py-2 disabled:opacity-60 ${
+                className={`barista-tile flex flex-col items-center justify-center rounded-2xl px-1 py-1 sm:py-1.5 disabled:opacity-60 ${
                   isHinted
                     ? 'ring-2 ring-[#E89B2D] shadow-[0_0_10px_rgba(232,155,45,0.45)]'
                     : active
@@ -250,9 +273,9 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                 <PastrySvg
                   pastry={card.sample}
                   showPlate={false}
-                  className="h-9 w-14 sm:h-10 sm:w-16"
+                  className="h-8 w-12 sm:h-9 sm:w-14"
                 />
-                <span className="mt-0.5 text-[10.5px] sm:text-xs font-bold text-[#4D3224] leading-tight text-center">
+                <span className="mt-0.5 text-[10px] sm:text-[11px] font-bold text-[#4D3224] leading-tight text-center truncate max-w-full">
                   {card.title}
                 </span>
               </button>
@@ -260,16 +283,16 @@ export const PastryStation: React.FC<PastryStationProps> = ({
           })}
         </div>
 
-        {/* Bottom Section: Cozy Prep Alcove (Mini-Oven OR Donut Decorator) — flex-1 min-h-0 so bottom border is ALWAYS visible */}
+        {/* Bottom Section: Cozy Prep Alcove (Mini-Oven, Donut Decorator, OR Pizza Station) — flex-1 min-h-0 so bottom border is ALWAYS visible */}
         <div
           data-pastry-alcove="true"
-          className="flex flex-1 min-h-[76px] sm:min-h-0 items-center justify-center rounded-2xl border-2 border-dashed border-[#B68D64] bg-[#F2E2C9]/80 px-3 py-1.5 shadow-[inset_0_2px_8px_rgba(90,56,32,0.1)]"
+          className="flex flex-1 min-h-[82px] sm:min-h-0 items-center justify-center rounded-2xl border-2 border-dashed border-[#B68D64] bg-[#F2E2C9]/80 px-2.5 sm:px-3 py-1.5 shadow-[inset_0_2px_8px_rgba(90,56,32,0.1)]"
         >
           {!selectedPastry && (
             <p className="text-[11px] sm:text-xs font-semibold text-[#7D583B] text-center">
               {hasCarrotCake
-                ? 'Натисни на Круасан, Печиво, Пончик чи Морквяний кекс угорі, щоб підготувати десерт!'
-                : 'Натисни на Круасан, Печиво чи Пончик угорі, щоб підготувати десерт!'}
+                ? 'Обери Круасан, Печиво, Пончик, Кекс або Міні-піцу угорі, щоб приготувати смаколик!'
+                : 'Обери Круасан, Печиво, Пончик або Міні-піцу угорі, щоб приготувати смаколик!'}
             </p>
           )}
 
@@ -440,6 +463,99 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                       : 'Кольорова посипка'}
                   </span>
                 </button>
+              </div>
+            </div>
+          )}
+
+          {selectedPastry?.type === 'pizza' && (
+            <div
+              data-pizza-station="true"
+              className="flex w-full flex-col gap-1.5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <span className="font-handwriting text-lg sm:text-xl leading-none font-bold text-[#6A3516]">
+                  🍕 Станція піци:
+                </span>
+
+                {selectedPastry.baked ? (
+                  <span
+                    data-pizza-baked-badge="true"
+                    className="rounded-xl border-2 border-[#6EA881] bg-[#E2F3E7] px-2.5 py-0.5 text-[10.5px] sm:text-[11px] font-bold text-[#1E5633]"
+                  >
+                    ✨ Дзінь! Гаряча й ароматна!
+                  </span>
+                ) : (
+                  <div className="flex items-center gap-1.5">
+                    {isOvenWarming && (
+                      <div className="h-2 w-16 sm:w-20 overflow-hidden rounded-full border border-[#C9A47C] bg-[#FBF1E1]">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#EEA257] to-[#DF6E3D] transition-all duration-100"
+                          style={{ width: `${ovenProgress}%` }}
+                        />
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      data-pizza-bake="true"
+                      disabled={isOvenWarming}
+                      onClick={onBakePizza}
+                      className={`min-h-[30px] rounded-xl border-2 px-2.5 py-0.5 text-[11px] font-bold transition-all whitespace-nowrap ${
+                        isOvenWarming
+                          ? 'border-[#C9854B] border-b-[3px] bg-[#FBE0BE] text-[#834618]'
+                          : guidedHint?.highlightBakePizza
+                            ? 'border-[#9E5621] border-b-[3px] bg-gradient-to-b from-[#F4B465] to-[#DF8238] text-white ring-2 ring-[#F2BA49] shadow-[0_3px_10px_rgba(186,104,38,0.44)] hover:brightness-105 active:translate-y-[1px]'
+                            : 'border-[#9E5621] border-b-[3px] bg-gradient-to-b from-[#F4B465] to-[#DF8238] text-white shadow-xs hover:brightness-105 active:translate-y-[1px]'
+                      }`}
+                    >
+                      {isOvenWarming
+                        ? '🔥 Печеться...'
+                        : '🔥 Спекти в пічці (2 сек)'}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1 sm:gap-1.5">
+                {PIZZA_TOPPINGS.map((topping) => {
+                  const active = selectedPastry.toppings.includes(topping.id);
+                  const isHinted = Boolean(
+                    guidedHint?.highlightPizzaToppings.includes(topping.id)
+                  );
+                  return (
+                    <button
+                      key={topping.id}
+                      type="button"
+                      data-pizza-topping={topping.id}
+                      disabled={isOvenWarming}
+                      onClick={() => onTogglePizzaTopping(topping.id)}
+                      className={`barista-tile flex min-h-[34px] sm:min-h-[42px] flex-row sm:flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] sm:text-[10.5px] font-bold leading-none transition-all disabled:opacity-60 ${
+                        isHinted
+                          ? 'ring-2 ring-[#E89B2D] shadow-[0_0_8px_rgba(232,155,45,0.45)]'
+                          : active
+                            ? 'ring-2 ring-[#6CA67C]/70'
+                            : ''
+                      }`}
+                      style={{
+                        backgroundImage: active
+                          ? topping.activeGradient
+                          : topping.gradient,
+                        borderColor: isHinted
+                          ? '#C27D2C'
+                          : active
+                            ? topping.activeBorder
+                            : topping.border,
+                        color: topping.textColor,
+                      }}
+                    >
+                      <span className="text-xs sm:text-sm leading-none" aria-hidden="true">
+                        {topping.emoji}
+                      </span>
+                      <span className="truncate max-w-full">
+                        {active ? `✓ ${topping.shortLabel}` : topping.shortLabel}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}

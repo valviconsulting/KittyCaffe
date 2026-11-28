@@ -21,8 +21,12 @@ import { DEFAULT_CAFE_LETTERS } from '../src/data/letters.ts';
 import {
   DRINK_RECIPES,
   PASTRY_RECIPES,
+  PIZZA_TOPPINGS,
+  RECIPE_BOOK_PASTRY_CARDS,
   canDoLatteArt,
+  describePreparedPastry,
   getVisibleHotIngredients,
+  isPizzaRecipeId,
   secretDrinkHasCaffeine,
   secretDrinkHasEspresso,
   validateOrder,
@@ -1247,5 +1251,190 @@ if (legacyV9.ok) {
   assert.equal(legacyV9.state.travelerExpedition.status, 'not_started');
   assert.deepEqual(legacyV9.state.travelerExpedition.completedRoutes, []);
 }
+
+// 20. Cozy Mini-Pizzas (5 recipes, order-independent toppings, oven baking, guided hints & recipe book)
+const pizzaIds = [
+  'pizza_margherita',
+  'pizza_mushroom',
+  'pizza_hawaiian',
+  'pizza_cheese_corn',
+  'pizza_mur_late',
+] as const;
+assert.equal(PIZZA_TOPPINGS.length, 6);
+assert.equal(
+  RECIPE_BOOK_PASTRY_CARDS.filter((c) => c.isPizza).length,
+  pizzaIds.length
+);
+
+for (const pid of pizzaIds) {
+  assert.equal(isPizzaRecipeId(pid), true);
+  const recipe = PASTRY_RECIPES[pid];
+  assert.equal(recipe.expected.type, 'pizza');
+  if (recipe.expected.type !== 'pizza') continue;
+
+  const pizzaOrder = {
+    id: 300,
+    guestId: 'persyk' as const,
+    drinkId: 'cappuccino' as const,
+    pastryId: pid,
+    isCombo: true,
+    weatherAtArrival: 'sunny' as const,
+    serviceMode: 'dine-in' as const,
+  };
+  const capSample = DRINK_RECIPES.cappuccino.sampleDrink;
+
+  // Order-independent reversed toppings + baked passes cleanly!
+  const reversedToppings = [...recipe.expected.toppings].reverse();
+  assert.equal(
+    validateOrder(pizzaOrder, capSample, {
+      type: 'pizza',
+      toppings: reversedToppings,
+      baked: true,
+    }).ok,
+    true
+  );
+  assert.equal(
+    describePreparedPastry({
+      type: 'pizza',
+      toppings: reversedToppings,
+      baked: true,
+    }),
+    recipe.name
+  );
+
+  // Unbaked pizza is rejected with warm oven feedback
+  const rawRes = validateOrder(pizzaOrder, capSample, {
+    type: 'pizza',
+    toppings: recipe.expected.toppings,
+    baked: false,
+  });
+  assert.equal(rawRes.ok, false);
+  assert.ok(rawRes.feedback.includes('міні-пічці'));
+
+  // Missing topping is rejected with clear topping feedback
+  const missingRes = validateOrder(pizzaOrder, capSample, {
+    type: 'pizza',
+    toppings: recipe.expected.toppings.slice(1),
+    baked: true,
+  });
+  assert.equal(missingRes.ok, false);
+  assert.ok(missingRes.feedback.includes('бракує'));
+}
+
+// Extra topping check on Margherita (pineapple should not be on Margherita!)
+const margheritaExtra = validateOrder(
+  {
+    id: 305,
+    guestId: 'sofiya',
+    drinkId: 'americano',
+    pastryId: 'pizza_margherita',
+    isCombo: true,
+    weatherAtArrival: 'rainy',
+    serviceMode: 'dine-in',
+  },
+  DRINK_RECIPES.americano.sampleDrink,
+  {
+    type: 'pizza',
+    toppings: ['cheese', 'tomato', 'basil', 'pineapple'],
+    baked: true,
+  }
+);
+assert.equal(margheritaExtra.ok, false);
+assert.ok(margheritaExtra.feedback.includes('Ананас'));
+
+// Guided hints step through base -> toppings -> bake -> put on tray for Pizza!
+const pizzaHintOrder = {
+  id: 310,
+  guestId: 'luna' as const,
+  drinkId: 'sunrise' as const,
+  pastryId: 'pizza_hawaiian' as const,
+  isCombo: true,
+  weatherAtArrival: 'sunny' as const,
+  serviceMode: 'dine-in' as const,
+};
+const hStep1 = computeGuidedHint({
+  order: pizzaHintOrder,
+  emotion: 'waiting',
+  isWorkbenchOpen: true,
+  activeTab: 'pastry',
+  trayDrink: DRINK_RECIPES.sunrise.sampleDrink,
+  trayPastry: null,
+  hotIngredients: {},
+  coldGlassMode: 'empty',
+  cocktailIngredients: {},
+  blenderIngredients: {},
+  whippedCream: false,
+  selectedPastry: null,
+});
+assert.equal(hStep1.highlightPastryBase, 'pizza');
+
+const hStep2 = computeGuidedHint({
+  order: pizzaHintOrder,
+  emotion: 'waiting',
+  isWorkbenchOpen: true,
+  activeTab: 'pastry',
+  trayDrink: DRINK_RECIPES.sunrise.sampleDrink,
+  trayPastry: null,
+  hotIngredients: {},
+  coldGlassMode: 'empty',
+  cocktailIngredients: {},
+  blenderIngredients: {},
+  whippedCream: false,
+  selectedPastry: { type: 'pizza', toppings: ['cheese'], baked: false },
+});
+assert.deepEqual(hStep2.highlightPizzaToppings, ['pineapple', 'corn']);
+
+const hStep3 = computeGuidedHint({
+  order: pizzaHintOrder,
+  emotion: 'waiting',
+  isWorkbenchOpen: true,
+  activeTab: 'pastry',
+  trayDrink: DRINK_RECIPES.sunrise.sampleDrink,
+  trayPastry: null,
+  hotIngredients: {},
+  coldGlassMode: 'empty',
+  cocktailIngredients: {},
+  blenderIngredients: {},
+  whippedCream: false,
+  selectedPastry: {
+    type: 'pizza',
+    toppings: ['cheese', 'pineapple', 'corn'],
+    baked: false,
+  },
+});
+assert.equal(hStep3.highlightBakePizza, true);
+
+const hStep4 = computeGuidedHint({
+  order: pizzaHintOrder,
+  emotion: 'waiting',
+  isWorkbenchOpen: true,
+  activeTab: 'pastry',
+  trayDrink: DRINK_RECIPES.sunrise.sampleDrink,
+  trayPastry: null,
+  hotIngredients: {},
+  coldGlassMode: 'empty',
+  cocktailIngredients: {},
+  blenderIngredients: {},
+  whippedCream: false,
+  selectedPastry: {
+    type: 'pizza',
+    toppings: ['cheese', 'pineapple', 'corn'],
+    baked: true,
+  },
+});
+assert.equal(hStep4.highlightPutOnTray, true);
+
+// Guests naturally order pizzas in random combos!
+let sawPizzaCombo = false;
+for (let i = 40; i < 200; i++) {
+  const o = generateOrder(i, 'sunny');
+  if (o.pastryId && isPizzaRecipeId(o.pastryId)) {
+    sawPizzaCombo = true;
+    const greet = buildOrderGreeting(o, 'Напій', 'sunny');
+    assert.ok(greet.includes(PASTRY_RECIPES[o.pastryId].name));
+    break;
+  }
+}
+assert.equal(sawPizzaCombo, true);
 
 console.log('ALL_DOMAIN_TESTS_PASSED');

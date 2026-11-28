@@ -3,6 +3,7 @@ import {
   DRINK_RECIPES,
   HOT_INGREDIENT_LABELS,
   PASTRY_RECIPES,
+  PIZZA_TOPPING_LABELS,
   TALL_INGREDIENT_LABELS,
   getOrderDrinkTab,
   hasHotIngredients,
@@ -14,6 +15,7 @@ import type {
   GuestEmotion,
   HotIngredientId,
   Order,
+  PizzaToppingId,
   PreparedDrink,
   PreparedPastry,
   StationTab,
@@ -48,6 +50,8 @@ export interface GuidedHintState {
   highlightWarmCroissant: boolean;
   highlightDonutGlaze: DonutGlaze | null;
   highlightDonutSprinkles: boolean;
+  highlightPizzaToppings: PizzaToppingId[];
+  highlightBakePizza: boolean;
   highlightPutOnTray: boolean;
   highlightClear: boolean;
   highlightServe: boolean;
@@ -73,6 +77,8 @@ function emptyHint(hallText: string): GuidedHintState {
     highlightWarmCroissant: false,
     highlightDonutGlaze: null,
     highlightDonutSprinkles: false,
+    highlightPizzaToppings: [],
+    highlightBakePizza: false,
     highlightPutOnTray: false,
     highlightClear: false,
     highlightServe: false,
@@ -355,6 +361,7 @@ export function computeGuidedHint(input: GuidedHintInput): GuidedHintState {
         cookie: 'Печиво з шоколадом',
         donut: 'Пончик',
         carrot_cake: 'Морквяний кекс',
+        pizza: 'Міні-піца',
       };
       return {
         ...emptyHint(`👉 Обери у вітрині: «${baseNames[expected.type]}»!`),
@@ -405,8 +412,50 @@ export function computeGuidedHint(input: GuidedHintInput): GuidedHintState {
       }
     }
 
+    if (expected.type === 'pizza' && selectedPastry.type === 'pizza') {
+      const expectedSet = new Set(expected.toppings);
+      const actualSet = new Set(selectedPastry.toppings);
+      const extraToppings = selectedPastry.toppings.filter(
+        (t) => !expectedSet.has(t)
+      );
+      if (extraToppings.length > 0) {
+        const extraList = extraToppings
+          .map((t) => PIZZA_TOPPING_LABELS[t])
+          .join(', ');
+        return {
+          ...emptyHint(`💡 Прибери зайву начинку з піци: ${extraList}!`),
+          stationText: `💡 Прибери: ${extraList}`,
+          highlightPizzaToppings: extraToppings,
+        };
+      }
+      const missingToppings = expected.toppings.filter(
+        (t) => !actualSet.has(t)
+      );
+      if (missingToppings.length > 0) {
+        const missingList = missingToppings
+          .map((t) => PIZZA_TOPPING_LABELS[t])
+          .join(' + ');
+        return {
+          ...emptyHint(`👉 Додай на піцу: ${missingList}`),
+          stationText: `👉 На піцу: ${missingList}`,
+          highlightPizzaToppings: missingToppings,
+        };
+      }
+      if (expected.baked && !selectedPastry.baked) {
+        return {
+          ...emptyHint('👉 Натисни «🔥 Спекти в пічці», щоб піца стала гарячою!'),
+          stationText: '👉 Натисни «🔥 Спекти в пічці»',
+          highlightBakePizza: true,
+        };
+      }
+    }
+
     return {
-      ...emptyHint('✅ Десерт готовий! Натисни «✓ На тацю»!'),
+      ...emptyHint(
+        expected.type === 'pizza'
+          ? '✅ Піца готова! Натисни «✓ На тацю»!'
+          : '✅ Десерт готовий! Натисни «✓ На тацю»!'
+      ),
       stationText: '✅ Готово! Натисни «✓ На тацю»',
       highlightPutOnTray: true,
     };

@@ -33,6 +33,7 @@ import {
   hasBlenderIngredients,
   hasHotIngredients,
   hasTallIngredients,
+  isPizzaRecipeId,
   validateOrder,
 } from './data/recipes';
 import { MARZIPAN_WARDROBE } from './data/shop';
@@ -85,6 +86,7 @@ import type {
   MysteryDay1ChoiceId,
   MysteryDay2ChoiceId,
   Order,
+  PizzaToppingId,
   PreparedDrink,
   PreparedPastry,
   PuhBirthdayStoryState,
@@ -1903,9 +1905,63 @@ export function App() {
       setSelectedPastry({ type: 'cookie' });
     } else if (type === 'carrot_cake') {
       setSelectedPastry({ type: 'carrot_cake' });
+    } else if (type === 'pizza') {
+      setSelectedPastry({ type: 'pizza', toppings: [], baked: false });
     } else {
       setSelectedPastry({ type: 'donut', glaze: 'none', sprinkles: false });
     }
+  };
+
+  const handleTogglePizzaTopping = (topping: PizzaToppingId) => {
+    if (isOvenWarming) return;
+    setSelectedPastry((prev) => {
+      if (prev?.type !== 'pizza') return prev;
+      const hasTopping = prev.toppings.includes(topping);
+      const nextToppings = hasTopping
+        ? prev.toppings.filter((t) => t !== topping)
+        : [...prev.toppings, topping];
+      return {
+        type: 'pizza',
+        toppings: nextToppings,
+        baked: false,
+      };
+    });
+    sound.playPop();
+  };
+
+  const handleBakePizza = () => {
+    if (
+      isOvenWarming ||
+      selectedPastry?.type !== 'pizza' ||
+      selectedPastry.baked
+    ) {
+      return;
+    }
+
+    setIsOvenWarming(true);
+    setOvenProgress(8);
+    sound.playOvenWarm(1.95);
+
+    const startTime = Date.now();
+    if (ovenIntervalRef.current) window.clearInterval(ovenIntervalRef.current);
+    ovenIntervalRef.current = window.setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      setOvenProgress(Math.min(100, Math.round((elapsed / 2000) * 100)));
+    }, 80);
+
+    if (ovenTimerRef.current) window.clearTimeout(ovenTimerRef.current);
+    ovenTimerRef.current = window.setTimeout(() => {
+      if (ovenIntervalRef.current) {
+        window.clearInterval(ovenIntervalRef.current);
+        ovenIntervalRef.current = null;
+      }
+      setIsOvenWarming(false);
+      setOvenProgress(100);
+      setSelectedPastry((prev) =>
+        prev?.type === 'pizza' ? { ...prev, baked: true } : prev
+      );
+      sound.playOvenDing();
+    }, 2000);
   };
 
   const handleWarmCroissant = () => {
@@ -2103,7 +2159,7 @@ export function App() {
       isSecretDrink || isGoldenCocoa || isStarlightCocktail || isTravelerMocha
         ? 25
         : 15;
-    if (order.isCombo) reward += 15;
+    if (order.isCombo) reward += isPizzaRecipeId(order.pastryId) ? 20 : 15;
     if (hasLatteArt) reward += order.wantsLatteArt ? 5 : 3;
     if (hasTakeawayDecor) reward += 5;
     if (alreadyBestFriend) reward += 5;
@@ -2676,6 +2732,8 @@ export function App() {
                         onWarmCroissant={handleWarmCroissant}
                         onSetDonutGlaze={handleSetDonutGlaze}
                         onToggleDonutSprinkles={handleToggleDonutSprinkles}
+                        onTogglePizzaTopping={handleTogglePizzaTopping}
+                        onBakePizza={handleBakePizza}
                         onClear={handleClearPastry}
                         onPutOnTray={handlePutPastryOnTray}
                       />

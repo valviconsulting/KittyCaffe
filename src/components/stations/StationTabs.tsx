@@ -52,7 +52,7 @@ const TABS: Array<{
     id: 'pastry',
     icon: '🥐',
     shortLabel: 'Випічка',
-    label: 'Випічка',
+    label: 'Випічка і піца',
     dotColor: '#D67F98',
   },
 ];

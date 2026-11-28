@@ -68,6 +68,27 @@ export const PastrySvg: React.FC<PastrySvgProps> = ({
           <stop offset="68%" stopColor="#FFF7EB" />
           <stop offset="100%" stopColor="#E6D0B8" />
         </linearGradient>
+        {/* Hand-tossed mini-pizza dough, crust & sauce gradients */}
+        <radialGradient id={`pz-crust-raw-${uid}`} cx="40%" cy="32%" r="72%">
+          <stop offset="0%" stopColor="#FDECC8" />
+          <stop offset="62%" stopColor="#EFC98E" />
+          <stop offset="100%" stopColor="#C9985A" />
+        </radialGradient>
+        <radialGradient id={`pz-crust-baked-${uid}`} cx="40%" cy="32%" r="72%">
+          <stop offset="0%" stopColor="#FAD082" />
+          <stop offset="58%" stopColor="#DF923F" />
+          <stop offset="100%" stopColor="#A65A1E" />
+        </radialGradient>
+        <radialGradient id={`pz-sauce-${uid}`} cx="45%" cy="38%" r="65%">
+          <stop offset="0%" stopColor="#E95A42" />
+          <stop offset="72%" stopColor="#C93E2A" />
+          <stop offset="100%" stopColor="#9C2B1B" />
+        </radialGradient>
+        <radialGradient id={`pz-cheese-baked-${uid}`} cx="42%" cy="35%" r="68%">
+          <stop offset="0%" stopColor="#FFF7CF" />
+          <stop offset="65%" stopColor="#F8DC7B" />
+          <stop offset="100%" stopColor="#E5B749" />
+        </radialGradient>
       </defs>
 
       {/* Cozy lace doily + hand-glazed porcelain dessert plate */}
@@ -354,6 +375,250 @@ export const PastrySvg: React.FC<PastrySvgProps> = ({
             <path d="M-8 0 L-14 -4 M-8 0 L-15 1 M-8 0 L-13 5" stroke="#4D945E" strokeWidth="2.2" strokeLinecap="round" />
             <path d="M-9 -5 Q4 -4 14 0 Q4 5 -9 5 Z" fill="#F48A36" stroke="#964912" strokeWidth="1.5" strokeLinejoin="round" />
             <path d="M-5 -2 Q2 -2 7 -0.5" fill="none" stroke="#FFD6A6" strokeWidth="1.3" strokeLinecap="round" opacity="0.85" />
+          </g>
+        </g>
+      )}
+
+      {/* MINI ARTISAN PIZZA (live dynamic toppings + baked golden crust & rising steam!) */}
+      {pastry.type === 'pizza' && (
+        <g>
+          {pastry.baked && (
+            <>
+              <ellipse cx="75" cy="68" rx="52" ry="28" fill="#FFD17E" opacity="0.28" />
+              <g fill="none" stroke="#DC965B" strokeWidth="2.2" strokeLinecap="round" opacity="0.85">
+                <path className="animate-steam-1" d="M54 34 Q49 25 55 16" />
+                <path className="animate-steam-2" d="M75 30 Q81 21 74 12" />
+                <path className="animate-steam-3" d="M96 34 Q91 25 97 16" />
+              </g>
+            </>
+          )}
+          <g transform="translate(0, 5)">
+            {/* Thick baked pizza underside crust rim */}
+            <ellipse
+              cx="75"
+              cy="69"
+              rx="47"
+              ry="26.5"
+              fill={pastry.baked ? '#B96A27' : '#D5A76B'}
+              stroke={pastry.baked ? '#7C4214' : '#9E733E'}
+              strokeWidth="2"
+            />
+            {/* Puffed artisan hand-tossed outer crust */}
+            <ellipse
+              cx="75"
+              cy="64"
+              rx="46.5"
+              ry="25.5"
+              fill={
+                pastry.baked
+                  ? `url(#pz-crust-baked-${uid})`
+                  : `url(#pz-crust-raw-${uid})`
+              }
+              stroke={pastry.baked ? '#824616' : '#A67A42'}
+              strokeWidth="1.9"
+            />
+            {/* Toasted crust bubbles when baked */}
+            {pastry.baked && (
+              <g fill="#9F531B" opacity="0.48">
+                <ellipse cx="38" cy="59" rx="3.2" ry="1.8" transform="rotate(-18 38 59)" />
+                <ellipse cx="111" cy="61" rx="3.4" ry="1.8" transform="rotate(15 111 61)" />
+                <ellipse cx="62" cy="43" rx="3.6" ry="1.6" />
+                <ellipse cx="92" cy="84" rx="3.5" ry="1.6" />
+              </g>
+            )}
+            {/* Warm tomato sauce base */}
+            <ellipse
+              cx="75"
+              cy="64"
+              rx="38.5"
+              ry="20"
+              fill={`url(#pz-sauce-${uid})`}
+              stroke="#992A1B"
+              strokeWidth="1.2"
+            />
+            {/* Melted mozzarella cheese layer */}
+            {pastry.toppings.includes('cheese') && (
+              <g>
+                <path
+                  d="M41 64 C41 51 57 46 75 46 C93 46 109 51 109 64 C109 75 94 82 75 82 C56 82 41 75 41 64 Z"
+                  fill={
+                    pastry.baked
+                      ? `url(#pz-cheese-baked-${uid})`
+                      : '#FFF8DF'
+                  }
+                  stroke={pastry.baked ? '#D9A438' : '#E7D5A3'}
+                  strokeWidth="1.3"
+                  opacity="0.95"
+                />
+                {pastry.baked && (
+                  <g fill="#DA942E" opacity="0.34">
+                    <ellipse cx="62" cy="56" rx="5.5" ry="2.6" />
+                    <ellipse cx="89" cy="68" rx="6" ry="2.8" />
+                    <ellipse cx="73" cy="75" rx="4.5" ry="2.1" />
+                  </g>
+                )}
+              </g>
+            )}
+            {/* Subtle slice score lines when baked */}
+            {pastry.baked && (
+              <g stroke="#8E4F1D" strokeWidth="1.1" opacity="0.28">
+                <line x1="36" y1="64" x2="114" y2="64" />
+                <line x1="75" y1="43" x2="75" y2="85" />
+                <line x1="48" y1="49" x2="102" y2="79" />
+                <line x1="102" y1="49" x2="48" y2="79" />
+              </g>
+            )}
+            {/* Juicy Tomato Slices */}
+            {pastry.toppings.includes('tomato') && (
+              <g>
+                {[
+                  { cx: 56, cy: 58 },
+                  { cx: 92, cy: 57 },
+                  { cx: 74, cy: 65 },
+                  { cx: 58, cy: 73 },
+                  { cx: 93, cy: 72 },
+                ].map((t, idx) => (
+                  <g key={idx}>
+                    <ellipse
+                      cx={t.cx}
+                      cy={t.cy}
+                      rx="6.6"
+                      ry="4.2"
+                      fill="#DF3F2D"
+                      stroke="#932116"
+                      strokeWidth="1.1"
+                    />
+                    <ellipse cx={t.cx} cy={t.cy} rx="4.2" ry="2.4" fill="#F26E5A" />
+                    <circle cx={t.cx - 1.8} cy={t.cy} r="0.8" fill="#FFF3C8" />
+                    <circle cx={t.cx + 1.8} cy={t.cy} r="0.8" fill="#FFF3C8" />
+                  </g>
+                ))}
+              </g>
+            )}
+            {/* Forest Mushroom Slices */}
+            {pastry.toppings.includes('mushrooms') && (
+              <g>
+                {[
+                  { x: 64, y: 53, r: -14 },
+                  { x: 86, y: 54, r: 16 },
+                  { x: 49, y: 65, r: -20 },
+                  { x: 100, y: 65, r: 22 },
+                  { x: 75, y: 76, r: 6 },
+                ].map((m, idx) => (
+                  <g
+                    key={idx}
+                    transform={`translate(${m.x}, ${m.y}) rotate(${m.r})`}
+                  >
+                    <path
+                      d="M-6 0 C-6 -5 6 -5 6 0 Z"
+                      fill="#C9A889"
+                      stroke="#74543A"
+                      strokeWidth="1.1"
+                    />
+                    <rect
+                      x="-2.2"
+                      y="0"
+                      width="4.4"
+                      height="4.4"
+                      rx="1.5"
+                      fill="#EFE1D1"
+                      stroke="#74543A"
+                      strokeWidth="1"
+                    />
+                  </g>
+                ))}
+              </g>
+            )}
+            {/* Sunny Pineapple Wedges */}
+            {pastry.toppings.includes('pineapple') && (
+              <g>
+                {[
+                  { x: 62, y: 57, r: -15 },
+                  { x: 87, y: 58, r: 18 },
+                  { x: 54, y: 70, r: 25 },
+                  { x: 76, y: 69, r: -8 },
+                  { x: 96, y: 69, r: -22 },
+                ].map((p, idx) => (
+                  <g
+                    key={idx}
+                    transform={`translate(${p.x}, ${p.y}) rotate(${p.r})`}
+                  >
+                    <path
+                      d="M-5.5 3 L0 -4.2 L5.5 3 Z"
+                      fill="#FCD34D"
+                      stroke="#B87A14"
+                      strokeWidth="1.1"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M-2.2 1.2 L0 -1.8 L2.2 1.2"
+                      fill="none"
+                      stroke="#FFF6C9"
+                      strokeWidth="1"
+                    />
+                  </g>
+                ))}
+              </g>
+            )}
+            {/* Sweet Golden Corn Kernels */}
+            {pastry.toppings.includes('corn') && (
+              <g fill="#F8CA34" stroke="#B68012" strokeWidth="0.9">
+                {[
+                  [52, 62],
+                  [67, 61],
+                  [82, 61],
+                  [98, 62],
+                  [63, 75],
+                  [84, 75],
+                  [75, 52],
+                  [47, 68],
+                  [103, 68],
+                ].map(([cx, cy], idx) => (
+                  <ellipse key={idx} cx={cx} cy={cy} rx="2.7" ry="2" />
+                ))}
+              </g>
+            )}
+            {/* Fresh Green Basil Leaves */}
+            {pastry.toppings.includes('basil') && (
+              <g>
+                {[
+                  { x: 75, y: 58, r: -18 },
+                  { x: 56, y: 66, r: 28 },
+                  { x: 94, y: 65, r: -30 },
+                  { x: 68, y: 74, r: 14 },
+                  { x: 85, y: 72, r: -12 },
+                ].map((b, idx) => (
+                  <g
+                    key={idx}
+                    transform={`translate(${b.x}, ${b.y}) rotate(${b.r})`}
+                  >
+                    <path
+                      d="M-6 0 Q0 -4.5 6 0 Q0 4.5 -6 0 Z"
+                      fill="#4BA661"
+                      stroke="#256134"
+                      strokeWidth="1"
+                    />
+                    <line
+                      x1="-4"
+                      y1="0"
+                      x2="4"
+                      y2="0"
+                      stroke="#A9E2B6"
+                      strokeWidth="0.9"
+                    />
+                  </g>
+                ))}
+              </g>
+            )}
+            {/* Soft warm crust top gloss highlight */}
+            <path
+              d="M46 47 Q75 39 104 47"
+              fill="none"
+              stroke="#FFF2D6"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              opacity="0.62"
+            />
           </g>
         </g>
       )}

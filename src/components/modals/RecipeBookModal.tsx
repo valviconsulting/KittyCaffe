@@ -159,7 +159,7 @@ const RecipeBookModalInner: React.FC<{
             [
               { id: 'hot', short: '☕ Кава', label: '☕ Кава та какао' },
               { id: 'cold', short: '🍹 Коктейлі', label: '🍹 Коктейлі' },
-              { id: 'pastry', short: '🥐 Випічка', label: '🥐 Випічка' },
+              { id: 'pastry', short: '🥐 Випічка', label: '🥐 Випічка і піца' },
             ] as const
           ).map((t) => (
             <motion.button
@@ -369,36 +369,98 @@ const RecipeBookModalInner: React.FC<{
           )}
 
           {tab === 'pastry' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {pastryCards.map((card) => (
-                <div
-                  key={card.id}
-                  className="watercolor-card flex gap-3 rounded-3xl border-2 border-[#EBC4D0] p-3.5"
-                >
-                  <div className="flex h-20 w-22 shrink-0 items-center justify-center rounded-2xl bg-[#FCF0F4]">
-                    <PastrySvg pastry={card.sample} showPlate={true} className="h-18 w-20" />
-                  </div>
-                  <div className="flex flex-1 flex-col gap-1.5 min-w-0">
-                    <h3 className="font-handwriting text-xl leading-none font-bold text-[#7F364C]">
-                      {card.title}
-                    </h3>
-                    <div className="flex flex-wrap gap-1">
-                      {card.badges.map((b) => (
-                        <span
-                          key={b}
-                          className="rounded-full bg-[#FBE9EF] border border-[#EBC0CD] px-2.5 py-0.5 text-[10px] font-bold text-[#863B52]"
-                        >
-                          {b}
-                        </span>
-                      ))}
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {pastryCards
+                  .filter((c) => !c.isPizza)
+                  .map((card) => (
+                    <div
+                      key={card.id}
+                      className="watercolor-card flex gap-3 rounded-3xl border-2 border-[#EBC4D0] p-3.5"
+                    >
+                      <div className="flex h-20 w-22 shrink-0 items-center justify-center rounded-2xl bg-[#FCF0F4]">
+                        <PastrySvg
+                          pastry={card.sample}
+                          showPlate={true}
+                          className="h-18 w-20"
+                        />
+                      </div>
+                      <div className="flex flex-1 flex-col gap-1.5 min-w-0">
+                        <h3 className="font-handwriting text-xl leading-none font-bold text-[#7F364C]">
+                          {card.title}
+                        </h3>
+                        <div className="flex flex-wrap gap-1">
+                          {card.badges.map((b) => (
+                            <span
+                              key={b}
+                              className="rounded-full bg-[#FBE9EF] border border-[#EBC0CD] px-2.5 py-0.5 text-[10px] font-bold text-[#863B52]"
+                            >
+                              {b}
+                            </span>
+                          ))}
+                        </div>
+                        <p className="text-[10.5px] leading-snug text-[#7F5A66]">
+                          <strong className="text-[#6F3346]">Цікавий факт:</strong>{' '}
+                          {card.funFact}
+                        </p>
+                      </div>
                     </div>
-                    <p className="text-[10.5px] leading-snug text-[#7F5A66]">
-                      <strong className="text-[#6F3346]">Цікавий факт:</strong>{' '}
-                      {card.funFact}
-                    </p>
-                  </div>
+                  ))}
+              </div>
+
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#DFB27D] bg-[#FFF4DF] px-3.5 py-2">
+                  <h3 className="font-handwriting text-2xl leading-none font-bold text-[#6A3512]">
+                    🍕 Гаряча піца з міні-пічки
+                  </h3>
+                  <span className="rounded-full border border-[#D49746] bg-[#FFFDF8] px-2.5 py-0.5 text-[10.5px] font-bold text-[#6F4010]">
+                    Порядок начинок не важливий • +20 🐟 у комбо!
+                  </span>
                 </div>
-              ))}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {pastryCards
+                    .filter((c) => c.isPizza)
+                    .map((card) => (
+                      <div
+                        key={card.id}
+                        data-pizza-recipe-card={card.id}
+                        className="watercolor-card flex gap-3 rounded-3xl border-2 border-[#DFB684] bg-gradient-to-br from-[#FFF9EE] to-[#FDF1DF] p-3.5"
+                      >
+                        <div className="flex h-20 w-22 shrink-0 items-center justify-center rounded-2xl bg-[#FCECD4]">
+                          <PastrySvg
+                            pastry={card.sample}
+                            showPlate={true}
+                            className="h-18 w-20"
+                          />
+                        </div>
+                        <div className="flex flex-1 flex-col gap-1.5 min-w-0">
+                          <h4 className="font-handwriting text-xl leading-none font-bold text-[#6A3512]">
+                            {card.title}
+                          </h4>
+                          <div className="flex flex-wrap gap-1">
+                            {card.badges.map((b) => (
+                              <span
+                                key={b}
+                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                                  b.startsWith('🔥')
+                                    ? 'bg-[#FFE5BF] border border-[#DC9B48] text-[#763D0E]'
+                                    : 'bg-[#FFF3DF] border border-[#E5C293] text-[#6A3F1A]'
+                                }`}
+                              >
+                                {b}
+                              </span>
+                            ))}
+                          </div>
+                          <p className="text-[10.5px] leading-snug text-[#7C593A]">
+                            <strong className="text-[#5E3818]">Цікавий факт:</strong>{' '}
+                            {card.funFact}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              </div>
             </div>
           )}
         </div>

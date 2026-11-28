@@ -4,6 +4,7 @@ import type {
   HotIngredientId,
   Order,
   PastryRecipeId,
+  PizzaToppingId,
   PreparedDrink,
   PreparedPastry,
   SecretDrinkRecipe,
@@ -568,7 +569,169 @@ export const PASTRY_RECIPES: Record<PastryRecipeId, PastryRecipe> = {
     badges: ['Обрати Морквяний кекс', 'Одразу готовий із кремовою шапочкою!'],
     funFact: 'Морквяний кекс із вершковим кремом виходить ніжним і солоденьким — Кролиця Мія просто в захваті від нього!',
   },
+  pizza_margherita: {
+    id: 'pizza_margherita',
+    name: 'Піца «Маргарита»',
+    expected: {
+      type: 'pizza',
+      toppings: ['cheese', 'tomato', 'basil'],
+      baked: true,
+    },
+    badges: ['Міні-піца', 'Сир', 'Томати', 'Базилік', '🔥 Спекти в пічці'],
+    funFact:
+      'Класичну піцу «Маргарита» назвали на честь італійської королеви — її кольори (червоний, білий і зелений) повторюють прапор Італії!',
+  },
+  pizza_mushroom: {
+    id: 'pizza_mushroom',
+    name: 'Грибна піца «Лісова»',
+    expected: {
+      type: 'pizza',
+      toppings: ['cheese', 'mushrooms', 'basil'],
+      baked: true,
+    },
+    badges: ['Міні-піца', 'Сир', 'Грибочки', 'Базилік', '🔥 Спекти в пічці'],
+    funFact:
+      'Запашні печериці під розплавленим сиром і базиліком пахнуть справжньою теплою лісовою галявиною!',
+  },
+  pizza_hawaiian: {
+    id: 'pizza_hawaiian',
+    name: 'Піца «Гавайська»',
+    expected: {
+      type: 'pizza',
+      toppings: ['cheese', 'pineapple', 'corn'],
+      baked: true,
+    },
+    badges: ['Міні-піца', 'Сир', 'Ананас', 'Кукурудза', '🔥 Спекти в пічці'],
+    funFact:
+      'Солодкий золотистий ананас і кукурудза з тягучим сиром створюють сонячний тропічний настрій навіть узимку!',
+  },
+  pizza_cheese_corn: {
+    id: 'pizza_cheese_corn',
+    name: 'Піца «Сонячна сирна»',
+    expected: {
+      type: 'pizza',
+      toppings: ['cheese', 'tomato', 'corn'],
+      baked: true,
+    },
+    badges: ['Міні-піца', 'Сир', 'Томати', 'Кукурудза', '🔥 Спекти в пічці'],
+    funFact:
+      'Ніжна солодка кукурудза й соковиті томати під рум’яною сирною скоринкою — улюблений обід кошеняти Пуха!',
+  },
+  pizza_mur_late: {
+    id: 'pizza_mur_late',
+    name: 'Піца «Фірмова Мур-Лате»',
+    expected: {
+      type: 'pizza',
+      toppings: ['cheese', 'tomato', 'mushrooms', 'basil', 'corn'],
+      baked: true,
+    },
+    badges: [
+      'Міні-піца',
+      'Сир',
+      'Томати',
+      'Грибочки',
+      'Базилік',
+      'Кукурудза',
+      '🔥 Спекти в пічці',
+    ],
+    funFact:
+      'Секретна фірмова піца Марципана з п’ятьма ароматними начинками — справжній шедевр нашої міні-пічки!',
+  },
 };
+
+export interface PizzaToppingMeta {
+  id: PizzaToppingId;
+  emoji: string;
+  label: string;
+  shortLabel: string;
+  gradient: string;
+  activeGradient: string;
+  border: string;
+  activeBorder: string;
+  textColor: string;
+}
+
+export const PIZZA_TOPPINGS: PizzaToppingMeta[] = [
+  {
+    id: 'cheese',
+    emoji: '🧀',
+    label: 'Сир моцарела',
+    shortLabel: 'Сир',
+    gradient: 'linear-gradient(155deg, #FFFDF0 0%, #FBE7A8 100%)',
+    activeGradient: 'linear-gradient(155deg, #FFEFA8 0%, #F5CC5F 100%)',
+    border: '#B98C39',
+    activeBorder: '#8E6214',
+    textColor: '#5F3E09',
+  },
+  {
+    id: 'tomato',
+    emoji: '🍅',
+    label: 'Томати',
+    shortLabel: 'Томати',
+    gradient: 'linear-gradient(155deg, #FFF3F1 0%, #FAD0C9 100%)',
+    activeGradient: 'linear-gradient(155deg, #FFD4CC 0%, #F0988A 100%)',
+    border: '#B86457',
+    activeBorder: '#8D3628',
+    textColor: '#692319',
+  },
+  {
+    id: 'basil',
+    emoji: '🌿',
+    label: 'Базилік',
+    shortLabel: 'Базилік',
+    gradient: 'linear-gradient(155deg, #F1FAF2 0%, #CBE8D0 100%)',
+    activeGradient: 'linear-gradient(155deg, #CBEFD1 0%, #8FD19B 100%)',
+    border: '#5E996B',
+    activeBorder: '#2D6C3E',
+    textColor: '#1E4C2B',
+  },
+  {
+    id: 'mushrooms',
+    emoji: '🍄',
+    label: 'Грибочки',
+    shortLabel: 'Грибочки',
+    gradient: 'linear-gradient(155deg, #FAF4ED 0%, #E7D4BF 100%)',
+    activeGradient: 'linear-gradient(155deg, #EEDAC4 0%, #D1B08E 100%)',
+    border: '#8F6A4A',
+    activeBorder: '#634124',
+    textColor: '#4B2E17',
+  },
+  {
+    id: 'pineapple',
+    emoji: '🍍',
+    label: 'Ананас',
+    shortLabel: 'Ананас',
+    gradient: 'linear-gradient(155deg, #FFFBE9 0%, #FBE095 100%)',
+    activeGradient: 'linear-gradient(155deg, #FFE999 0%, #F3BE4B 100%)',
+    border: '#BE8B2D',
+    activeBorder: '#8F6111',
+    textColor: '#5B3A07',
+  },
+  {
+    id: 'corn',
+    emoji: '🌽',
+    label: 'Кукурудза',
+    shortLabel: 'Кукурудза',
+    gradient: 'linear-gradient(155deg, #FFFCEB 0%, #F9E59A 100%)',
+    activeGradient: 'linear-gradient(155deg, #FFF09F 0%, #ECC648 100%)',
+    border: '#B89132',
+    activeBorder: '#876312',
+    textColor: '#5A3E0A',
+  },
+];
+
+export const PIZZA_TOPPING_LABELS: Record<PizzaToppingId, string> = {
+  cheese: 'Сир',
+  tomato: 'Томати',
+  basil: 'Базилік',
+  mushrooms: 'Грибочки',
+  pineapple: 'Ананас',
+  corn: 'Кукурудза',
+};
+
+export function isPizzaRecipeId(id?: PastryRecipeId | null): boolean {
+  return Boolean(id && id.startsWith('pizza_'));
+}
 
 export interface RecipeBookPastryCard {
   id: string;
@@ -577,6 +740,7 @@ export interface RecipeBookPastryCard {
   funFact: string;
   sample: PreparedPastry;
   unlockableId?: UnlockableRecipeId;
+  isPizza?: boolean;
 }
 
 export const RECIPE_BOOK_PASTRY_CARDS: RecipeBookPastryCard[] = [
@@ -621,6 +785,54 @@ export const RECIPE_BOOK_PASTRY_CARDS: RecipeBookPastryCard[] = [
     sample: { type: 'carrot_cake' },
     unlockableId: 'carrot_cake',
   },
+  {
+    id: 'pizza_margherita_card',
+    title: 'Піца «Маргарита»',
+    badges: ['Міні-піца', 'Сир', 'Томати', 'Базилік', '🔥 Спекти в пічці'],
+    funFact: PASTRY_RECIPES.pizza_margherita.funFact,
+    sample: PASTRY_RECIPES.pizza_margherita.expected,
+    isPizza: true,
+  },
+  {
+    id: 'pizza_mushroom_card',
+    title: 'Грибна піца «Лісова»',
+    badges: ['Міні-піца', 'Сир', 'Грибочки', 'Базилік', '🔥 Спекти в пічці'],
+    funFact: PASTRY_RECIPES.pizza_mushroom.funFact,
+    sample: PASTRY_RECIPES.pizza_mushroom.expected,
+    isPizza: true,
+  },
+  {
+    id: 'pizza_hawaiian_card',
+    title: 'Піца «Гавайська»',
+    badges: ['Міні-піца', 'Сир', 'Ананас', 'Кукурудза', '🔥 Спекти в пічці'],
+    funFact: PASTRY_RECIPES.pizza_hawaiian.funFact,
+    sample: PASTRY_RECIPES.pizza_hawaiian.expected,
+    isPizza: true,
+  },
+  {
+    id: 'pizza_cheese_corn_card',
+    title: 'Піца «Сонячна сирна»',
+    badges: ['Міні-піца', 'Сир', 'Томати', 'Кукурудза', '🔥 Спекти в пічці'],
+    funFact: PASTRY_RECIPES.pizza_cheese_corn.funFact,
+    sample: PASTRY_RECIPES.pizza_cheese_corn.expected,
+    isPizza: true,
+  },
+  {
+    id: 'pizza_mur_late_card',
+    title: 'Піца «Фірмова Мур-Лате»',
+    badges: [
+      'Міні-піца',
+      'Сир',
+      'Томати',
+      'Грибочки',
+      'Базилік',
+      'Кукурудза',
+      '🔥 Спекти в пічці',
+    ],
+    funFact: PASTRY_RECIPES.pizza_mur_late.funFact,
+    sample: PASTRY_RECIPES.pizza_mur_late.expected,
+    isPizza: true,
+  },
 ];
 
 export function hasHotIngredients(
@@ -641,6 +853,21 @@ export function hasBlenderIngredients(
   return Object.values(ingredients).some((v) => (v ?? 0) > 0);
 }
 
+function matchPizzaRecipeName(toppings: PizzaToppingId[]): string | null {
+  const actualSet = new Set(toppings);
+  for (const recipe of Object.values(PASTRY_RECIPES)) {
+    if (recipe.expected.type !== 'pizza') continue;
+    const expectedToppings = recipe.expected.toppings;
+    if (
+      expectedToppings.length === actualSet.size &&
+      expectedToppings.every((t) => actualSet.has(t))
+    ) {
+      return recipe.name;
+    }
+  }
+  return null;
+}
+
 export function describePreparedPastry(pastry: PreparedPastry): string {
   if (pastry.type === 'croissant') {
     return pastry.warmed ? 'Теплий круасан' : 'Круасан';
@@ -650,6 +877,17 @@ export function describePreparedPastry(pastry: PreparedPastry): string {
   }
   if (pastry.type === 'carrot_cake') {
     return 'Морквяний кекс';
+  }
+  if (pastry.type === 'pizza') {
+    const matched = matchPizzaRecipeName(pastry.toppings);
+    if (matched) {
+      return pastry.baked ? matched : `${matched} (не спечена)`;
+    }
+    if (pastry.toppings.length === 0) {
+      return pastry.baked ? 'Корж для піци (спечений)' : 'Основа для піци';
+    }
+    const labels = pastry.toppings.map((t) => PIZZA_TOPPING_LABELS[t]).join(', ');
+    return pastry.baked ? `Піца: ${labels}` : `Піца (${labels}, сира)`;
   }
   if (pastry.glaze === 'none') {
     return pastry.sprinkles ? 'Пончик із посипкою' : 'Пончик без глазурі';
@@ -670,6 +908,9 @@ export function shortTrayPastryLabel(pastry: PreparedPastry): string {
   }
   if (pastry.type === 'carrot_cake') {
     return 'Морквяний кекс';
+  }
+  if (pastry.type === 'pizza') {
+    return pastry.baked ? 'Піца 🔥' : 'Піца (сира)';
   }
   if (pastry.glaze === 'none') {
     return pastry.sprinkles ? 'Пончик ✨' : 'Пончик';
@@ -1096,6 +1337,38 @@ function validatePastry(
         feedback: 'Ой, я просив пончик без кольорової посипки — прибери посипку на вкладці «Випічка»!',
       };
     }
+    return { ok: true, feedback: '' };
+  }
+
+  if (expected.type === 'pizza' && prepared.type === 'pizza') {
+    const actualSet = new Set(prepared.toppings);
+    const expectedSet = new Set(expected.toppings);
+
+    for (const topping of expected.toppings) {
+      if (!actualSet.has(topping)) {
+        return {
+          ok: false,
+          feedback: `У «${recipe.name}» бракує начинки «${PIZZA_TOPPING_LABELS[topping]}» — зазирни в Книгу рецептів!`,
+        };
+      }
+    }
+
+    for (const topping of prepared.toppings) {
+      if (!expectedSet.has(topping)) {
+        return {
+          ok: false,
+          feedback: `Ой, у «${recipe.name}» зайва начинка — «${PIZZA_TOPPING_LABELS[topping]}»! Прибери її на вкладці «Випічка».`,
+        };
+      }
+    }
+
+    if (expected.baked && !prepared.baked) {
+      return {
+        ok: false,
+        feedback: `Начинки для «${recipe.name}» ідеальні, але піцу ще треба спекти в міні-пічці!`,
+      };
+    }
+
     return { ok: true, feedback: '' };
   }
 

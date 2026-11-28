@@ -84,11 +84,20 @@ export type PreparedDrink =
 
 export type DonutGlaze = 'none' | 'pink' | 'chocolate';
 
+export type PizzaToppingId =
+  | 'cheese'
+  | 'tomato'
+  | 'basil'
+  | 'mushrooms'
+  | 'pineapple'
+  | 'corn';
+
 export type PreparedPastry =
   | { type: 'croissant'; warmed: boolean }
   | { type: 'cookie' }
   | { type: 'donut'; glaze: DonutGlaze; sprinkles: boolean }
-  | { type: 'carrot_cake' };
+  | { type: 'carrot_cake' }
+  | { type: 'pizza'; toppings: PizzaToppingId[]; baked: boolean };
 
 export type DrinkRecipeId =
   | 'espresso'
@@ -114,7 +123,12 @@ export type PastryRecipeId =
   | 'donut_pink_sprinkles'
   | 'donut_chocolate'
   | 'donut_chocolate_sprinkles'
-  | 'carrot_cake';
+  | 'carrot_cake'
+  | 'pizza_margherita'
+  | 'pizza_mushroom'
+  | 'pizza_hawaiian'
+  | 'pizza_cheese_corn'
+  | 'pizza_mur_late';
 
 export type RegularGuestId =
   | 'puh'
