@@ -505,3 +505,46 @@ export const LunaTelescopeCounterSvg: React.FC<{
     )}
   </svg>
 );
+
+/** Chapter 4 Souvenir: Traveler Cat's Vintage Brass Pocket Compass */
+export const TravelerCompassCounterSvg: React.FC<{ className?: string }> = ({
+  className = 'w-10 h-10',
+}) => (
+  <svg
+    viewBox="0 0 56 56"
+    className={className}
+    aria-label="Латунний компас Котика-мандрівника"
+  >
+    <defs>
+      <linearGradient id="tc-brass" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#FBE096" />
+        <stop offset="55%" stopColor="#DCA242" />
+        <stop offset="100%" stopColor="#A66D20" />
+      </linearGradient>
+    </defs>
+    {/* Contact shadow on honey-wood counter */}
+    <ellipse cx="28" cy="50" rx="18" ry="3.8" fill="#4A2B14" opacity="0.28" />
+    {/* Top brass ring loop */}
+    <circle cx="28" cy="9" r="4.5" fill="none" stroke="#C5892E" strokeWidth="2.4" />
+    <rect x="24.5" y="12" width="7" height="4" rx="1.5" fill="url(#tc-brass)" stroke={INK} strokeWidth="1.5" />
+    {/* Outer brass compass case */}
+    <circle cx="28" cy="31" r="17.5" fill="url(#tc-brass)" stroke={INK} strokeWidth="2.1" />
+    {/* Cream parchment compass dial */}
+    <circle cx="28" cy="31" r="13.5" fill="#FFF9EC" stroke="#9E6E30" strokeWidth="1.4" />
+    {/* Subtle N/E/S/W ticks */}
+    <g stroke="#9E7342" strokeWidth="1.4" strokeLinecap="round">
+      <line x1="28" y1="19.5" x2="28" y2="22" />
+      <line x1="28" y1="40" x2="28" y2="42.5" />
+      <line x1="16.5" y1="31" x2="19" y2="31" />
+      <line x1="37" y1="31" x2="39.5" y2="31" />
+    </g>
+    {/* Red-north & slate-south magnetic needle */}
+    <g transform="translate(28, 31) rotate(24)">
+      <path d="M0 -9.5 L3.2 0 L-3.2 0 Z" fill="#E05C6E" stroke={INK} strokeWidth="1.1" strokeLinejoin="round" />
+      <path d="M0 9.5 L3.2 0 L-3.2 0 Z" fill="#6F8CA3" stroke={INK} strokeWidth="1.1" strokeLinejoin="round" />
+      <circle cx="0" cy="0" r="2.2" fill="#F6D16E" stroke={INK} strokeWidth="1.1" />
+    </g>
+    {/* Soft glass highlight arc */}
+    <path d="M19 25 Q24 20 31 20.5" fill="none" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" opacity="0.82" />
+  </svg>
+);

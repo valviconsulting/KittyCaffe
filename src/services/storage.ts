@@ -19,6 +19,11 @@ import {
   VALID_STARLIGHT_DAY2_CHOICES,
   VALID_STARLIGHT_ROLES,
 } from '../data/starlightStory.ts';
+import {
+  TRAVELER_ROUTE_ORDER,
+  VALID_EXPEDITION_DAY2_CHOICES,
+  VALID_EXPEDITION_ROLES,
+} from '../data/travelerExpedition.ts';
 import type {
   BirthdayStoryStatus,
   BirthdayThemeId,
@@ -29,6 +34,8 @@ import type {
   DayPhase,
   DayProgressState,
   DayThemeId,
+  ExpeditionDay2ChoiceId,
+  ExpeditionStoryStatus,
   FriendshipMomentId,
   GuestId,
   HotIngredientId,
@@ -53,6 +60,8 @@ import type {
   StarlightDay2ChoiceId,
   StarlightStoryStatus,
   TallGlassIngredientId,
+  TravelerExpeditionStoryState,
+  TravelerRouteId,
   UnlockableRecipeId,
   WallArtState,
   WallFrameStyle,
@@ -63,8 +72,9 @@ import { createFreshDayProgress } from '../utils/dayDirector.ts';
 import { createInitialLivingFriendshipState } from '../utils/livingFriendship.ts';
 import { createInitialRecipeMysteryState } from '../utils/recipeMystery.ts';
 import { createInitialStarlightStoryState } from '../utils/starlightStory.ts';
+import { createInitialExpeditionStoryState } from '../utils/travelerExpedition.ts';
 
-export const CURRENT_SAVE_VERSION = 9;
+export const CURRENT_SAVE_VERSION = 10;
 export const STORAGE_KEY = 'mur_late_save_v1';
 export const STORAGE_BACKUP_KEY = 'mur_late_save_v1_backup';
 export const MAX_WALL_ART_DATA_URL_LENGTH = 65_000;
@@ -86,6 +96,11 @@ const VALID_MYSTERY_STATUSES: RecipeMysteryStatus[] = [
   'completed',
 ];
 const VALID_STARLIGHT_STATUSES: StarlightStoryStatus[] = [
+  'not_started',
+  'active',
+  'completed',
+];
+const VALID_EXPEDITION_STATUSES: ExpeditionStoryStatus[] = [
   'not_started',
   'active',
   'completed',
@@ -190,6 +205,7 @@ export const DEFAULT_SAVE_STATE: CafeSaveState = {
   puhBirthday: createInitialBirthdayStoryState(),
   recipeMystery: createInitialRecipeMysteryState(),
   lunaStarlight: createInitialStarlightStoryState(),
+  travelerExpedition: createInitialExpeditionStoryState(),
   livingFriendship: createInitialLivingFriendshipState(),
   readLetterIds: [],
   wallArt: { ...DEFAULT_WALL_ART },
@@ -578,6 +594,54 @@ function sanitizeLunaStarlight(raw: unknown): LunaStarlightStoryState {
   };
 }
 
+function sanitizeTravelerExpedition(
+  raw: unknown
+): TravelerExpeditionStoryState {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return createInitialExpeditionStoryState();
+  }
+  const c = raw as Partial<TravelerExpeditionStoryState>;
+  const completedRoutes = sanitizeStringArray(
+    c.completedRoutes,
+    TRAVELER_ROUTE_ORDER
+  );
+  const route: TravelerRouteId | null =
+    c.route && TRAVELER_ROUTE_ORDER.includes(c.route) ? c.route : null;
+  let status: ExpeditionStoryStatus =
+    c.status && VALID_EXPEDITION_STATUSES.includes(c.status)
+      ? c.status
+      : 'not_started';
+  if (status === 'active' && !route) {
+    status = completedRoutes.length > 0 ? 'completed' : 'not_started';
+  }
+  const stageDay: 1 | 2 | 3 =
+    c.stageDay === 1 || c.stageDay === 2 || c.stageDay === 3 ? c.stageDay : 1;
+  const servedStepsToday = sanitizeStringArray(
+    c.servedStepsToday,
+    VALID_EXPEDITION_ROLES
+  );
+  const travelWishText =
+    typeof c.travelWishText === 'string' && c.travelWishText.trim()
+      ? c.travelWishText.trim().slice(0, 48)
+      : null;
+  const day2Choice: ExpeditionDay2ChoiceId | null =
+    c.day2Choice && VALID_EXPEDITION_DAY2_CHOICES.includes(c.day2Choice)
+      ? c.day2Choice
+      : null;
+
+  return {
+    status,
+    route: route ?? (completedRoutes[completedRoutes.length - 1] ?? null),
+    stageDay,
+    servedStepsToday,
+    travelWishText,
+    day2Choice,
+    completedRoutes,
+    finaleRewardClaimed: Boolean(c.finaleRewardClaimed),
+    showCompass: typeof c.showCompass === 'boolean' ? c.showCompass : true,
+  };
+}
+
 function sanitizeReadLetterIds(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
   const unique = new Set<string>();
@@ -800,6 +864,9 @@ export function parseAndSanitizeSave(rawObj: unknown): ParseSaveResult {
   const puhBirthday = sanitizeBirthdayStory(parsed.puhBirthday);
   const recipeMystery = sanitizeRecipeMystery(parsed.recipeMystery);
   const lunaStarlight = sanitizeLunaStarlight(parsed.lunaStarlight);
+  const travelerExpedition = sanitizeTravelerExpedition(
+    parsed.travelerExpedition
+  );
   const livingFriendship = sanitizeLivingFriendship(parsed.livingFriendship);
   const readLetterIds = sanitizeReadLetterIds(parsed.readLetterIds);
   const wallArt = sanitizeWallArt(parsed.wallArt);
@@ -830,6 +897,7 @@ export function parseAndSanitizeSave(rawObj: unknown): ParseSaveResult {
       puhBirthday,
       recipeMystery,
       lunaStarlight,
+      travelerExpedition,
       livingFriendship,
       readLetterIds,
       wallArt,

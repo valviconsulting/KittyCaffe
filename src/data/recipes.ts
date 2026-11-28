@@ -396,6 +396,28 @@ export const DRINK_RECIPES: Record<DrinkRecipeId, DrinkRecipe> = {
       },
     },
   },
+  traveler_mocha: {
+    id: 'traveler_mocha',
+    name: 'Мокко мандрівника',
+    bookTab: 'hot',
+    category: 'hot',
+    hotIngredients: {
+      espresso: 1,
+      cocoa: 1,
+      warmMilk: 1,
+      foam: 1,
+    },
+    badges: ['Еспресо', 'Какао', 'Тепле молоко', 'Пишна пінка'],
+    specialTip:
+      'Легендарний зігріваючий напій із далеких доріг Котика-мандрівника! Містить еспресо й приносить +25 🐟!',
+    funFact:
+      'Мокко поєднує бадьорий аромат кави та ніжність гарячого шоколаду — улюблений напій мандрівників після довгих прогулянок!',
+    storyUnlocked: true,
+    sampleDrink: {
+      category: 'hot',
+      ingredients: { espresso: 1, cocoa: 1, warmMilk: 1, foam: 1 },
+    },
+  },
   strawberry_milkshake: {
     id: 'strawberry_milkshake',
     name: 'Полуничний мілкшейк',

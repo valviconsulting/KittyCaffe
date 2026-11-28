@@ -179,6 +179,7 @@ export interface AmbientObservationContext {
   muted: boolean;
   goldenBookVisible: boolean;
   telescopeVisible?: boolean;
+  compassVisible?: boolean;
 }
 
 /**
@@ -248,6 +249,12 @@ export function buildAmbientObservation(
   if (ctx.telescopeVisible) {
     candidates.push(
       '🔭 Який казковий латунний телескоп Луни — крізь нього, мабуть, видно всі сузір’я!'
+    );
+  }
+
+  if (ctx.compassVisible) {
+    candidates.push(
+      '🧭 Ого, на стійці сяє справжній компас Котика-мандрівника — він завжди вказує дорогу додому!'
     );
   }
 

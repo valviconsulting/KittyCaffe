@@ -21,6 +21,7 @@ interface RecipeBookModalProps {
   unlockedRecipes?: UnlockableRecipeId[];
   goldenCocoaUnlocked?: boolean;
   starlightCocktailUnlocked?: boolean;
+  travelerMochaUnlocked?: boolean;
   onClose: () => void;
   onOpenSecretCreator: () => void;
 }
@@ -32,6 +33,7 @@ export const RecipeBookModal: React.FC<RecipeBookModalProps> = ({
   unlockedRecipes = [],
   goldenCocoaUnlocked = false,
   starlightCocktailUnlocked = false,
+  travelerMochaUnlocked = false,
   onClose,
   onOpenSecretCreator,
 }) => {
@@ -44,6 +46,7 @@ export const RecipeBookModal: React.FC<RecipeBookModalProps> = ({
           unlockedRecipes={unlockedRecipes}
           goldenCocoaUnlocked={goldenCocoaUnlocked}
           starlightCocktailUnlocked={starlightCocktailUnlocked}
+          travelerMochaUnlocked={travelerMochaUnlocked}
           onClose={onClose}
           onOpenSecretCreator={onOpenSecretCreator}
         />
@@ -58,6 +61,7 @@ const RecipeBookModalInner: React.FC<{
   unlockedRecipes: UnlockableRecipeId[];
   goldenCocoaUnlocked: boolean;
   starlightCocktailUnlocked: boolean;
+  travelerMochaUnlocked: boolean;
   onClose: () => void;
   onOpenSecretCreator: () => void;
 }> = ({
@@ -66,6 +70,7 @@ const RecipeBookModalInner: React.FC<{
   unlockedRecipes,
   goldenCocoaUnlocked,
   starlightCocktailUnlocked,
+  travelerMochaUnlocked,
   onClose,
   onOpenSecretCreator,
 }) => {
@@ -83,7 +88,9 @@ const RecipeBookModalInner: React.FC<{
     (r) =>
       r.bookTab === 'hot' &&
       (!r.unlockableId || unlockedRecipes.includes(r.unlockableId)) &&
-      (!r.storyUnlocked || (r.id === 'golden_cocoa' && goldenCocoaUnlocked))
+      (!r.storyUnlocked ||
+        (r.id === 'golden_cocoa' && goldenCocoaUnlocked) ||
+        (r.id === 'traveler_mocha' && travelerMochaUnlocked))
   );
   const coldRecipes = Object.values(DRINK_RECIPES).filter(
     (r) =>
@@ -270,7 +277,9 @@ const RecipeBookModalInner: React.FC<{
                       </h3>
                       {recipe.storyUnlocked && (
                         <span className="rounded-full border border-[#D4972C] bg-[#FFF0B8] px-2 py-0.2 text-[9.5px] font-bold text-[#613807]">
-                          🔍 Легенда
+                          {recipe.id === 'traveler_mocha'
+                            ? '🧭 Легенда'
+                            : '🔍 Легенда'}
                         </span>
                       )}
                     </div>

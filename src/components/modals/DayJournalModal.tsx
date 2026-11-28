@@ -18,6 +18,11 @@ import {
   STARLIGHT_STORY_DAYS,
   getStarlightDay2ChoiceMeta,
 } from '../../data/starlightStory';
+import {
+  EXPEDITION_FINALE_BONUS_COINS,
+  EXPEDITION_STORY_DAYS,
+  TRAVELER_ROUTES,
+} from '../../data/travelerExpedition';
 import { WEATHER_CONFIG } from '../../data/weather';
 import type {
   BirthdayThemeId,
@@ -27,6 +32,8 @@ import type {
   LunaStarlightStoryState,
   PuhBirthdayStoryState,
   RecipeMysteryStoryState,
+  TravelerExpeditionStoryState,
+  TravelerRouteId,
   WallArtState,
   WeatherType,
 } from '../../types/game';
@@ -45,6 +52,7 @@ interface DayJournalModalProps {
   puhBirthday: PuhBirthdayStoryState;
   recipeMystery: RecipeMysteryStoryState;
   lunaStarlight: LunaStarlightStoryState;
+  travelerExpedition: TravelerExpeditionStoryState;
   unlockedLetters: CafeLetter[];
   readLetterIds: string[];
   wallArt: WallArtState;
@@ -54,6 +62,10 @@ interface DayJournalModalProps {
   onOpenBirthdayPostcard: (theme?: BirthdayThemeId) => void;
   onOpenMysteryModal: (mode: 'intro' | 'clues' | 'solved') => void;
   onOpenStarlightModal: (mode: 'intro' | 'keepsake') => void;
+  onOpenExpeditionModal: (
+    mode: 'choose_route' | 'postcard',
+    route?: TravelerRouteId
+  ) => void;
   onMarkLetterRead: (id: string) => void;
   onOpenWallArt: () => void;
   onClose: () => void;
@@ -79,6 +91,7 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
   puhBirthday,
   recipeMystery,
   lunaStarlight,
+  travelerExpedition,
   unlockedLetters,
   readLetterIds,
   wallArt,
@@ -88,6 +101,7 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
   onOpenBirthdayPostcard,
   onOpenMysteryModal,
   onOpenStarlightModal,
+  onOpenExpeditionModal,
   onMarkLetterRead,
   onOpenWallArt,
   onClose,
@@ -99,12 +113,16 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
   const unreadCount = unlockedLetters.filter((l) => !readSet.has(l.id)).length;
   const mysteryDay2Meta = getDay2ChoiceMeta(recipeMystery.day2Choice);
   const starlightDay2Meta = getStarlightDay2ChoiceMeta(lunaStarlight.day2Choice);
+  const activeRouteMeta = travelerExpedition.route
+    ? TRAVELER_ROUTES[travelerExpedition.route]
+    : null;
   const anyOtherChapterActive = (
-    except: 'birthday' | 'mystery' | 'starlight'
+    except: 'birthday' | 'mystery' | 'starlight' | 'expedition'
   ) =>
     (except !== 'birthday' && puhBirthday.status === 'active') ||
     (except !== 'mystery' && recipeMystery.status === 'active') ||
-    (except !== 'starlight' && lunaStarlight.status === 'active');
+    (except !== 'starlight' && lunaStarlight.status === 'active') ||
+    (except !== 'expedition' && travelerExpedition.status === 'active');
 
   const theme = DAY_THEMES[dayProgress.themeId];
   const weatherMeta = WEATHER_CONFIG[weather];
@@ -129,6 +147,10 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
     mode === 'evening' &&
     lunaStarlight.status === 'completed' &&
     lunaStarlight.servedStepsToday.includes('starlight_day3_finale');
+  const isEveningOfExpeditionSolved =
+    mode === 'evening' &&
+    travelerExpedition.status === 'completed' &&
+    travelerExpedition.servedStepsToday.includes('expedition_day3_return');
 
   const canDismissBackdrop = mode === 'diary';
 
@@ -267,6 +289,29 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
                     ☕ Відкрити кав’ярню!
                   </button>
 
+                  {travelerExpedition.status === 'not_started' &&
+                    !anyOtherChapterActive('expedition') && (
+                      <button
+                        type="button"
+                        data-expedition-open="choose_route"
+                        onClick={() => {
+                          onStartDay();
+                          onOpenExpeditionModal('choose_route');
+                        }}
+                        className="w-full min-h-[42px] rounded-2xl border-2 border-[#A8783A] bg-gradient-to-r from-[#FFF5DD] via-[#FAF0DC] to-[#EAF5EE] px-3.5 py-2 text-xs font-bold text-[#5E3A10] shadow-2xs hover:brightness-98"
+                      >
+                        🧭 Глава 4: Дороги Котика-мандрівника (обери маршрут!) →
+                      </button>
+                    )}
+
+                  {travelerExpedition.status === 'active' && activeRouteMeta && (
+                    <div className="rounded-2xl border-2 border-[#B98643] bg-[#FFF6DF] px-3 py-2 text-xs font-bold text-[#5E3A10]">
+                      🧭 Глава 4 «Дороги Котика-мандрівника» • День{' '}
+                      {travelerExpedition.stageDay}/{EXPEDITION_STORY_DAYS} (
+                      {activeRouteMeta.icon} {activeRouteMeta.shortTitle})
+                    </div>
+                  )}
+
                   {lunaStarlight.status === 'not_started' &&
                     !anyOtherChapterActive('starlight') && (
                       <button
@@ -397,6 +442,31 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
                       )}
                     </div>
                   </div>
+
+                  {/* Special Chapter 4 Expedition Postcard Banner */}
+                  {isEveningOfExpeditionSolved && activeRouteMeta && (
+                    <button
+                      type="button"
+                      data-expedition-open="postcard"
+                      onClick={() =>
+                        onOpenExpeditionModal('postcard', activeRouteMeta.id)
+                      }
+                      className="w-full flex items-center justify-between gap-2 rounded-2xl border-2 border-[#B37C3A] bg-gradient-to-r from-[#FFF5DA] via-[#FFFDF5] to-[#EBF7EE] px-3.5 py-2.5 text-left shadow-sm transition-transform hover:scale-[1.01]"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-handwriting text-xl leading-none font-bold text-[#5A360D]">
+                          🧭 Повернення з «{activeRouteMeta.title}»!
+                        </p>
+                        <p className="mt-0.5 text-[11px] font-bold text-[#6E4932]">
+                          «Мокко мандрівника» + компас на стійці (+
+                          {EXPEDITION_FINALE_BONUS_COINS} 🐟)
+                        </p>
+                      </div>
+                      <span className="shrink-0 rounded-full border border-[#9E6C2D] bg-[#FFFDF8] px-2.5 py-1 text-[11px] font-bold text-[#5A360D]">
+                        Листівка →
+                      </span>
+                    </button>
+                  )}
 
                   {/* Special Chapter 3 Starlight Night Keepsake Banner */}
                   {isEveningOfStarlightSolved && (
@@ -540,7 +610,8 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
                       ✨ Історії
                       {(recipeMystery.status === 'active' ||
                         puhBirthday.status === 'active' ||
-                        lunaStarlight.status === 'active') && (
+                        lunaStarlight.status === 'active' ||
+                        travelerExpedition.status === 'active') && (
                         <span className="ml-1 inline-block h-2 w-2 rounded-full bg-[#E69A28]" />
                       )}
                     </button>
@@ -643,6 +714,103 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
                     </div>
                   ) : diaryTab === 'stories' ? (
                     <div className="space-y-3">
+                      {/* CHAPTER 4 CARD: TRAVELER'S ROADS */}
+                      <div
+                        data-story-card="traveler-expedition"
+                        className="rounded-2xl border-2 border-[#B98643] bg-gradient-to-br from-[#FFF6DD] via-[#FFFDF8] to-[#ECF7EF] p-3.5 shadow-2xs space-y-2.5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-handwriting text-xl leading-none font-bold text-[#5C360D]">
+                            🧭 Глава 4: Дороги Котика-мандрівника
+                          </span>
+                          {travelerExpedition.status === 'active' &&
+                            activeRouteMeta && (
+                              <span className="rounded-full border border-[#B07C38] bg-[#FFFDF8] px-2 py-0.5 text-[10.5px] font-bold text-[#633A0B]">
+                                День {travelerExpedition.stageDay}/
+                                {EXPEDITION_STORY_DAYS} • {activeRouteMeta.icon}{' '}
+                                {activeRouteMeta.shortTitle}
+                              </span>
+                            )}
+                          {travelerExpedition.completedRoutes.length > 0 &&
+                            travelerExpedition.status !== 'active' && (
+                              <span className="rounded-full border border-[#5D9B73] bg-[#E3F5E9] px-2 py-0.5 text-[10.5px] font-bold text-[#1D5632]">
+                                🗺️ Маршрутів: {travelerExpedition.completedRoutes.length}/3
+                              </span>
+                            )}
+                        </div>
+
+                        {travelerExpedition.status === 'not_started' && (
+                          <>
+                            <p className="text-xs font-semibold leading-snug text-[#6D4735]">
+                              Обери маршрут експедиції (М’ятна долина, Шоколадні пагорби чи Соснова бухта), збери Мандрівнику дорожній пакунок із побажанням і відкрий «🧭 Мокко мандрівника» та компас на стійку!
+                            </p>
+                            {anyOtherChapterActive('expedition') ? (
+                              <p className="rounded-xl border border-[#DFC092] bg-[#FFFDF8] px-2.5 py-1.5 text-[11px] font-bold text-[#7A5124]">
+                                ✨ Спочатку заверши поточну главу, а потім вирушимо в експедицію з Мандрівником!
+                              </p>
+                            ) : (
+                              <button
+                                type="button"
+                                data-expedition-open="choose_route"
+                                onClick={() =>
+                                  onOpenExpeditionModal('choose_route')
+                                }
+                                className="min-h-[38px] rounded-xl border-2 border-[#9B6929] border-b-[3px] bg-gradient-to-b from-[#FFE6A1] to-[#EFC061] px-3.5 py-1.5 text-xs font-bold text-[#522E07] hover:brightness-103"
+                              >
+                                🧭 Обрати маршрут експедиції →
+                              </button>
+                            )}
+                          </>
+                        )}
+
+                        {travelerExpedition.status === 'active' &&
+                          activeRouteMeta && (
+                            <p className="text-xs font-semibold leading-snug text-[#6D4735]">
+                              {travelerExpedition.stageDay === 1
+                                ? `День 1/3 — збери Котику-мандрівнику дорожній пакунок у «${activeRouteMeta.title}»!`
+                                : travelerExpedition.stageDay === 2
+                                  ? `День 2/3 — Кіт Персик принесе листівку з «${activeRouteMeta.title}»!`
+                                  : `День 3/3 — Котик-мандрівник повертається з «${activeRouteMeta.title}» по легендарне «Мокко мандрівника»!`}
+                            </p>
+                          )}
+
+                        {travelerExpedition.completedRoutes.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                            {travelerExpedition.completedRoutes.map((rid) => {
+                              const rm = TRAVELER_ROUTES[rid];
+                              return (
+                                <button
+                                  key={rid}
+                                  type="button"
+                                  data-expedition-open={`postcard-${rid}`}
+                                  onClick={() =>
+                                    onOpenExpeditionModal('postcard', rid)
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-full border-2 border-[#C49657] bg-[#FFFDF8] px-2.5 py-1 text-[11px] font-bold text-[#5C370E] shadow-2xs hover:bg-[#FFF3D4]"
+                                >
+                                  <span>{rm.icon}</span>
+                                  <span>{rm.shortTitle}</span>
+                                </button>
+                              );
+                            })}
+                            {travelerExpedition.status !== 'active' &&
+                              !anyOtherChapterActive('expedition') &&
+                              travelerExpedition.completedRoutes.length < 3 && (
+                                <button
+                                  type="button"
+                                  data-expedition-open="choose_route"
+                                  onClick={() =>
+                                    onOpenExpeditionModal('choose_route')
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-full border border-[#B98E62] bg-[#FAF0DE] px-2.5 py-1 text-[11px] font-bold text-[#6F4724] hover:bg-[#F5E4C8]"
+                                >
+                                  🗺️ Новий маршрут ({travelerExpedition.completedRoutes.length}/3)
+                                </button>
+                              )}
+                          </div>
+                        )}
+                      </div>
+
                       {/* CHAPTER 3 CARD: LUNA'S STARLIGHT NIGHT */}
                       <div
                         data-story-card="luna-starlight"

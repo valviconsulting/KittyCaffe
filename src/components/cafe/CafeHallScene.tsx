@@ -20,9 +20,14 @@ import {
   STARLIGHT_DAY1_CHOICES,
   STARLIGHT_DAY2_CHOICES,
 } from '../../data/starlightStory';
+import {
+  EXPEDITION_DAY2_CHOICES,
+  TRAVELER_ROUTES,
+} from '../../data/travelerExpedition';
 import type {
   BirthdayThemeId,
   CafeDecorId,
+  ExpeditionDay2ChoiceId,
   GuestEmotion,
   GuestId,
   LunaStarlightStoryState,
@@ -39,6 +44,8 @@ import type {
   StarlightDay1ChoiceId,
   StarlightDay2ChoiceId,
   StationTab,
+  TravelerExpeditionStoryState,
+  TravelerRouteId,
   WallArtState,
   WeatherType,
 } from '../../types/game';
@@ -52,6 +59,7 @@ import {
   LunaTelescopeCounterSvg,
   MusicBoxCounterSvg,
   SouvenirSvg,
+  TravelerCompassCounterSvg,
   TwinkleStarsGarlandSvg,
 } from '../svg/CafeDecorAndSouvenirsSvg';
 import type { DayJournalTab } from '../modals/DayJournalModal';
@@ -97,11 +105,13 @@ interface CafeHallSceneProps {
   puhBirthday?: PuhBirthdayStoryState;
   recipeMystery?: RecipeMysteryStoryState;
   lunaStarlight?: LunaStarlightStoryState;
+  travelerExpedition?: TravelerExpeditionStoryState;
   starfallActive?: boolean;
   ambientObservation?: string | null;
   unreadLettersCount?: number;
   canOfferMysteryInvite?: boolean;
   canOfferStarlightInvite?: boolean;
+  canOfferExpeditionInvite?: boolean;
   wallArt?: WallArtState;
   guidedHint?: GuidedHintState | null;
   hintsActive?: boolean;
@@ -110,10 +120,15 @@ interface CafeHallSceneProps {
   onOpenStoryHub?: (tab?: DayJournalTab) => void;
   onOpenMysteryModal?: (mode: 'intro' | 'clues' | 'solved') => void;
   onOpenStarlightModal?: (mode: 'intro' | 'keepsake') => void;
+  onOpenExpeditionModal?: (
+    mode: 'choose_route' | 'postcard',
+    route?: TravelerRouteId
+  ) => void;
   onSelectMysteryDay1Choice?: (choice: MysteryDay1ChoiceId) => void;
   onSelectMysteryDay2Choice?: (choice: MysteryDay2ChoiceId) => void;
   onSelectStarlightDay1Choice?: (choice: StarlightDay1ChoiceId) => void;
   onSelectStarlightDay2Choice?: (choice: StarlightDay2ChoiceId) => void;
+  onSelectExpeditionDay2Choice?: (choice: ExpeditionDay2ChoiceId) => void;
   onPetMarzipan: () => void;
   onOpenMarzipanCare?: () => void;
   onOpenWallArt?: () => void;
@@ -156,11 +171,13 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
   puhBirthday,
   recipeMystery,
   lunaStarlight,
+  travelerExpedition,
   starfallActive = false,
   ambientObservation = null,
   unreadLettersCount = 0,
   canOfferMysteryInvite = false,
   canOfferStarlightInvite = false,
+  canOfferExpeditionInvite = false,
   wallArt,
   guidedHint = null,
   hintsActive = false,
@@ -169,10 +186,12 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
   onOpenStoryHub,
   onOpenMysteryModal,
   onOpenStarlightModal,
+  onOpenExpeditionModal,
   onSelectMysteryDay1Choice,
   onSelectMysteryDay2Choice,
   onSelectStarlightDay1Choice,
   onSelectStarlightDay2Choice,
+  onSelectExpeditionDay2Choice,
   onPetMarzipan,
   onOpenMarzipanCare,
   onOpenWallArt,
@@ -207,6 +226,11 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
   const showTelescopeSouvenir = Boolean(
     lunaStarlight?.status === 'completed' && lunaStarlight.showTelescope
   );
+  const showCompassSouvenir = Boolean(
+    travelerExpedition &&
+      travelerExpedition.completedRoutes.length > 0 &&
+      travelerExpedition.showCompass
+  );
   const needsMysteryDay1Choice = Boolean(
     !isHappy &&
       order.mysteryRole === 'mystery_day1_marsel' &&
@@ -231,11 +255,18 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
       lunaStarlight?.status === 'active' &&
       !lunaStarlight.day2Choice
   );
+  const needsExpeditionDay2Choice = Boolean(
+    !isHappy &&
+      order.expeditionRole === 'expedition_day2_postcard' &&
+      travelerExpedition?.status === 'active' &&
+      !travelerExpedition.day2Choice
+  );
   const isWaitingForChoice =
     needsMysteryDay1Choice ||
     needsMysteryDay2Choice ||
     needsStarlightDay1Choice ||
-    needsStarlightDay2Choice;
+    needsStarlightDay2Choice ||
+    needsExpeditionDay2Choice;
 
   const unlockedFriendSouvenirs = REGULAR_GUEST_IDS.filter(
     (id) => (friendship[id] ?? 0) >= BEST_FRIEND_THRESHOLD
@@ -366,6 +397,27 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
         </div>
       )}
 
+      {/* Live Interactive Expedition Day 2 Welcome Choice (Chapter 4) */}
+      {needsExpeditionDay2Choice && onSelectExpeditionDay2Choice && (
+        <div
+          data-expedition-choices="day2"
+          className="relative z-10 mt-1.5 flex flex-wrap gap-1.5"
+        >
+          {EXPEDITION_DAY2_CHOICES.map((ch) => (
+            <button
+              key={ch.id}
+              type="button"
+              data-expedition-choice={ch.id}
+              onClick={() => onSelectExpeditionDay2Choice(ch.id)}
+              className="inline-flex min-h-[30px] items-center gap-1 rounded-xl border-2 border-[#A87634] border-b-[3px] bg-gradient-to-b from-[#FFF7DF] to-[#F3D393] px-2.5 py-0.5 text-[10.5px] sm:text-[11px] font-bold text-[#563109] shadow-2xs transition-transform hover:scale-[1.02] active:translate-y-[1px]"
+            >
+              <span aria-hidden="true">{ch.emoji}</span>
+              <span>{ch.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {!isHappy ? (
         isWaitingForChoice ? null : (
         <div className="relative z-10 mt-1.5 flex flex-col gap-1">
@@ -405,6 +457,18 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
                     {order.birthdayStoryRole === 'finale_party'
                       ? 'День народження Пуха!'
                       : 'Свято Пуха'}
+                  </span>
+                )}
+
+                {order.expeditionRole && order.expeditionRoute && (
+                  <span
+                    data-expedition-badge="true"
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#B07C38] bg-[#FFF4D6] px-2 py-0.5 text-[10px] sm:text-[11px] font-bold text-[#5E370A]"
+                  >
+                    🧭{' '}
+                    {order.expeditionRole === 'expedition_day3_return'
+                      ? `Повернення: ${TRAVELER_ROUTES[order.expeditionRoute].shortTitle}!`
+                      : `Експедиція: ${TRAVELER_ROUTES[order.expeditionRoute].shortTitle}`}
                   </span>
                 )}
 
@@ -474,6 +538,7 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
                         ? 'border-[#9B7AC4] bg-[#F3EAFB] text-[#4A2B72]'
                         : isSecretOrder ||
                             order.drinkId === 'golden_cocoa' ||
+                            order.drinkId === 'traveler_mocha' ||
                             order.drinkId === 'starlight_cocktail'
                           ? 'border-[#D9A143] bg-[#FFF4D6] text-[#6C420C]'
                           : 'border-[#DFBE97] bg-[#FBF0DE] text-[#664128]'
@@ -486,13 +551,15 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
                         ? '✨'
                         : isSecretOrder
                           ? (order.secretDrink?.icon ?? '⭐')
-                          : order.drinkId === 'starlight_cocktail'
-                            ? '🌟'
-                            : order.drinkId === 'golden_cocoa'
-                              ? '⭐'
-                              : drinkTab === 'hot'
-                                ? '☕'
-                                : '🍹'}
+                          : order.drinkId === 'traveler_mocha'
+                            ? '🧭'
+                            : order.drinkId === 'starlight_cocktail'
+                              ? '🌟'
+                              : order.drinkId === 'golden_cocoa'
+                                ? '⭐'
+                                : drinkTab === 'hot'
+                                  ? '☕'
+                                  : '🍹'}
                   </span>
                   <span>
                     {order.mysteryRole === 'mystery_day3_finale'
@@ -588,6 +655,7 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
                   {isSecretOrder
                     ? `Напій дня (+${order.isCombo ? 40 : 25} 🐟)`
                     : order.drinkId === 'golden_cocoa' ||
+                        order.drinkId === 'traveler_mocha' ||
                         order.drinkId === 'starlight_cocktail'
                       ? `Легендарний напій (+${order.isCombo ? 40 : 25} 🐟)`
                       : order.isCombo
@@ -747,48 +815,75 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
             className={`relative flex items-center gap-1.5 rounded-xl border-[1.5px] px-2.5 py-1 text-left shadow-[0_3px_10px_rgba(48,28,14,0.22)] backdrop-blur-[2px] ${
               unreadLettersCount > 0
                 ? 'border-[#D87E9C] bg-[#FFF2F6]/92 text-[#7A2843]'
-                : lunaStarlight?.status === 'active'
-                  ? 'border-[#8F72C4] bg-[#F4EEFD]/92 text-[#482C72]'
-                  : recipeMystery?.status === 'active'
-                    ? 'border-[#CFA044] bg-[#FFF6DA]/92 text-[#5D3507]'
-                    : 'border-[#C8A170] bg-[#FAF0DC]/90 text-[#5A3E32]'
+                : travelerExpedition?.status === 'active'
+                  ? 'border-[#B8843B] bg-[#FFF6DF]/92 text-[#5D3609]'
+                  : lunaStarlight?.status === 'active'
+                    ? 'border-[#8F72C4] bg-[#F4EEFD]/92 text-[#482C72]'
+                    : recipeMystery?.status === 'active'
+                      ? 'border-[#CFA044] bg-[#FFF6DA]/92 text-[#5D3507]'
+                      : 'border-[#C8A170] bg-[#FAF0DC]/90 text-[#5A3E32]'
             }`}
           >
             <span className="text-sm leading-none" aria-hidden="true">
               {unreadLettersCount > 0
                 ? '💌'
-                : lunaStarlight?.status === 'active'
-                  ? '🌟'
-                  : recipeMystery?.status === 'active'
-                    ? '🔍'
-                    : puhBirthday?.status === 'active'
-                      ? '🎂'
-                      : '📖'}
+                : travelerExpedition?.status === 'active'
+                  ? '🧭'
+                  : lunaStarlight?.status === 'active'
+                    ? '🌟'
+                    : recipeMystery?.status === 'active'
+                      ? '🔍'
+                      : puhBirthday?.status === 'active'
+                        ? '🎂'
+                        : '📖'}
             </span>
             <div className="leading-tight">
               <span className="block text-[8.5px] font-bold uppercase tracking-wider opacity-80">
                 {unreadLettersCount > 0
                   ? `Пошта: +${unreadLettersCount} нових`
-                  : lunaStarlight?.status === 'active'
-                    ? `Глава 3 • День ${lunaStarlight.stageDay}/3`
-                    : recipeMystery?.status === 'active'
-                      ? `Глава 2 • День ${recipeMystery.stageDay}/3`
-                      : puhBirthday?.status === 'active'
-                        ? `Глава 1 • День ${puhBirthday.stageDay}/3`
-                        : 'Історії та пошта'}
+                  : travelerExpedition?.status === 'active'
+                    ? `Глава 4 • День ${travelerExpedition.stageDay}/3`
+                    : lunaStarlight?.status === 'active'
+                      ? `Глава 3 • День ${lunaStarlight.stageDay}/3`
+                      : recipeMystery?.status === 'active'
+                        ? `Глава 2 • День ${recipeMystery.stageDay}/3`
+                        : puhBirthday?.status === 'active'
+                          ? `Глава 1 • День ${puhBirthday.stageDay}/3`
+                          : 'Історії та пошта'}
               </span>
               <span className="block text-[10.5px] font-bold leading-none mt-0.5">
                 {unreadLettersCount > 0
                   ? 'Прочитати листи →'
-                  : lunaStarlight?.status === 'active'
-                    ? 'Зоряна ніч Луни'
-                    : recipeMystery?.status === 'active'
-                      ? `Підказки: ${recipeMystery.discoveredClues.length}/3`
-                      : puhBirthday?.status === 'active'
-                        ? 'Свято Пуха'
-                        : 'Книга Історій →'}
+                  : travelerExpedition?.status === 'active'
+                    ? 'Дороги мандрівника'
+                    : lunaStarlight?.status === 'active'
+                      ? 'Зоряна ніч Луни'
+                      : recipeMystery?.status === 'active'
+                        ? `Підказки: ${recipeMystery.discoveredClues.length}/3`
+                        : puhBirthday?.status === 'active'
+                          ? 'Свято Пуха'
+                          : 'Книга Історій →'}
               </span>
             </div>
+          </motion.button>
+        )}
+
+        {canOfferExpeditionInvite && onOpenExpeditionModal && (
+          <motion.button
+            type="button"
+            data-hall-expedition-invite="true"
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenExpeditionModal('choose_route');
+            }}
+            className="flex items-center gap-1.5 rounded-xl border-2 border-[#B37C34] bg-gradient-to-r from-[#FFF5D4] to-[#F4D898] px-2.5 py-1 text-left text-[10.5px] font-bold text-[#5A3408] shadow-sm"
+          >
+            <span aria-hidden="true">🧭</span>
+            <span>Мандрівник кличе в експедицію!</span>
           </motion.button>
         )}
 
@@ -933,74 +1028,116 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
         </div>
       </div>
 
-      {/* Clickable Chapter 2 Trophy: Golden Recipe Book & Magnifier resting cleanly on the right counter */}
-      {showGoldenBookSouvenir && (
-        <motion.button
-          type="button"
-          data-golden-book-souvenir="true"
-          whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.92 }}
-          onClick={(e) => {
-            e.stopPropagation();
-            onOpenMysteryModal?.('solved');
-          }}
-          aria-label="Золота книга рецептів «Мур-Лате»"
-          title="Золота книга рецептів «Мур-Лате» — натисни, щоб переглянути пам’ятну картку!"
-          className="hidden sm:flex absolute bottom-7 lg:bottom-8 right-[27%] xl:right-[25.5%] z-[25] items-center justify-center rounded-xl focus:outline-none"
+      {/* Unified Zero-Overlap Clickable Trophy Row on the Right Counter (Golden Book, Compass, Music Box, Telescope) */}
+      {(showGoldenBookSouvenir ||
+        showCompassSouvenir ||
+        hasMusicBox ||
+        showTelescopeSouvenir) && (
+        <div
+          data-counter-trophy-row="true"
+          className="hidden sm:flex absolute bottom-7 lg:bottom-8 right-[14.2%] xl:right-[13.6%] z-[25] items-end gap-1.5 lg:gap-2.5"
         >
-          <GoldenRecipeBookCounterSvg className="pointer-events-none h-10 w-12 drop-shadow-[0_3px_5px_rgba(70,40,18,0.32)]" />
-        </motion.button>
+          {showGoldenBookSouvenir && (
+            <motion.button
+              type="button"
+              data-golden-book-souvenir="true"
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenMysteryModal?.('solved');
+              }}
+              aria-label="Золота книга рецептів «Мур-Лате»"
+              title="Золота книга рецептів «Мур-Лате» — натисни, щоб переглянути пам’ятну картку!"
+              className="flex items-center justify-center rounded-xl focus:outline-none"
+            >
+              <GoldenRecipeBookCounterSvg className="pointer-events-none h-9 w-11 lg:h-10 lg:w-12 drop-shadow-[0_3px_5px_rgba(70,40,18,0.32)]" />
+            </motion.button>
+          )}
+
+          {showCompassSouvenir && (
+            <motion.button
+              type="button"
+              data-traveler-compass-souvenir="true"
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenExpeditionModal?.('postcard');
+              }}
+              aria-label="Латунний компас Котика-мандрівника"
+              title="Латунний компас мандрівника — натисни, щоб переглянути листівки з мандрів!"
+              className="flex items-center justify-center rounded-xl focus:outline-none"
+            >
+              <TravelerCompassCounterSvg className="pointer-events-none h-9 w-9 lg:h-10 lg:w-10 drop-shadow-[0_3px_5px_rgba(70,40,18,0.32)]" />
+            </motion.button>
+          )}
+
+          {hasMusicBox && (
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleMusicBox();
+              }}
+              title={
+                musicBoxPlaying && !muted
+                  ? 'Музична скринька грає! Натисни, щоб поставити на паузу.'
+                  : 'Музична скринька на паузі. Натисни, щоб увімкнути затишну мелодію!'
+              }
+              className="flex items-center justify-center rounded-xl focus:outline-none"
+            >
+              <MusicBoxCounterSvg
+                isPlaying={musicBoxPlaying && !muted}
+                className="pointer-events-none h-9 w-11 lg:h-10 lg:w-12 drop-shadow-[0_3px_4px_rgba(70,40,18,0.3)]"
+              />
+            </motion.button>
+          )}
+
+          {showTelescopeSouvenir && (
+            <motion.button
+              type="button"
+              data-luna-telescope-souvenir="true"
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenStarlightModal?.('keepsake');
+              }}
+              aria-label="Латунний телескоп Лисички Луни"
+              title="Латунний телескоп Луни — натисни, щоб увімкнути Зорепад або відкрити листівку!"
+              className="flex items-center justify-center rounded-xl focus:outline-none"
+            >
+              <LunaTelescopeCounterSvg
+                starfallOn={starfallActive}
+                className="pointer-events-none h-10 w-10 lg:h-11 lg:w-11 drop-shadow-[0_3px_5px_rgba(62,36,24,0.34)]"
+              />
+            </motion.button>
+          )}
+        </div>
       )}
 
-      {/* Clickable Chapter 3 Trophy: Luna's Brass Telescope on right counter beside Music Box */}
-      {showTelescopeSouvenir && (
-        <motion.button
-          type="button"
-          data-luna-telescope-souvenir="true"
-          whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.92 }}
-          onClick={(e) => {
-            e.stopPropagation();
-            onOpenStarlightModal?.('keepsake');
-          }}
-          aria-label="Латунний телескоп Лисички Луни"
-          title="Латунний телескоп Луни — натисни, щоб увімкнути Зорепад або відкрити листівку!"
-          className="hidden sm:flex absolute bottom-7 lg:bottom-8 right-[14.8%] xl:right-[14.2%] z-[25] items-center justify-center rounded-xl focus:outline-none"
-        >
-          <LunaTelescopeCounterSvg
-            starfallOn={starfallActive}
-            className="pointer-events-none h-11 w-11 drop-shadow-[0_3px_5px_rgba(62,36,24,0.34)]"
-          />
-        </motion.button>
-      )}
-
-      {/* Clickable Music Box resting on the counter when purchased & enabled */}
-      {hasMusicBox && (
-        <motion.button
-          type="button"
-          whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.92 }}
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleMusicBox();
-          }}
-          title={
-            musicBoxPlaying && !muted
-              ? 'Музична скринька грає! Натисни, щоб поставити на паузу.'
-              : 'Музична скринька на паузі. Натисни, щоб увімкнути затишну мелодію!'
-          }
-          className="hidden sm:flex absolute bottom-7 lg:bottom-8 right-[21%] xl:right-[20%] z-[25] items-center justify-center rounded-xl focus:outline-none"
-        >
-          <MusicBoxCounterSvg
-            isPlaying={musicBoxPlaying && !muted}
-            className="pointer-events-none h-10 w-12 drop-shadow-[0_3px_4px_rgba(70,40,18,0.3)]"
-          />
-        </motion.button>
-      )}
-
-      {/* PORTRAIT PHONE (<640px) Top Row: Speech Bubble + compact Story Invite chip when Chapter 2 or 3 awaits */}
+      {/* PORTRAIT PHONE (<640px) Top Row: Speech Bubble + compact Story Invite chip when a Chapter awaits */}
       <div className="relative z-20 w-full max-w-[368px] mx-auto sm:hidden space-y-1">
         {speechBubbleContent}
+        {isMobileOpenCafe &&
+          canOfferExpeditionInvite &&
+          onOpenExpeditionModal && (
+            <button
+              type="button"
+              data-mobile-expedition-invite="true"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenExpeditionModal('choose_route');
+              }}
+              className="mx-auto flex items-center gap-1.5 rounded-full border-2 border-[#B37C34] bg-gradient-to-r from-[#FFF5D4] to-[#F4D898] px-3 py-0.5 text-[10.5px] font-bold text-[#5A3408] shadow-xs"
+            >
+              <span aria-hidden="true">🧭</span>
+              <span>Нова пригода: Дороги мандрівника! →</span>
+            </button>
+          )}
         {isMobileOpenCafe && canOfferStarlightInvite && onOpenStarlightModal && (
           <button
             type="button"

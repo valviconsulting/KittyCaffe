@@ -46,6 +46,7 @@ import type {
 } from './components/modals/DayJournalModal';
 import type { RecipeMysteryModalMode } from './components/modals/RecipeMysteryModal';
 import type { StarlightModalMode } from './components/modals/StarlightStoryModal';
+import type { ExpeditionModalMode } from './components/modals/TravelerExpeditionModal';
 import { BIRTHDAY_THEMES } from './data/birthdayStory';
 import { DEFAULT_CAFE_LETTERS } from './data/letters';
 import {
@@ -56,6 +57,10 @@ import {
 } from './data/livingFriendship';
 import { MYSTERY_FINALE_BONUS_COINS } from './data/recipeMystery';
 import { STARLIGHT_FINALE_BONUS_COINS } from './data/starlightStory';
+import {
+  EXPEDITION_FINALE_BONUS_COINS,
+  TRAVELER_ROUTES,
+} from './data/travelerExpedition';
 import {
   DEFAULT_MARZIPAN_CARE,
   DEFAULT_SAVE_STATE,
@@ -71,6 +76,7 @@ import type {
   CafeSaveState,
   DayProgressState,
   DonutGlaze,
+  ExpeditionDay2ChoiceId,
   GuestEmotion,
   HotIngredientId,
   LivingFriendshipState,
@@ -89,6 +95,8 @@ import type {
   StationTab,
   TakeawayDecoration,
   TallGlassIngredientId,
+  TravelerExpeditionStoryState,
+  TravelerRouteId,
   UnlockableRecipeId,
   WallArtState,
   WeatherType,
@@ -145,6 +153,16 @@ import {
   settleStarlightAtEvening,
   startStarlightChapter,
 } from './utils/starlightStory';
+import {
+  advanceExpeditionStageOnNextMorning,
+  createInitialExpeditionStoryState,
+  getExpeditionOrderRoleForSlot,
+  isTravelerMochaUnlocked,
+  markExpeditionStepServed,
+  recordExpeditionDay2Choice,
+  settleExpeditionAtEvening,
+  startExpeditionChapter,
+} from './utils/travelerExpedition';
 
 const INTRO_SEEN_STORAGE_KEY = 'mur_late_intro_seen_v1';
 
@@ -235,6 +253,11 @@ const StarlightStoryModal = lazy(() =>
     default: m.StarlightStoryModal,
   }))
 );
+const TravelerExpeditionModal = lazy(() =>
+  import('./components/modals/TravelerExpeditionModal').then((m) => ({
+    default: m.TravelerExpeditionModal,
+  }))
+);
 
 function buildBirthdayOrderOpt(
   story: PuhBirthdayStoryState,
@@ -271,6 +294,18 @@ function buildStarlightOrderOpt(
   return role ? { role } : null;
 }
 
+function buildExpeditionOrderOpt(
+  story: TravelerExpeditionStoryState,
+  dayProgress: DayProgressState
+) {
+  if (!story.route) return null;
+  const role = getExpeditionOrderRoleForSlot(
+    story,
+    dayProgress.guestsServedToday.length
+  );
+  return role ? { role, route: story.route } : null;
+}
+
 export function App() {
   // Safe initial load from localStorage (never silently overwrites corrupted or future-version saves!)
   const [initialLoad] = useState(() => {
@@ -290,13 +325,17 @@ export function App() {
       const starlightEvening = settleStarlightAtEvening(
         loaded.state.lunaStarlight
       );
+      const expeditionEvening = settleExpeditionAtEvening(
+        loaded.state.travelerExpedition
+      );
       const { nextDay, nextHistory, bonusCoins } = completeDayIntoEvening(
         loaded.state.dayProgress,
         loaded.state.dayHistory,
         loaded.state.weather,
         eveningHighlightOverride ??
           mysteryEvening.eveningHighlightOverride ??
-          starlightEvening.eveningHighlightOverride
+          starlightEvening.eveningHighlightOverride ??
+          expeditionEvening.eveningHighlightOverride
       );
       return {
         ...loaded,
@@ -308,6 +347,7 @@ export function App() {
           puhBirthday: nextStory,
           recipeMystery: mysteryEvening.nextStory,
           lunaStarlight: starlightEvening.nextStory,
+          travelerExpedition: expeditionEvening.nextStory,
         },
         forceInitialPersist: true,
       };
@@ -348,11 +388,18 @@ export function App() {
           initialLoad.state.lunaStarlight,
           initialLoad.state.dayProgress
         ),
+        expeditionStory: buildExpeditionOrderOpt(
+          initialLoad.state.travelerExpedition,
+          initialLoad.state.dayProgress
+        ),
         goldenCocoaUnlocked: isGoldenCocoaUnlocked(
           initialLoad.state.recipeMystery
         ),
         starlightCocktailUnlocked: isStarlightCocktailUnlocked(
           initialLoad.state.lunaStarlight
+        ),
+        travelerMochaUnlocked: isTravelerMochaUnlocked(
+          initialLoad.state.travelerExpedition
         ),
         livingFriendship: initialLoad.state.livingFriendship,
       }
@@ -369,6 +416,9 @@ export function App() {
         day2Choice: initialLoad.state.recipeMystery.day2Choice,
         starlightDay1Choice: initialLoad.state.lunaStarlight.day1Choice,
         starlightDay2Choice: initialLoad.state.lunaStarlight.day2Choice,
+        expeditionDay2Choice: initialLoad.state.travelerExpedition.day2Choice,
+        expeditionTravelWish:
+          initialLoad.state.travelerExpedition.travelWishText,
       }
     )
   );
@@ -395,6 +445,10 @@ export function App() {
     useState<RecipeMysteryModalMode | null>(null);
   const [starlightModalMode, setStarlightModalMode] =
     useState<StarlightModalMode | null>(null);
+  const [expeditionModalMode, setExpeditionModalMode] =
+    useState<ExpeditionModalMode | null>(null);
+  const [expeditionPostcardRoute, setExpeditionPostcardRoute] =
+    useState<TravelerRouteId | null>(null);
   const [isWallArtOpen, setIsWallArtOpen] = useState<boolean>(false);
   const [isMarzipanCareOpen, setIsMarzipanCareOpen] = useState<boolean>(false);
   const [isHowToPlayOpen, setIsHowToPlayOpen] = useState<boolean>(
@@ -467,6 +521,9 @@ export function App() {
   const lunaStarlightRef = useRef<LunaStarlightStoryState>(
     saveState.lunaStarlight
   );
+  const travelerExpeditionRef = useRef<TravelerExpeditionStoryState>(
+    saveState.travelerExpedition
+  );
   const livingFriendshipRef = useRef<LivingFriendshipState>(
     saveState.livingFriendship
   );
@@ -486,6 +543,7 @@ export function App() {
     puhBirthdayRef.current = saveState.puhBirthday;
     recipeMysteryRef.current = saveState.recipeMystery;
     lunaStarlightRef.current = saveState.lunaStarlight;
+    travelerExpeditionRef.current = saveState.travelerExpedition;
     livingFriendshipRef.current = saveState.livingFriendship;
   }, [
     saveState.weather,
@@ -495,6 +553,7 @@ export function App() {
     saveState.puhBirthday,
     saveState.recipeMystery,
     saveState.lunaStarlight,
+    saveState.travelerExpedition,
     saveState.livingFriendship,
   ]);
 
@@ -586,6 +645,7 @@ export function App() {
     birthdayModalMode !== null ||
     mysteryModalMode !== null ||
     starlightModalMode !== null ||
+    expeditionModalMode !== null ||
     isWallArtOpen ||
     isMarzipanCareOpen ||
     Boolean(pendingTakeawayDrink);
@@ -607,13 +667,17 @@ export function App() {
           settleBirthdayChapterAtEvening(prev.puhBirthday);
         const mysteryEvening = settleRecipeMysteryAtEvening(prev.recipeMystery);
         const starlightEvening = settleStarlightAtEvening(prev.lunaStarlight);
+        const expeditionEvening = settleExpeditionAtEvening(
+          prev.travelerExpedition
+        );
         const { nextDay, nextHistory, bonusCoins } = completeDayIntoEvening(
           prev.dayProgress,
           prev.dayHistory,
           prev.weather,
           eveningHighlightOverride ??
             mysteryEvening.eveningHighlightOverride ??
-            starlightEvening.eveningHighlightOverride
+            starlightEvening.eveningHighlightOverride ??
+            expeditionEvening.eveningHighlightOverride
         );
         return {
           ...prev,
@@ -623,6 +687,7 @@ export function App() {
           puhBirthday: nextStory,
           recipeMystery: mysteryEvening.nextStory,
           lunaStarlight: starlightEvening.nextStory,
+          travelerExpedition: expeditionEvening.nextStory,
         };
       });
       setEmotion('waiting');
@@ -672,9 +737,16 @@ export function App() {
           lunaStarlightRef.current,
           dayProgressRef.current
         ),
+        expeditionStory: buildExpeditionOrderOpt(
+          travelerExpeditionRef.current,
+          dayProgressRef.current
+        ),
         goldenCocoaUnlocked: isGoldenCocoaUnlocked(recipeMysteryRef.current),
         starlightCocktailUnlocked: isStarlightCocktailUnlocked(
           lunaStarlightRef.current
+        ),
+        travelerMochaUnlocked: isTravelerMochaUnlocked(
+          travelerExpeditionRef.current
         ),
         livingFriendship: livingFriendshipRef.current,
       }
@@ -688,13 +760,19 @@ export function App() {
         day2Choice: recipeMysteryRef.current.day2Choice,
         starlightDay1Choice: lunaStarlightRef.current.day1Choice,
         starlightDay2Choice: lunaStarlightRef.current.day2Choice,
+        expeditionDay2Choice: travelerExpeditionRef.current.day2Choice,
+        expeditionTravelWish: travelerExpeditionRef.current.travelWishText,
       })
     );
     setEmotion('waiting');
     setLastReward(null);
     setTrayDrink(null);
     setTrayPastry(null);
-    if (next.isTravelerGuest) {
+    if (
+      next.isTravelerGuest ||
+      next.expeditionRole === 'expedition_day1_pack' ||
+      next.expeditionRole === 'expedition_day3_return'
+    ) {
       sound.playTravelerBell();
     } else {
       sound.playGuestBell();
@@ -742,6 +820,8 @@ export function App() {
             day2Choice: recipeMysteryRef.current.day2Choice,
             starlightDay1Choice: lunaStarlightRef.current.day1Choice,
             starlightDay2Choice: lunaStarlightRef.current.day2Choice,
+            expeditionDay2Choice: travelerExpeditionRef.current.day2Choice,
+            expeditionTravelWish: travelerExpeditionRef.current.travelWishText,
           }
         )
       );
@@ -878,12 +958,16 @@ export function App() {
     const nextStarlight = advanceStarlightStageOnNextMorning(
       saveState.lunaStarlight
     );
+    const nextExpedition = advanceExpeditionStageOnNextMorning(
+      saveState.travelerExpedition
+    );
     canAutoSaveRef.current = true;
     weatherRef.current = suggestedWeather;
     dayProgressRef.current = nextDay;
     puhBirthdayRef.current = nextStory;
     recipeMysteryRef.current = nextMystery;
     lunaStarlightRef.current = nextStarlight;
+    travelerExpeditionRef.current = nextExpedition;
 
     const freshOrder = generateOrder(
       saveState.servedCount + 1,
@@ -895,8 +979,10 @@ export function App() {
         birthdayStory: buildBirthdayOrderOpt(nextStory, nextDay),
         mysteryStory: buildMysteryOrderOpt(nextMystery, nextDay),
         starlightStory: buildStarlightOrderOpt(nextStarlight, nextDay),
+        expeditionStory: buildExpeditionOrderOpt(nextExpedition, nextDay),
         goldenCocoaUnlocked: isGoldenCocoaUnlocked(nextMystery),
         starlightCocktailUnlocked: isStarlightCocktailUnlocked(nextStarlight),
+        travelerMochaUnlocked: isTravelerMochaUnlocked(nextExpedition),
         livingFriendship: livingFriendshipRef.current,
       }
     );
@@ -917,6 +1003,8 @@ export function App() {
           day2Choice: nextMystery.day2Choice,
           starlightDay1Choice: nextStarlight.day1Choice,
           starlightDay2Choice: nextStarlight.day2Choice,
+          expeditionDay2Choice: nextExpedition.day2Choice,
+          expeditionTravelWish: nextExpedition.travelWishText,
         }
       )
     );
@@ -927,6 +1015,7 @@ export function App() {
       puhBirthday: nextStory,
       recipeMystery: nextMystery,
       lunaStarlight: nextStarlight,
+      travelerExpedition: nextExpedition,
     }));
     sound.playSecretSaved();
   };
@@ -1251,6 +1340,106 @@ export function App() {
     sound.playPop();
   };
 
+  // --- Chapter 4: «Дороги Котика-мандрівника» Handlers (StrictMode-pure) ---
+  const handleSelectExpeditionRoute = (route: TravelerRouteId) => {
+    const nextExpedition = startExpeditionChapter(
+      saveState.travelerExpedition,
+      route
+    );
+    canAutoSaveRef.current = true;
+    travelerExpeditionRef.current = nextExpedition;
+    setSaveState((prev) => ({
+      ...prev,
+      travelerExpedition: startExpeditionChapter(prev.travelerExpedition, route),
+    }));
+    setExpeditionModalMode(null);
+    setIsDiaryOpen(false);
+    sound.playSecretSaved();
+
+    const routeMeta = TRAVELER_ROUTES[route];
+    showCelebration({
+      icon: routeMeta.icon,
+      title: `Маршрут обрано: ${routeMeta.title}!`,
+      subtitle:
+        'Котик-мандрівник уже біля стійки — збери йому теплий пакунок у дорогу!',
+      tone: 'traveler',
+    });
+
+    if (
+      emotion === 'waiting' &&
+      saveState.dayProgress.phase === 'open' &&
+      !isDayTargetReached(saveState.dayProgress)
+    ) {
+      const expOrder = generateOrder(
+        orderRef.current.id,
+        weatherRef.current,
+        undefined,
+        {
+          secretDrink: secretDrinkRef.current,
+          unlockedRecipes: unlockedRecipesRef.current,
+          expeditionStory: { role: 'expedition_day1_pack', route },
+        }
+      );
+      orderRef.current = expOrder;
+      servedOrderIdRef.current = null;
+      setOrder(expOrder);
+      setSpeechText(
+        buildOrderGreeting(
+          expOrder,
+          getOrderDrinkName(expOrder),
+          weatherRef.current,
+          {
+            expeditionDay2Choice: null,
+            expeditionTravelWish: null,
+          }
+        )
+      );
+      sound.playTravelerBell();
+    }
+  };
+
+  const handleSelectExpeditionDay2Choice = (
+    choice: ExpeditionDay2ChoiceId
+  ) => {
+    sound.playPop();
+    canAutoSaveRef.current = true;
+    const nextExpedition = recordExpeditionDay2Choice(
+      travelerExpeditionRef.current,
+      choice
+    );
+    travelerExpeditionRef.current = nextExpedition;
+    setSaveState((prev) => ({
+      ...prev,
+      travelerExpedition: recordExpeditionDay2Choice(
+        prev.travelerExpedition,
+        choice
+      ),
+    }));
+    setSpeechText(
+      buildOrderGreeting(
+        orderRef.current,
+        getOrderDrinkName(orderRef.current),
+        weatherRef.current,
+        {
+          expeditionDay2Choice: choice,
+          expeditionTravelWish: nextExpedition.travelWishText,
+        }
+      )
+    );
+  };
+
+  const handleToggleCompass = () => {
+    canAutoSaveRef.current = true;
+    setSaveState((prev) => ({
+      ...prev,
+      travelerExpedition: {
+        ...prev.travelerExpedition,
+        showCompass: !prev.travelerExpedition.showCompass,
+      },
+    }));
+    sound.playPop();
+  };
+
   const handleImportSave = (imported: CafeSaveState) => {
     canAutoSaveRef.current = true;
     setStorageWarning(null);
@@ -1258,6 +1447,8 @@ export function App() {
     setBirthdayModalMode(null);
     setMysteryModalMode(null);
     setStarlightModalMode(null);
+    setExpeditionModalMode(null);
+    setExpeditionPostcardRoute(null);
     sound.setMuted(imported.muted);
     weatherRef.current = imported.weather;
     secretDrinkRef.current = imported.secretDrink;
@@ -1266,6 +1457,7 @@ export function App() {
     puhBirthdayRef.current = imported.puhBirthday;
     recipeMysteryRef.current = imported.recipeMystery;
     lunaStarlightRef.current = imported.lunaStarlight;
+    travelerExpeditionRef.current = imported.travelerExpedition;
     livingFriendshipRef.current = imported.livingFriendship;
     setSaveState(imported);
     saveCafeProgress(imported);
@@ -1289,9 +1481,16 @@ export function App() {
           imported.lunaStarlight,
           imported.dayProgress
         ),
+        expeditionStory: buildExpeditionOrderOpt(
+          imported.travelerExpedition,
+          imported.dayProgress
+        ),
         goldenCocoaUnlocked: isGoldenCocoaUnlocked(imported.recipeMystery),
         starlightCocktailUnlocked: isStarlightCocktailUnlocked(
           imported.lunaStarlight
+        ),
+        travelerMochaUnlocked: isTravelerMochaUnlocked(
+          imported.travelerExpedition
         ),
         livingFriendship: imported.livingFriendship,
       }
@@ -1313,6 +1512,8 @@ export function App() {
           day2Choice: imported.recipeMystery.day2Choice,
           starlightDay1Choice: imported.lunaStarlight.day1Choice,
           starlightDay2Choice: imported.lunaStarlight.day2Choice,
+          expeditionDay2Choice: imported.travelerExpedition.day2Choice,
+          expeditionTravelWish: imported.travelerExpedition.travelWishText,
         }
       )
     );
@@ -1328,6 +1529,7 @@ export function App() {
       puhBirthday: createInitialBirthdayStoryState(),
       recipeMystery: createInitialRecipeMysteryState(),
       lunaStarlight: createInitialStarlightStoryState(),
+      travelerExpedition: createInitialExpeditionStoryState(),
       livingFriendship: createInitialLivingFriendshipState(),
       readLetterIds: [],
       wallArt: { ...DEFAULT_WALL_ART },
@@ -1879,10 +2081,11 @@ export function App() {
       return;
     }
 
-    // Regular Guests (Secret Drink, Golden Cocoa, Starlight Cocktail, Combo, Latte Art, Take-away & Best Friend +5 🐟 tips)
+    // Regular Guests (Secret Drink, Golden Cocoa, Starlight Cocktail, Traveler Mocha, Combo, Latte Art, Take-away & Best Friend +5 🐟 tips)
     const isSecretDrink = order.drinkId === 'secret_daily';
     const isGoldenCocoa = order.drinkId === 'golden_cocoa';
     const isStarlightCocktail = order.drinkId === 'starlight_cocktail';
+    const isTravelerMocha = order.drinkId === 'traveler_mocha';
     const hasLatteArt = Boolean(
       trayDrink?.category === 'hot' && trayDrink.latteArtDataUrl
     );
@@ -1897,7 +2100,9 @@ export function App() {
       nextFriendScore >= BEST_FRIEND_THRESHOLD;
 
     let reward =
-      isSecretDrink || isGoldenCocoa || isStarlightCocktail ? 25 : 15;
+      isSecretDrink || isGoldenCocoa || isStarlightCocktail || isTravelerMocha
+        ? 25
+        : 15;
     if (order.isCombo) reward += 15;
     if (hasLatteArt) reward += order.wantsLatteArt ? 5 : 3;
     if (hasTakeawayDecor) reward += 5;
@@ -1911,10 +2116,18 @@ export function App() {
     const starlightResult = order.starlightRole
       ? markStarlightStepServed(lunaStarlightRef.current, order.starlightRole)
       : null;
+    const expeditionResult = order.expeditionRole
+      ? markExpeditionStepServed(
+          travelerExpeditionRef.current,
+          order.expeditionRole,
+          trayDrink?.takeaway?.wishText
+        )
+      : null;
     const totalReward =
       reward +
       (mysteryResult?.finaleBonusCoins ?? 0) +
-      (starlightResult?.finaleBonusCoins ?? 0);
+      (starlightResult?.finaleBonusCoins ?? 0) +
+      (expeditionResult?.finaleBonusCoins ?? 0);
 
     // Update Living Friendship state atomically via ref so next guest immediately sees pendingGift!
     let nextLivingFriendship = livingFriendshipRef.current;
@@ -1974,6 +2187,9 @@ export function App() {
     if (starlightResult) {
       lunaStarlightRef.current = starlightResult.nextStory;
     }
+    if (expeditionResult) {
+      travelerExpeditionRef.current = expeditionResult.nextStory;
+    }
 
     setSaveState((prev) => {
       const nextMysteryRes = order.mysteryRole
@@ -1981,6 +2197,13 @@ export function App() {
         : null;
       const nextStarlightRes = order.starlightRole
         ? markStarlightStepServed(prev.lunaStarlight, order.starlightRole)
+        : null;
+      const nextExpeditionRes = order.expeditionRole
+        ? markExpeditionStepServed(
+            prev.travelerExpedition,
+            order.expeditionRole,
+            trayDrink?.takeaway?.wishText
+          )
         : null;
       let prevLiving = prev.livingFriendship;
       if (order.friendGiftRole === 'send' && order.friendGiftMomentId) {
@@ -2006,7 +2229,8 @@ export function App() {
           prev.coins +
           reward +
           (nextMysteryRes?.finaleBonusCoins ?? 0) +
-          (nextStarlightRes?.finaleBonusCoins ?? 0),
+          (nextStarlightRes?.finaleBonusCoins ?? 0) +
+          (nextExpeditionRes?.finaleBonusCoins ?? 0),
         servedCount: prev.servedCount + 1,
         weather: nextWeather,
         friendship: {
@@ -2023,11 +2247,23 @@ export function App() {
         lunaStarlight: nextStarlightRes
           ? nextStarlightRes.nextStory
           : prev.lunaStarlight,
+        travelerExpedition: nextExpeditionRes
+          ? nextExpeditionRes.nextStory
+          : prev.travelerExpedition,
         livingFriendship: prevLiving,
       };
     });
 
-    if (starlightResult?.justCompletedStarlight) {
+    if (expeditionResult?.justCompletedExpedition && order.expeditionRoute) {
+      const rm = TRAVELER_ROUTES[order.expeditionRoute];
+      sound.playBestFriendFanfare();
+      showCelebration({
+        icon: rm.icon,
+        title: `Експедиція завершена: ${rm.shortTitle}!`,
+        subtitle: `«Мокко мандрівника», латунний компас і листівка (+${EXPEDITION_FINALE_BONUS_COINS} 🐟)!`,
+        tone: 'traveler',
+      });
+    } else if (starlightResult?.justCompletedStarlight) {
       sound.playBestFriendFanfare();
       showCelebration({
         icon: '🌟',
@@ -2141,6 +2377,7 @@ export function App() {
     !order.birthdayStoryRole &&
     !order.mysteryRole &&
     !order.starlightRole &&
+    !order.expeditionRole &&
     !order.friendGiftRole &&
     !order.isMoodRiddle
       ? buildAmbientObservation({
@@ -2157,6 +2394,9 @@ export function App() {
           telescopeVisible:
             saveState.lunaStarlight.status === 'completed' &&
             saveState.lunaStarlight.showTelescope,
+          compassVisible:
+            saveState.travelerExpedition.completedRoutes.length > 0 &&
+            saveState.travelerExpedition.showCompass,
         })
       : null;
 
@@ -2259,6 +2499,7 @@ export function App() {
             puhBirthday={saveState.puhBirthday}
             recipeMystery={saveState.recipeMystery}
             lunaStarlight={saveState.lunaStarlight}
+            travelerExpedition={saveState.travelerExpedition}
             starfallActive={starfallActive}
             ambientObservation={ambientObservation}
             unreadLettersCount={unreadLettersCount}
@@ -2266,12 +2507,20 @@ export function App() {
               saveState.servedCount >= 2 &&
               saveState.recipeMystery.status === 'not_started' &&
               saveState.puhBirthday.status !== 'active' &&
-              saveState.lunaStarlight.status !== 'active'
+              saveState.lunaStarlight.status !== 'active' &&
+              saveState.travelerExpedition.status !== 'active'
             }
             canOfferStarlightInvite={
               saveState.recipeMystery.status === 'completed' &&
               saveState.lunaStarlight.status === 'not_started' &&
-              saveState.puhBirthday.status !== 'active'
+              saveState.puhBirthday.status !== 'active' &&
+              saveState.travelerExpedition.status !== 'active'
+            }
+            canOfferExpeditionInvite={
+              saveState.lunaStarlight.status === 'completed' &&
+              saveState.travelerExpedition.status === 'not_started' &&
+              saveState.puhBirthday.status !== 'active' &&
+              saveState.recipeMystery.status !== 'active'
             }
             wallArt={saveState.wallArt}
             guidedHint={activeGuidedHint}
@@ -2290,10 +2539,16 @@ export function App() {
               sound.playPop();
               setStarlightModalMode(mode);
             }}
+            onOpenExpeditionModal={(mode, route) => {
+              sound.playPop();
+              setExpeditionPostcardRoute(route ?? null);
+              setExpeditionModalMode(mode);
+            }}
             onSelectMysteryDay1Choice={handleSelectMysteryDay1Choice}
             onSelectMysteryDay2Choice={handleSelectMysteryDay2Choice}
             onSelectStarlightDay1Choice={handleSelectStarlightDay1Choice}
             onSelectStarlightDay2Choice={handleSelectStarlightDay2Choice}
+            onSelectExpeditionDay2Choice={handleSelectExpeditionDay2Choice}
             onPetMarzipan={handlePetMarzipan}
             onOpenMarzipanCare={() => {
               sound.playPop();
@@ -2342,6 +2597,7 @@ export function App() {
               puhBirthday={saveState.puhBirthday}
               recipeMystery={saveState.recipeMystery}
               lunaStarlight={saveState.lunaStarlight}
+              travelerExpedition={saveState.travelerExpedition}
               unreadLettersCount={unreadLettersCount}
               onSelectTab={handleOpenStationTab}
               onToggleOpen={() => {
@@ -2443,6 +2699,9 @@ export function App() {
                 )}
                 starlightCocktailUnlocked={isStarlightCocktailUnlocked(
                   saveState.lunaStarlight
+                )}
+                travelerMochaUnlocked={isTravelerMochaUnlocked(
+                  saveState.travelerExpedition
                 )}
                 onClose={() => {
                   sound.playPop();
@@ -2552,6 +2811,7 @@ export function App() {
               !birthdayModalMode &&
               !mysteryModalMode &&
               !starlightModalMode &&
+              !expeditionModalMode &&
               !isWallArtOpen && (
                 <DayJournalModal
                   key={`${dayJournalMode}-${diaryInitialTab}`}
@@ -2564,6 +2824,7 @@ export function App() {
                   puhBirthday={saveState.puhBirthday}
                   recipeMystery={saveState.recipeMystery}
                   lunaStarlight={saveState.lunaStarlight}
+                  travelerExpedition={saveState.travelerExpedition}
                   unlockedLetters={unlockedLetters}
                   readLetterIds={saveState.readLetterIds}
                   wallArt={saveState.wallArt}
@@ -2589,6 +2850,12 @@ export function App() {
                     setIsDiaryOpen(false);
                     setStarlightModalMode(mode);
                   }}
+                  onOpenExpeditionModal={(mode, route) => {
+                    sound.playPop();
+                    setIsDiaryOpen(false);
+                    setExpeditionPostcardRoute(route ?? null);
+                    setExpeditionModalMode(mode);
+                  }}
                   onMarkLetterRead={handleMarkLetterRead}
                   onOpenWallArt={() => {
                     sound.playPop();
@@ -2601,6 +2868,26 @@ export function App() {
                   }}
                 />
               )}
+
+            {expeditionModalMode && (
+              <TravelerExpeditionModal
+                key={`${expeditionModalMode}-${expeditionPostcardRoute ?? ''}`}
+                isOpen={true}
+                mode={expeditionModalMode}
+                story={saveState.travelerExpedition}
+                initialRoute={expeditionPostcardRoute}
+                onSelectRouteAndStart={handleSelectExpeditionRoute}
+                onToggleCompass={handleToggleCompass}
+                onSwitchToChooser={() => {
+                  sound.playPop();
+                  setExpeditionModalMode('choose_route');
+                }}
+                onClose={() => {
+                  sound.playPop();
+                  setExpeditionModalMode(null);
+                }}
+              />
+            )}
 
             {starlightModalMode && (
               <StarlightStoryModal

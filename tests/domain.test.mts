@@ -89,6 +89,20 @@ import {
   resolveNextLivingEvent,
 } from '../src/utils/livingFriendship.ts';
 import {
+  EXPEDITION_FINALE_BONUS_COINS,
+  TRAVELER_ROUTES,
+} from '../src/data/travelerExpedition.ts';
+import {
+  advanceExpeditionStageOnNextMorning,
+  createInitialExpeditionStoryState,
+  getExpeditionOrderRoleForSlot,
+  isTravelerMochaUnlocked,
+  markExpeditionStepServed,
+  recordExpeditionDay2Choice,
+  settleExpeditionAtEvening,
+  startExpeditionChapter,
+} from '../src/utils/travelerExpedition.ts';
+import {
   MYSTERY_CLUES,
   MYSTERY_FINALE_BONUS_COINS,
 } from '../src/data/recipeMystery.ts';
@@ -1065,6 +1079,173 @@ assert.equal(legacyV8.ok, true);
 if (legacyV8.ok) {
   assert.equal(legacyV8.migrated, true);
   assert.equal(legacyV8.state.lunaStarlight.status, 'not_started');
+}
+
+// 19. Chapter 4 («Дороги Котика-мандрівника» + 3 Routes + Traveler Mocha + Puff Caffeine Safety + v10 persistence)
+let exp = createInitialExpeditionStoryState();
+assert.equal(isTravelerMochaUnlocked(exp), false);
+assert.equal(getExpeditionOrderRoleForSlot(exp, 0), null);
+
+// Start Chapter 4 on route «mint_valley» -> Day 1 Take-away travel pack
+exp = startExpeditionChapter(exp, 'mint_valley');
+assert.equal(exp.status, 'active');
+assert.equal(exp.route, 'mint_valley');
+assert.equal(exp.stageDay, 1);
+assert.equal(getExpeditionOrderRoleForSlot(exp, 0), 'expedition_day1_pack');
+
+const expDay1Order = generateOrder(80, 'sunny', undefined, {
+  expeditionStory: { role: 'expedition_day1_pack', route: 'mint_valley' },
+});
+assert.equal(expDay1Order.guestId, 'mandrivnyk');
+// Must NOT set isTravelerGuest so exact route pack is validated!
+assert.equal(Boolean(expDay1Order.isTravelerGuest), false);
+assert.equal(expDay1Order.serviceMode, 'takeaway');
+assert.equal(expDay1Order.isCombo, true);
+assert.equal(expDay1Order.drinkId, TRAVELER_ROUTES.mint_valley.packDrinkId);
+assert.equal(expDay1Order.pastryId, TRAVELER_ROUTES.mint_valley.packPastryId);
+
+const mintDrinkSample =
+  DRINK_RECIPES[TRAVELER_ROUTES.mint_valley.packDrinkId].sampleDrink;
+const mintPastrySample =
+  PASTRY_RECIPES[TRAVELER_ROUTES.mint_valley.packPastryId].expected;
+assert.equal(
+  validateOrder(
+    expDay1Order,
+    {
+      ...mintDrinkSample,
+      takeaway: { stickers: [], wishText: 'Гарної дороги!' },
+    },
+    mintPastrySample
+  ).ok,
+  true
+);
+
+// Serving Day 1 saves the player's take-away wish text!
+exp = markExpeditionStepServed(
+  exp,
+  'expedition_day1_pack',
+  'Гарної дороги!'
+).nextStory;
+assert.equal(exp.travelWishText, 'Гарної дороги!');
+assert.equal(getExpeditionOrderRoleForSlot(exp, 1), null);
+const expEve1 = settleExpeditionAtEvening(exp);
+assert.ok(expEve1.eveningHighlightOverride?.includes('День 1/3'));
+
+// Day 2 -> Persyk brings a postcard quoting the player's travel wish + offers 3 welcome choices
+exp = advanceExpeditionStageOnNextMorning(expEve1.nextStory);
+assert.equal(exp.stageDay, 2);
+assert.equal(getExpeditionOrderRoleForSlot(exp, 0), 'expedition_day2_postcard');
+const expDay2Order = generateOrder(85, 'sunny', undefined, {
+  expeditionStory: { role: 'expedition_day2_postcard', route: 'mint_valley' },
+});
+assert.equal(expDay2Order.guestId, 'persyk');
+assert.equal(expDay2Order.isCombo, true);
+const persykGreeting = buildOrderGreeting(expDay2Order, 'Капучино', 'sunny', {
+  expeditionDay2Choice: null,
+  expeditionTravelWish: exp.travelWishText,
+});
+assert.ok(persykGreeting.includes('Гарної дороги!'));
+
+exp = recordExpeditionDay2Choice(exp, 'story_evening');
+exp = markExpeditionStepServed(exp, 'expedition_day2_postcard').nextStory;
+const expEve2 = settleExpeditionAtEvening(exp);
+assert.ok(expEve2.eveningHighlightOverride?.includes('День 2/3'));
+
+// Day 3 -> Traveler returns remembering both wish & Day 2 choice, asks for «Мокко мандрівника»!
+exp = advanceExpeditionStageOnNextMorning(expEve2.nextStory);
+assert.equal(exp.stageDay, 3);
+assert.equal(getExpeditionOrderRoleForSlot(exp, 0), 'expedition_day3_return');
+const expDay3Order = generateOrder(90, 'sunny', undefined, {
+  expeditionStory: { role: 'expedition_day3_return', route: 'mint_valley' },
+});
+assert.equal(expDay3Order.guestId, 'mandrivnyk');
+assert.equal(Boolean(expDay3Order.isTravelerGuest), false);
+assert.equal(expDay3Order.drinkId, 'traveler_mocha');
+const returnGreeting = buildOrderGreeting(
+  expDay3Order,
+  'Мокко мандрівника',
+  'sunny',
+  {
+    expeditionDay2Choice: exp.day2Choice,
+    expeditionTravelWish: exp.travelWishText,
+  }
+);
+assert.ok(returnGreeting.includes('Гарної дороги!'));
+
+// Validate «Мокко мандрівника» (espresso + cocoa + warmMilk + foam)
+const mochaSample = DRINK_RECIPES.traveler_mocha.sampleDrink;
+assert.equal(validateOrder(expDay3Order, mochaSample, null).ok, true);
+
+// CRITICAL INVARIANT: «Мокко мандрівника» contains espresso, so Puff MUST reject it & never order it!
+const puhMochaCheck = validateOrder(
+  { ...expDay3Order, guestId: 'puh', drinkId: 'cocoa_marshmallow' },
+  mochaSample,
+  null
+);
+assert.equal(puhMochaCheck.ok, false);
+assert.equal(puhMochaCheck.isPuhCoffeeReject, true);
+for (let i = 100; i < 220; i++) {
+  const randomOrder = generateOrder(i, 'rainy', undefined, {
+    travelerMochaUnlocked: true,
+  });
+  if (randomOrder.guestId === 'puh') {
+    assert.notEqual(randomOrder.drinkId, 'traveler_mocha');
+  }
+}
+
+// Completing Day 3 awards +55 🐟 idempotently, unlocks Traveler Mocha, and records completed route
+const expSolved = markExpeditionStepServed(exp, 'expedition_day3_return');
+assert.equal(expSolved.justCompletedExpedition, true);
+assert.equal(expSolved.finaleBonusCoins, EXPEDITION_FINALE_BONUS_COINS);
+assert.equal(expSolved.nextStory.status, 'completed');
+assert.ok(expSolved.nextStory.completedRoutes.includes('mint_valley'));
+assert.equal(isTravelerMochaUnlocked(expSolved.nextStory), true);
+// Idempotent reload guard: calling again awards 0 bonus!
+assert.equal(
+  markExpeditionStepServed(expSolved.nextStory, 'expedition_day3_return')
+    .finaleBonusCoins,
+  0
+);
+
+// Replay on a second route preserves earlier completedRoutes!
+const replayExp = startExpeditionChapter(expSolved.nextStory, 'pine_bay');
+assert.equal(replayExp.status, 'active');
+assert.equal(replayExp.route, 'pine_bay');
+assert.ok(replayExp.completedRoutes.includes('mint_valley'));
+assert.equal(isTravelerMochaUnlocked(replayExp), true);
+
+// v10 save export/import & v9 backward migration preserve Chapter 4 cleanly
+const v10Export = exportSaveJson({
+  ...DEFAULT_SAVE_STATE,
+  coins: 790,
+  travelerExpedition: expSolved.nextStory,
+});
+const v10Import = importSaveJson(v10Export);
+assert.equal(v10Import.ok, true);
+if (v10Import.ok) {
+  assert.equal(v10Import.state.version, CURRENT_SAVE_VERSION);
+  assert.equal(v10Import.state.travelerExpedition.status, 'completed');
+  assert.equal(v10Import.state.travelerExpedition.route, 'mint_valley');
+  assert.equal(
+    v10Import.state.travelerExpedition.travelWishText,
+    'Гарної дороги!'
+  );
+  assert.equal(v10Import.state.travelerExpedition.day2Choice, 'story_evening');
+  assert.ok(
+    v10Import.state.travelerExpedition.completedRoutes.includes('mint_valley')
+  );
+}
+
+const legacyV9 = parseAndSanitizeSave({
+  version: 9,
+  coins: 340,
+  servedCount: 22,
+});
+assert.equal(legacyV9.ok, true);
+if (legacyV9.ok) {
+  assert.equal(legacyV9.migrated, true);
+  assert.equal(legacyV9.state.travelerExpedition.status, 'not_started');
+  assert.deepEqual(legacyV9.state.travelerExpedition.completedRoutes, []);
 }
 
 console.log('ALL_DOMAIN_TESTS_PASSED');

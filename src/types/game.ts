@@ -100,6 +100,7 @@ export type DrinkRecipeId =
   | 'cocoa_marshmallow'
   | 'matcha_latte'
   | 'golden_cocoa'
+  | 'traveler_mocha'
   | 'starlight_cocktail'
   | 'strawberry_milkshake'
   | 'kids_mojito'
@@ -260,6 +261,40 @@ export interface LunaStarlightStoryState {
   showTelescope: boolean;
 }
 
+export type TravelerRouteId = 'mint_valley' | 'choco_hills' | 'pine_bay';
+
+export type ExpeditionStoryStatus = 'not_started' | 'active' | 'completed';
+
+export type ExpeditionDay2ChoiceId =
+  | 'story_evening'
+  | 'pastry_feast'
+  | 'art_gallery';
+
+export type ExpeditionStoryRole =
+  | 'expedition_day1_pack'
+  | 'expedition_day2_postcard'
+  | 'expedition_day3_return';
+
+export interface TravelerExpeditionStoryState {
+  status: ExpeditionStoryStatus;
+  /** Currently chosen (or last explored) route */
+  route: TravelerRouteId | null;
+  /** 1 = Pack travel bag, 2 = Persyk brings postcard from the road, 3 = Hero's Return! */
+  stageDay: 1 | 2 | 3;
+  /** Scripted Chapter 4 steps already served today */
+  servedStepsToday: ExpeditionStoryRole[];
+  /** Saved take-away wish text from Day 1 travel pack */
+  travelWishText: string | null;
+  /** Remembered welcome-home celebration choice from Day 2 with Persyk */
+  day2Choice: ExpeditionDay2ChoiceId | null;
+  /** All routes completed so far (unlocks up to 3 collectible expedition postcards!) */
+  completedRoutes: TravelerRouteId[];
+  /** Idempotent guard preventing duplicate +55 fish finale bonus across reloads */
+  finaleRewardClaimed: boolean;
+  /** Shows Traveler Cat's clickable brass compass souvenir on the counter */
+  showCompass: boolean;
+}
+
 export type FriendshipMomentId =
   | 'persyk_to_sofiya'
   | 'miya_to_puh'
@@ -377,6 +412,9 @@ export interface Order {
   mysteryRole?: RecipeMysteryRole;
   /** Chapter 3: Present when this guest's visit is part of «Зоряна ніч Лисички Луни» */
   starlightRole?: StarlightStoryRole;
+  /** Chapter 4: Present when this guest's visit is part of «Дороги Котика-мандрівника» */
+  expeditionRole?: ExpeditionStoryRole;
+  expeditionRoute?: TravelerRouteId;
   /** Living Friendship: 2-step cross-guest gift exchange */
   friendGiftRole?: 'send' | 'receive';
   friendGiftMomentId?: FriendshipMomentId;
@@ -429,6 +467,8 @@ export interface CafeSaveState {
   recipeMystery: RecipeMysteryStoryState;
   /** Chapter 3: Starlight Night — «Зоряна ніч Лисички Луни» (3 days + choices + Starfall + Starlight Cocktail) */
   lunaStarlight: LunaStarlightStoryState;
+  /** Chapter 4: Traveler's Roads — «Дороги Котика-мандрівника» (3 days, 3 routes, Traveler Mocha & Compass) */
+  travelerExpedition: TravelerExpeditionStoryState;
   /** Living Friendship: Cross-guest secret gifts & mood riddles progress */
   livingFriendship: LivingFriendshipState;
   /** Step 06: Personalization — read letter IDs, child's framed wall art & Marzipan care */

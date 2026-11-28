@@ -11,9 +11,16 @@ import {
   getStarlightGreeting,
   getStarlightPraise,
 } from './starlightStory.ts';
+import {
+  TRAVELER_ROUTES,
+  getExpeditionGreeting,
+  getExpeditionPraise,
+} from './travelerExpedition.ts';
 import type {
   BirthdayThemeId,
   DrinkRecipeId,
+  ExpeditionDay2ChoiceId,
+  ExpeditionStoryRole,
   GuestId,
   LivingFriendshipState,
   MysteryDay1ChoiceId,
@@ -27,6 +34,7 @@ import type {
   StarlightDay1ChoiceId,
   StarlightDay2ChoiceId,
   StarlightStoryRole,
+  TravelerRouteId,
   TravelerWishCategory,
   UnlockableRecipeId,
   WeatherType,
@@ -49,6 +57,7 @@ const LATTE_ART_ELIGIBLE_DRINKS = new Set<DrinkRecipeId>([
   'latte',
   'matcha_latte',
   'golden_cocoa',
+  'traveler_mocha',
 ]);
 
 export interface GuestProfile {
@@ -323,8 +332,13 @@ export interface GenerateOrderOptions {
   starlightStory?: {
     role: StarlightStoryRole;
   } | null;
+  expeditionStory?: {
+    role: ExpeditionStoryRole;
+    route: TravelerRouteId;
+  } | null;
   goldenCocoaUnlocked?: boolean;
   starlightCocktailUnlocked?: boolean;
+  travelerMochaUnlocked?: boolean;
   livingFriendship?: LivingFriendshipState | null;
 }
 
@@ -352,8 +366,10 @@ export function generateOrder(
     birthdayStory,
     mysteryStory,
     starlightStory,
+    expeditionStory,
     goldenCocoaUnlocked = false,
     starlightCocktailUnlocked = false,
+    travelerMochaUnlocked = false,
     livingFriendship = null,
   } = options;
 
@@ -507,6 +523,47 @@ export function generateOrder(
       weatherAtArrival: weather,
       serviceMode: 'dine-in',
       starlightRole: 'starlight_day3_finale',
+    };
+  }
+
+  // 0d. Scripted Chapter 4 Story («Дороги Котика-мандрівника»)
+  if (expeditionStory) {
+    const routeMeta = TRAVELER_ROUTES[expeditionStory.route];
+    if (expeditionStory.role === 'expedition_day1_pack') {
+      return {
+        id: orderNumber,
+        guestId: 'mandrivnyk',
+        drinkId: routeMeta.packDrinkId,
+        pastryId: routeMeta.packPastryId,
+        isCombo: true,
+        weatherAtArrival: weather,
+        serviceMode: 'takeaway',
+        expeditionRole: 'expedition_day1_pack',
+        expeditionRoute: expeditionStory.route,
+      };
+    }
+    if (expeditionStory.role === 'expedition_day2_postcard') {
+      return {
+        id: orderNumber,
+        guestId: 'persyk',
+        drinkId: 'cappuccino',
+        pastryId: 'warm_croissant',
+        isCombo: true,
+        weatherAtArrival: weather,
+        serviceMode: 'dine-in',
+        expeditionRole: 'expedition_day2_postcard',
+        expeditionRoute: expeditionStory.route,
+      };
+    }
+    return {
+      id: orderNumber,
+      guestId: 'mandrivnyk',
+      drinkId: 'traveler_mocha',
+      isCombo: false,
+      weatherAtArrival: weather,
+      serviceMode: 'dine-in',
+      expeditionRole: 'expedition_day3_return',
+      expeditionRoute: expeditionStory.route,
     };
   }
 
@@ -771,6 +828,9 @@ export function generateOrder(
       ? (['matcha_latte'] as DrinkRecipeId[])
       : []),
     ...(goldenCocoaUnlocked ? (['golden_cocoa'] as DrinkRecipeId[]) : []),
+    ...(travelerMochaUnlocked && guestId !== 'puh'
+      ? (['traveler_mocha'] as DrinkRecipeId[])
+      : []),
     ...(starlightCocktailUnlocked
       ? (['starlight_cocktail'] as DrinkRecipeId[])
       : []),
@@ -834,8 +894,20 @@ export function buildOrderGreeting(
     day2Choice?: MysteryDay2ChoiceId | null;
     starlightDay1Choice?: StarlightDay1ChoiceId | null;
     starlightDay2Choice?: StarlightDay2ChoiceId | null;
+    expeditionDay2Choice?: ExpeditionDay2ChoiceId | null;
+    expeditionTravelWish?: string | null;
   }
 ): string {
+  // Chapter 4: Traveler's Roads scripted dialogues
+  if (order.expeditionRole && order.expeditionRoute) {
+    return getExpeditionGreeting(
+      order.expeditionRole,
+      order.expeditionRoute,
+      mysteryContext?.expeditionDay2Choice ?? null,
+      mysteryContext?.expeditionTravelWish ?? null
+    );
+  }
+
   // Chapter 3: Luna's Starlight Night scripted dialogues with remembered choices
   if (order.starlightRole) {
     return getStarlightGreeting(
@@ -906,7 +978,14 @@ export function buildOrderGreeting(
     return `Ой, дуже поспішаю! Зроби, будь ласка, мені «${drinkName}» із собою — і наклей гарний стікер на стаканчик!`;
   }
 
-  // Newly unlocked Matcha-Latte, Golden Cocoa, Starlight Cocktail, or Carrot Cake dedicated greetings so text ALWAYS matches order pill!
+  // Newly unlocked Matcha-Latte, Golden Cocoa, Traveler Mocha, Starlight Cocktail, or Carrot Cake dedicated greetings so text ALWAYS matches order pill!
+  if (order.drinkId === 'traveler_mocha') {
+    const baseMocha =
+      'Кажуть, Котик-мандрівник привіз легендарне «Мокко мандрівника»! Приготуєш мені чашку цієї смакоти?';
+    return order.wantsLatteArt
+      ? `${baseMocha} І намалюй, будь ласка, щось гарненьке на пінці!`
+      : baseMocha;
+  }
   if (order.drinkId === 'starlight_cocktail') {
     return 'Яка чарівна легенда — «Зоряний коктейль Луни»! Зроби, будь ласка, мені цей іскристий келих!';
   }
@@ -962,6 +1041,9 @@ export function buildOrderPraise(
     starlightDay2Choice?: StarlightDay2ChoiceId | null;
   }
 ): string {
+  if (order.expeditionRole && order.expeditionRoute) {
+    return getExpeditionPraise(order.expeditionRole, order.expeditionRoute);
+  }
   if (order.starlightRole) {
     return getStarlightPraise(
       order.starlightRole,
@@ -1013,6 +1095,9 @@ export function buildOrderPraise(
   }
   if (order.drinkId === 'starlight_cocktail') {
     return `Вау!! «Зоряний коктейль Луни» іскриться як справжній зорепад! Ось +25 🐟!${friendNote}`;
+  }
+  if (order.drinkId === 'traveler_mocha') {
+    return `Ммм!! «Мокко мандрівника» зігріває, мов тепле вогнище в лісі! Ось +25 🐟!${friendNote}`;
   }
   if (options.hasTakeawayDecor) {
     const wishNote = options.wishText ? ` І дякую за «${options.wishText}»!` : '';
