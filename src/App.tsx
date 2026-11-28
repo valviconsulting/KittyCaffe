@@ -3116,7 +3116,9 @@ export function App() {
                     setIsDiaryOpen(false);
                     setIsWallArtOpen(true);
                   }}
-                  onSpeakText={(txt) => voice.speakText(txt)}
+                  onSpeakLetter={(letterId, fallbackText) =>
+                    voice.speakLetter(letterId, fallbackText)
+                  }
                   onClose={() => {
                     sound.playPop();
                     voice.stop();

@@ -11,13 +11,23 @@ import type {
   WaffleTopping,
 } from '../types/game';
 
-export type VoiceGender = 'female' | 'male';
+export type VoiceGender = 'female' | 'child' | 'male';
 
 export interface VoiceClipSpec {
   id: VoiceClipId;
   text: string;
   voice: VoiceGender;
 }
+
+export type LetterVoiceClipId =
+  | 'letter_welcome_marzipan'
+  | 'letter_puh_cocoa'
+  | 'letter_sofiya_stories'
+  | 'letter_miya_garden'
+  | 'letter_marsel_mystery'
+  | 'letter_traveler_postcard'
+  | 'letter_luna_stars'
+  | 'letter_warm_heart';
 
 export type VoiceClipId =
   // 23 Drinks
@@ -82,7 +92,9 @@ export type VoiceClipId =
   | 'praise_female_2'
   | 'praise_male_1'
   | 'praise_sisters'
-  | 'kids_mode_on';
+  | 'kids_mode_on'
+  // 8 Mailbox letters voiced by characters
+  | LetterVoiceClipId;
 
 export const VOICE_CLIP_MANIFEST: VoiceClipSpec[] = [
   // --- 23 Drinks ---
@@ -143,7 +155,7 @@ export const VOICE_CLIP_MANIFEST: VoiceClipSpec[] = [
   { id: 'ing_soda', text: 'Газована вода', voice: 'female' },
   { id: 'ing_orangeJuice', text: 'Апельсиновий сік', voice: 'female' },
   { id: 'ing_strawberrySyrup', text: 'Полуничний сироп', voice: 'female' },
-  { id: 'ing_mint', text: 'М’ята', voice: 'female' },
+  { id: 'ing_mint', text: 'Свіжа м’ята', voice: 'female' },
   { id: 'ing_lemon', text: 'Лимон', voice: 'female' },
   { id: 'ing_coldMilk', text: 'Холодне молоко', voice: 'female' },
   { id: 'ing_iceCream', text: 'Морозиво', voice: 'female' },
@@ -163,31 +175,31 @@ export const VOICE_CLIP_MANIFEST: VoiceClipSpec[] = [
   { id: 'waffle_honey', text: 'Золотий мед', voice: 'female' },
   { id: 'waffle_berry', text: 'Полуничний джем', voice: 'female' },
   { id: 'waffle_chocolate', text: 'Шоколадний соус', voice: 'female' },
-  { id: 'pizza_cheese', text: 'Сир', voice: 'female' },
-  { id: 'pizza_tomato', text: 'Томати', voice: 'female' },
-  { id: 'pizza_basil', text: 'Базилік', voice: 'female' },
+  { id: 'pizza_cheese', text: 'Тертий сир', voice: 'female' },
+  { id: 'pizza_tomato', text: 'Соковиті томати', voice: 'female' },
+  { id: 'pizza_basil', text: 'Листочки базиліку', voice: 'female' },
   { id: 'pizza_mushrooms', text: 'Грибочки', voice: 'female' },
-  { id: 'pizza_pineapple', text: 'Ананас', voice: 'female' },
-  { id: 'pizza_corn', text: 'Кукурудза', voice: 'female' },
+  { id: 'pizza_pineapple', text: 'Солодкий ананас', voice: 'female' },
+  { id: 'pizza_corn', text: 'Сонячна кукурудза', voice: 'female' },
 
   // --- Station Tabs & Actions ---
   { id: 'tab_hot', text: 'Кава та какао', voice: 'female' },
   { id: 'tab_cold', text: 'Дитячі коктейлі', voice: 'female' },
   { id: 'tab_pastry', text: 'Випічка і піца', voice: 'female' },
-  { id: 'act_blend', text: 'Збиваємо в блендері!', voice: 'female' },
+  { id: 'act_blend', text: 'Збиваємо в блендері!', voice: 'child' },
   { id: 'act_warm', text: 'Гріємо круасан у пічці!', voice: 'female' },
   { id: 'act_bake', text: 'Печемо піцу в пічці!', voice: 'female' },
-  { id: 'act_tray', text: 'На тацю!', voice: 'female' },
-  { id: 'act_serve', text: 'Подаємо замовлення!', voice: 'female' },
+  { id: 'act_tray', text: 'Ставимо на тацю!', voice: 'child' },
+  { id: 'act_serve', text: 'Подаємо замовлення!', voice: 'child' },
   { id: 'act_clear', text: 'Очищено!', voice: 'female' },
 
   // --- Order Builders ---
   { id: 'ord_want_female', text: 'Привіт! Приготуй мені, будь ласка:', voice: 'female' },
   { id: 'ord_want_male', text: 'Привіт! Зроби мені, будь ласка:', voice: 'male' },
   { id: 'ord_want_anyutka', text: 'Привіт! Це Анютка! Приготуй мені, будь ласка:', voice: 'female' },
-  { id: 'ord_want_mariyka', text: 'Привітик! Це Марійка! Зроби мені, будь ласка:', voice: 'female' },
-  { id: 'ord_want_sisters', text: 'Ура! Ми прийшли вдвох! Приготуй нам, будь ласка:', voice: 'female' },
-  { id: 'ord_and', text: 'та', voice: 'female' },
+  { id: 'ord_want_mariyka', text: 'Привітик! Це Марійка! Зроби мені, будь ласка:', voice: 'child' },
+  { id: 'ord_want_sisters', text: 'Ура! Ми прийшли вдвох! Приготуй нам, будь ласка:', voice: 'child' },
+  { id: 'ord_and', text: 'і ще', voice: 'female' },
   { id: 'ord_takeaway', text: 'із собою зі стікером!', voice: 'female' },
   { id: 'ord_latte_art', text: 'І намалюй щось гарненьке на пінці!', voice: 'female' },
   { id: 'ord_traveler', text: 'Привіт! Я Котик-мандрівник! Пригости мене будь-яким смаколиком просто так!', voice: 'male' },
@@ -206,25 +218,50 @@ export const VOICE_CLIP_MANIFEST: VoiceClipSpec[] = [
   { id: 'hint_whipped', text: 'Тепер додай зверху Збиті вершки!', voice: 'female' },
   { id: 'hint_warm', text: 'Натисни Підігріти в пічці!', voice: 'female' },
   { id: 'hint_bake', text: 'Натисни Спекти в пічці!', voice: 'female' },
-  { id: 'hint_next', text: 'Молодець! Натисни Наступний гість!', voice: 'female' },
+  { id: 'hint_next', text: 'Молодець! Натисни Наступний гість!', voice: 'child' },
 
   // --- Errors & Praises ---
-  { id: 'err_no_coffee_puh', text: 'Няв! Мені мама каву ще не дозволяє!', voice: 'female' },
-  { id: 'err_no_coffee_mariyka', text: 'Хі-хі! Я ще маленька, каву мені не можна!', voice: 'female' },
+  { id: 'err_no_coffee_puh', text: 'Няв! Мені мама каву ще не дозволяє!', voice: 'child' },
+  { id: 'err_no_coffee_mariyka', text: 'Хі-хі! Я ще маленька, каву мені не можна!', voice: 'child' },
   { id: 'err_try_again', text: 'Ой, трошки не те! Подивись на картинки-підказки і спробуй ще раз!', voice: 'female' },
   { id: 'err_need_takeaway', text: 'Спакуй, будь ласка, напій у стаканчик із собою зі стікером!', voice: 'female' },
   { id: 'err_need_bake', text: 'Ой, піцу ще треба спекти в міні-пічці!', voice: 'female' },
   { id: 'err_need_warm', text: 'Ой, круасан ще холодний! Підігрій його в пічці!', voice: 'female' },
-  { id: 'praise_female_1', text: 'Ура! Як смачно! Дякую!', voice: 'female' },
+  { id: 'praise_female_1', text: 'Ура! Як смачно! Дякую!', voice: 'child' },
   { id: 'praise_female_2', text: 'Мурр! Просто чарівно! Ти супер-бариста!', voice: 'female' },
   { id: 'praise_male_1', text: 'Браво! Неймовірно смачно! Дякую!', voice: 'male' },
-  { id: 'praise_sisters', text: 'Ой, як смачно вдвох! Дякуємо, обіймаємо!', voice: 'female' },
-  { id: 'kids_mode_on', text: 'Привіт! Дитячий режим із голосом і картинками-підказками увімкнено!', voice: 'female' },
+  { id: 'praise_sisters', text: 'Ой, як смачно вдвох! Дякуємо, обіймаємо!', voice: 'child' },
+  { id: 'kids_mode_on', text: 'Привіт! Дитячий режим із голосом і картинками-підказками увімкнено!', voice: 'child' },
+
+  // --- 8 Mailbox Letters (Character-voiced MP3s!) ---
+  { id: 'letter_welcome_marzipan', text: 'Муррр-привіт, головна бариста! Я так радий, що ми відкрили Мур-Лате разом! Коли буде вільна хвилинка — зазирни в мій куточок із клубочком або повісь на стіну власний малюнок. Обіймаю лапкою!', voice: 'male' },
+  { id: 'letter_puh_cocoa', text: 'Про найсмачніше какао на світі. Дякую, що завжди пам’ятаєш — мені ще рано пити каву, але твоє тепле какао з маршмелоу робить мій день схожим на пухнасту хмаринку! До зустрічі в кав’ярні!', voice: 'child' },
+  { id: 'letter_sofiya_stories', text: 'Затишок біля вікна. Я облетіла чимало містечок, але ніде не пахне так затишно корицею й свіжою випічкою, як у Мур-Лате. Твоя кав’ярня — справжня маленька казка!', voice: 'female' },
+  { id: 'letter_miya_garden', text: 'Хрумка подяка з галявини. Після твоїх ягідних коктейлів і випічки я бігаю ще швидше! Якщо намалюєш картину на стіну кав’ярні — я обов’язково помилуюсь нею під час наступного візиту!', voice: 'child' },
+  { id: 'letter_marsel_mystery', text: 'Таємнича знахідка у старій книзі. Дорога бариста! Перебираючи старовинні книжки, я знайшов потертий аркуш із легендарним рецептом Мур-Лате, але слова на ньому стерлися! Зазирни в Історії — розгадаймо цю загадку разом!', voice: 'male' },
+  { id: 'letter_traveler_postcard', text: 'Лист із лісової стежини. Доброта зігріває краще за найгарячіший чай. Дякую, що пригощаєш мандрівників від щирого серця — я ще обов’язково принесу тобі дивовижні стікери з далеких доріг!', voice: 'male' },
+  { id: 'letter_luna_stars', text: 'Сузір’я над твоєю кав’ярнею. Щовечора я дивлюся на теплі віконця Мур-Лате і придумую нові сузір’я на честь твоїх смачних напоїв! Одного дня ми точно влаштуємо тут вечір падаючих зірок!', voice: 'female' },
+  { id: 'letter_warm_heart', text: 'Ти — чарівна хазяйка кав’ярні! У кожній чашці лате-арту, кожному стікері та кожному малюнку на стіні відчувається твоя фантазія й доброта. Пишаємося тобою — твори ще більше маленьких чудес!', voice: 'female' },
 ];
 
 export const VOICE_CLIP_TEXT: Record<VoiceClipId, string> = Object.fromEntries(
   VOICE_CLIP_MANIFEST.map((c) => [c.id, c.text])
 ) as Record<VoiceClipId, string>;
+
+const LETTER_CLIP_IDS = new Set<string>([
+  'letter_welcome_marzipan',
+  'letter_puh_cocoa',
+  'letter_sofiya_stories',
+  'letter_miya_garden',
+  'letter_marsel_mystery',
+  'letter_traveler_postcard',
+  'letter_luna_stars',
+  'letter_warm_heart',
+]);
+
+export function getLetterVoiceClip(letterId: string): LetterVoiceClipId | null {
+  return LETTER_CLIP_IDS.has(letterId) ? (letterId as LetterVoiceClipId) : null;
+}
 
 export function getHotIngredientClip(id: HotIngredientId): VoiceClipId {
   return `ing_${id}`;

@@ -1,5 +1,6 @@
 import {
   VOICE_CLIP_TEXT,
+  getLetterVoiceClip,
   type VoiceClipId,
   type VoiceGender,
 } from '../data/voiceManifest.ts';
@@ -283,12 +284,23 @@ class HybridVoiceEngine {
     }
   }
 
-  /** Hybrid free-form Ukrainian narrator (ideal for Mailbox letters, Story chapters & custom Secret Drinks!) */
+  /** Hybrid free-form Ukrainian narrator (ideal for Story chapters & custom Secret Drinks!) */
   speakText(text: string, gender: VoiceGender = 'female') {
     if (this.muted || !text.trim()) return;
     this.stop();
     const token = this.seqToken;
     void this.speakViaWebSpeech(text, gender, token);
+  }
+
+  /** Plays the studio-quality character-voiced MP3 for built-in Mailbox letters, falling back to Web Speech for custom letters */
+  speakLetter(letterId: string, fallbackText: string) {
+    if (this.muted) return;
+    const clipId = getLetterVoiceClip(letterId);
+    if (clipId) {
+      this.playClip(clipId);
+      return;
+    }
+    this.speakText(fallbackText, 'female');
   }
 
   speakOrder(order: Order, customSpeechText?: string) {

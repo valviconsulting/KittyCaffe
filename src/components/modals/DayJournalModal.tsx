@@ -68,7 +68,7 @@ interface DayJournalModalProps {
   ) => void;
   onMarkLetterRead: (id: string) => void;
   onOpenWallArt: () => void;
-  onSpeakText?: (text: string) => void;
+  onSpeakLetter?: (letterId: string, fallbackText: string) => void;
   onClose: () => void;
 }
 
@@ -105,7 +105,7 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
   onOpenExpeditionModal,
   onMarkLetterRead,
   onOpenWallArt,
-  onSpeakText,
+  onSpeakLetter,
   onClose,
 }) => {
   const [showHistoryInEvening, setShowHistoryInEvening] = useState(false);
@@ -706,13 +706,16 @@ export const DayJournalModal: React.FC<DayJournalModalProps> = ({
                                   {letter.body}
                                 </p>
                                 <div className="mt-2.5 flex items-center justify-between gap-2">
-                                  {onSpeakText ? (
+                                  {onSpeakLetter ? (
                                     <button
                                       type="button"
                                       data-letter-speak="true"
                                       onClick={(e) => {
                                         e.stopPropagation();
-                                        onSpeakText(`${letter.title}. ${letter.body}`);
+                                        onSpeakLetter(
+                                          letter.id,
+                                          `${letter.title}. ${letter.body}`
+                                        );
                                       }}
                                       className="inline-flex min-h-[30px] items-center gap-1 rounded-xl border border-[#D4A968] bg-[#FFF5DA] px-2.5 py-1 text-[11px] font-bold text-[#6A410B] hover:bg-[#FDE9B2] active:scale-95 transition-transform"
                                     >

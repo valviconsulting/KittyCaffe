@@ -1667,7 +1667,7 @@ if (newFriendsSave.ok) {
 }
 
 // 22. Hybrid Ukrainian Voice Manifest, Generated MP3 Integrity, Order/Hint Clip Composers & Kids Mode Persistence
-assert.ok(VOICE_CLIP_MANIFEST.length >= 115, `Expected >=115 voice clips, got ${VOICE_CLIP_MANIFEST.length}`);
+assert.ok(VOICE_CLIP_MANIFEST.length >= 128, `Expected >=128 voice clips (120 game + 8 letters), got ${VOICE_CLIP_MANIFEST.length}`);
 const seenVoiceClipIds = new Set<string>();
 for (const clip of VOICE_CLIP_MANIFEST) {
   assert.ok(!seenVoiceClipIds.has(clip.id), `Duplicate voice clip id: ${clip.id}`);
