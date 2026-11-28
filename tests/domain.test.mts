@@ -13,6 +13,8 @@ import {
 import {
   BEST_FRIEND_THRESHOLD,
   GUESTS,
+  HONORARY_GUEST_IDS,
+  REGULAR_GUEST_IDS,
   buildOrderGreeting,
   generateOrder,
   isBestFriend,
@@ -1436,5 +1438,200 @@ for (let i = 40; i < 200; i++) {
   }
 }
 assert.equal(sawPizzaCombo, true);
+
+// 21. Honorary Guests (Mariyka, Anyutka, Sisters), 3 New Animal Friends, Expanded Menu & True Random Variety
+assert.equal(REGULAR_GUEST_IDS.length, 9);
+assert.ok(REGULAR_GUEST_IDS.includes('raccoon'));
+assert.ok(REGULAR_GUEST_IDS.includes('red_panda'));
+assert.ok(REGULAR_GUEST_IDS.includes('cockatoo'));
+assert.deepEqual(HONORARY_GUEST_IDS, ['mariyka', 'anyutka', 'sisters']);
+
+// Forced Honorary Visits work & never assign caffeine to Mariyka/Anyutka/Sisters!
+for (const hid of HONORARY_GUEST_IDS) {
+  const hOrder = generateOrder(35, 'sunny', undefined, {
+    forceHonoraryGuest: hid,
+  });
+  assert.equal(hOrder.guestId, hid);
+  assert.equal(hOrder.isHonoraryGuest, true);
+  assert.equal(GUESTS[hid].isHonorary, true);
+  if (hOrder.drinkId !== 'secret_daily' && hOrder.drinkId !== 'traveler_any') {
+    const sample = DRINK_RECIPES[hOrder.drinkId].sampleDrink;
+    if (sample.category === 'hot') {
+      assert.equal(sample.ingredients.espresso ?? 0, 0);
+      assert.equal(sample.ingredients.matcha ?? 0, 0);
+    }
+  }
+}
+
+// Mariyka gently rejects espresso/matcha just like Puff!
+const mariykaCoffeeReject = validateOrder(
+  {
+    id: 360,
+    guestId: 'mariyka',
+    drinkId: 'hot_chocolate',
+    isCombo: false,
+    weatherAtArrival: 'sunny',
+    serviceMode: 'dine-in',
+  },
+  DRINK_RECIPES.espresso.sampleDrink,
+  null
+);
+assert.equal(mariykaCoffeeReject.ok, false);
+assert.equal(mariykaCoffeeReject.isPuhCoffeeReject, true);
+
+// All 9 new drinks & 5 new pastries (Belgian Waffles + Caramel Donuts) validate cleanly!
+const newDrinkIds = [
+  'espresso_macchiato',
+  'cinnamon_latte',
+  'vanilla_milk_cloud',
+  'hot_chocolate',
+  'cinnamon_cocoa',
+  'vanilla_milkshake',
+  'orange_lemonade',
+  'berry_fizz',
+  'mint_orange_cooler',
+] as const;
+for (const did of newDrinkIds) {
+  const r = DRINK_RECIPES[did];
+  assert.equal(
+    validateOrder(
+      {
+        id: 370,
+        guestId: 'raccoon',
+        drinkId: did,
+        isCombo: false,
+        weatherAtArrival: 'sunny',
+        serviceMode: 'dine-in',
+      },
+      r.sampleDrink,
+      null
+    ).ok,
+    true
+  );
+}
+
+const newPastryIds = [
+  'donut_caramel',
+  'donut_caramel_sprinkles',
+  'waffle_honey',
+  'waffle_berry',
+  'waffle_choco',
+] as const;
+for (const pid of newPastryIds) {
+  const pr = PASTRY_RECIPES[pid];
+  assert.equal(
+    validateOrder(
+      {
+        id: 380,
+        guestId: 'red_panda',
+        drinkId: 'hot_chocolate',
+        pastryId: pid,
+        isCombo: true,
+        weatherAtArrival: 'rainy',
+        serviceMode: 'dine-in',
+      },
+      DRINK_RECIPES.hot_chocolate.sampleDrink,
+      pr.expected
+    ).ok,
+    true
+  );
+}
+
+// Waffle wrong topping gives clear feedback & guided hint points directly to expected topping!
+const wrongWaffle = validateOrder(
+  {
+    id: 385,
+    guestId: 'cockatoo',
+    drinkId: 'mint_orange_cooler',
+    pastryId: 'waffle_berry',
+    isCombo: true,
+    weatherAtArrival: 'sunny',
+    serviceMode: 'dine-in',
+  },
+  DRINK_RECIPES.mint_orange_cooler.sampleDrink,
+  { type: 'waffle', topping: 'honey' }
+);
+assert.equal(wrongWaffle.ok, false);
+assert.ok(wrongWaffle.feedback.includes('полуничним'));
+
+const waffleHint = computeGuidedHint({
+  order: {
+    id: 386,
+    guestId: 'cockatoo',
+    drinkId: 'mint_orange_cooler',
+    pastryId: 'waffle_berry',
+    isCombo: true,
+    weatherAtArrival: 'sunny',
+    serviceMode: 'dine-in',
+  },
+  emotion: 'waiting',
+  isWorkbenchOpen: true,
+  activeTab: 'pastry',
+  trayDrink: DRINK_RECIPES.mint_orange_cooler.sampleDrink,
+  trayPastry: null,
+  hotIngredients: {},
+  coldGlassMode: 'empty',
+  cocktailIngredients: {},
+  blenderIngredients: {},
+  whippedCream: false,
+  selectedPastry: { type: 'waffle', topping: 'honey' },
+});
+assert.equal(waffleHint.highlightWaffleTopping, 'berry');
+
+// True random variety across 120 orders: sees new guests, honorary visits, >= 10 distinct drinks & >= 8 distinct pastries, and never repeats previous drink back-to-back!
+const seenGuests = new Set<string>();
+const seenDrinks = new Set<string>();
+const seenPastries = new Set<string>();
+let prevG: (typeof REGULAR_GUEST_IDS)[number] | undefined;
+let prevD: keyof typeof DRINK_RECIPES | undefined;
+let prevP: keyof typeof PASTRY_RECIPES | undefined;
+for (let i = 15; i < 135; i++) {
+  const o = generateOrder(i, i % 3 === 0 ? 'sunny' : 'rainy', prevG, {
+    previousDrinkId: prevD,
+    previousPastryId: prevP,
+  });
+  if (!o.isTravelerGuest && o.drinkId !== 'traveler_any' && o.drinkId !== 'secret_daily') {
+    if (prevD) assert.notEqual(o.drinkId, prevD);
+    seenDrinks.add(o.drinkId);
+    prevD = o.drinkId;
+  }
+  if (o.pastryId) {
+    if (prevP) assert.notEqual(o.pastryId, prevP);
+    seenPastries.add(o.pastryId);
+    prevP = o.pastryId;
+  }
+  seenGuests.add(o.guestId);
+  if (REGULAR_GUEST_IDS.includes(o.guestId as (typeof REGULAR_GUEST_IDS)[number])) {
+    prevG = o.guestId as (typeof REGULAR_GUEST_IDS)[number];
+  }
+}
+assert.ok(seenGuests.has('raccoon') || seenGuests.has('red_panda') || seenGuests.has('cockatoo'));
+assert.ok(seenGuests.has('mariyka') && seenGuests.has('anyutka') && seenGuests.has('sisters'));
+assert.ok(seenDrinks.size >= 12, `Expected >=12 distinct drinks, got ${seenDrinks.size}`);
+assert.ok(seenPastries.size >= 10, `Expected >=10 distinct pastries, got ${seenPastries.size}`);
+
+// Storage safely preserves friendship for all new guests (raccoon, red_panda, cockatoo, mariyka, anyutka, sisters)!
+const newFriendsSave = importSaveJson(
+  exportSaveJson({
+    ...DEFAULT_SAVE_STATE,
+    friendship: {
+      raccoon: 3,
+      red_panda: 2,
+      cockatoo: 4,
+      mariyka: 5,
+      anyutka: 3,
+      sisters: 2,
+    },
+  })
+);
+assert.equal(newFriendsSave.ok, true);
+if (newFriendsSave.ok) {
+  assert.equal(newFriendsSave.state.friendship.raccoon, 3);
+  assert.equal(newFriendsSave.state.friendship.red_panda, 2);
+  assert.equal(newFriendsSave.state.friendship.cockatoo, 4);
+  assert.equal(newFriendsSave.state.friendship.mariyka, 5);
+  assert.equal(newFriendsSave.state.friendship.anyutka, 3);
+  assert.equal(newFriendsSave.state.friendship.sisters, 2);
+}
 
 console.log('ALL_DOMAIN_TESTS_PASSED');

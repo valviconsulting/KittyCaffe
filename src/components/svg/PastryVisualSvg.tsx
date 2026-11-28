@@ -57,6 +57,17 @@ export const PastrySvg: React.FC<PastrySvgProps> = ({
           <stop offset="55%" stopColor="#65361B" />
           <stop offset="100%" stopColor="#46220E" />
         </linearGradient>
+        <linearGradient id={`dn-cara-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#F9CB78" />
+          <stop offset="55%" stopColor="#D98B32" />
+          <stop offset="100%" stopColor="#A65A16" />
+        </linearGradient>
+        {/* Crispy golden Belgian waffle gradient */}
+        <linearGradient id={`wf-dough-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FCE09A" />
+          <stop offset="55%" stopColor="#E6AE56" />
+          <stop offset="100%" stopColor="#B87628" />
+        </linearGradient>
         {/* Spiced carrot muffin & cream-cheese swirl */}
         <radialGradient id={`cc-dome-${uid}`} cx="42%" cy="30%" r="70%">
           <stop offset="0%" stopColor="#F2A45A" />
@@ -284,8 +295,20 @@ export const PastrySvg: React.FC<PastrySvgProps> = ({
               />
               <path
                 d="M38 62 C38 44 56 38 75 38 C94 38 112 44 112 62 C112 72 104 75 98 70 C92 65 89 77 81 76 C73 75 72 67 66 74 C60 80 51 75 48 69 C45 64 38 71 38 62 Z"
-                fill={pastry.glaze === 'pink' ? `url(#dn-pink-${uid})` : `url(#dn-choc-${uid})`}
-                stroke={pastry.glaze === 'pink' ? '#C05A78' : '#3F1F0E'}
+                fill={
+                  pastry.glaze === 'pink'
+                    ? `url(#dn-pink-${uid})`
+                    : pastry.glaze === 'caramel'
+                      ? `url(#dn-cara-${uid})`
+                      : `url(#dn-choc-${uid})`
+                }
+                stroke={
+                  pastry.glaze === 'pink'
+                    ? '#C05A78'
+                    : pastry.glaze === 'caramel'
+                      ? '#995314'
+                      : '#3F1F0E'
+                }
                 strokeWidth="1.7"
               />
               {/* Specular glossy glaze highlights */}
@@ -295,7 +318,7 @@ export const PastrySvg: React.FC<PastrySvgProps> = ({
                 stroke="#FFFFFF"
                 strokeWidth="3.2"
                 strokeLinecap="round"
-                opacity={pastry.glaze === 'pink' ? '0.68' : '0.38'}
+                opacity={pastry.glaze === 'chocolate' ? '0.38' : '0.68'}
               />
               <path
                 d="M92 48 Q99 51 103 57"
@@ -303,7 +326,7 @@ export const PastrySvg: React.FC<PastrySvgProps> = ({
                 stroke="#FFFFFF"
                 strokeWidth="2.1"
                 strokeLinecap="round"
-                opacity={pastry.glaze === 'pink' ? '0.52' : '0.26'}
+                opacity={pastry.glaze === 'chocolate' ? '0.26' : '0.52'}
               />
             </g>
           )}
@@ -376,6 +399,132 @@ export const PastrySvg: React.FC<PastrySvgProps> = ({
             <path d="M-9 -5 Q4 -4 14 0 Q4 5 -9 5 Z" fill="#F48A36" stroke="#964912" strokeWidth="1.5" strokeLinejoin="round" />
             <path d="M-5 -2 Q2 -2 7 -0.5" fill="none" stroke="#FFD6A6" strokeWidth="1.3" strokeLinecap="round" opacity="0.85" />
           </g>
+        </g>
+      )}
+
+      {/* BELGIAN WAFFLE WITH DEEP GOLDEN GRID POCKETS & GLOSSY HONEY / BERRY / CHOCOLATE TOPPING */}
+      {pastry.type === 'waffle' && (
+        <g transform="translate(0, 6)">
+          {/* Warm rising steam */}
+          <g fill="none" stroke="#DC965B" strokeWidth="1.9" strokeLinecap="round" opacity="0.65">
+            <path className="animate-steam-1" d="M58 36 Q53 27 59 19" />
+            <path className="animate-steam-2" d="M88 34 Q93 25 87 17" />
+          </g>
+          {/* Thick crispy waffle lower edge */}
+          <rect
+            x="37"
+            y="50"
+            width="76"
+            height="40"
+            rx="11"
+            fill="#B77526"
+            stroke="#7B4812"
+            strokeWidth="2"
+          />
+          {/* Top golden baked Belgian waffle surface */}
+          <rect
+            x="37"
+            y="44"
+            width="76"
+            height="39"
+            rx="11"
+            fill={`url(#wf-dough-${uid})`}
+            stroke="#8B5318"
+            strokeWidth="1.9"
+          />
+          {/* Deep 4x2 Belgian waffle pockets with shaded depth */}
+          {[45, 62, 79, 96].map((wx) =>
+            [50, 65].map((wy) => (
+              <g key={`${wx}-${wy}`}>
+                <rect
+                  x={wx}
+                  y={wy}
+                  width="11.5"
+                  height="10"
+                  rx="2.6"
+                  fill="#B67325"
+                  stroke="#945819"
+                  strokeWidth="1"
+                />
+                <rect
+                  x={wx + 1.4}
+                  y={wy + 1.6}
+                  width="8.8"
+                  height="6.8"
+                  rx="1.8"
+                  fill="#D6943F"
+                  opacity="0.72"
+                />
+              </g>
+            ))
+          )}
+
+          {/* Topping 1: Golden Honey Drizzle + Melting Butter Pat */}
+          {pastry.topping === 'honey' && (
+            <g>
+              <path
+                d="M47 54 Q61 61 75 53 Q89 62 103 55 Q95 72 78 68 Q62 76 49 66 Z"
+                fill="#F6B836"
+                fillOpacity="0.82"
+                stroke="#B87612"
+                strokeWidth="1.2"
+              />
+              <rect
+                x="66"
+                y="52"
+                width="18"
+                height="13"
+                rx="3"
+                transform="rotate(-12 75 58)"
+                fill="#FFF4B3"
+                stroke="#CFA43E"
+                strokeWidth="1.4"
+              />
+              <line x1="69" y1="56" x2="80" y2="54" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" opacity="0.8" />
+            </g>
+          )}
+
+          {/* Topping 2: Glossy Strawberry Jam + Fresh Berry Slices & Mint Leaf */}
+          {pastry.topping === 'berry' && (
+            <g>
+              <path
+                d="M46 58 C54 49 69 49 76 54 C84 48 100 50 104 59 C106 69 92 77 77 72 C62 78 44 69 46 58 Z"
+                fill="#E34C71"
+                fillOpacity="0.86"
+                stroke="#9C2342"
+                strokeWidth="1.3"
+              />
+              <ellipse cx="64" cy="59" rx="6" ry="4.5" fill="#FF7C9B" stroke="#9C2342" strokeWidth="1.1" />
+              <ellipse cx="86" cy="60" rx="6" ry="4.5" fill="#FF7C9B" stroke="#9C2342" strokeWidth="1.1" />
+              <circle cx="75" cy="54" r="5" fill="#FFFDF9" stroke="#D8C2B8" strokeWidth="1.2" />
+              <path d="M78 49 Q85 43 90 47 Q84 52 78 49 Z" fill="#4BA86A" stroke="#286B3E" strokeWidth="1.1" />
+            </g>
+          )}
+
+          {/* Topping 3: Rich Melted Chocolate Sauce Zigzag + Mini Hazelnut Crumbs */}
+          {pastry.topping === 'chocolate' && (
+            <g>
+              <path
+                d="M45 55 Q56 49 63 63 Q71 75 77 56 Q83 47 90 64 Q96 74 105 58"
+                fill="none"
+                stroke="#5A2C14"
+                strokeWidth="6.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M45 54 Q56 48 63 62 Q71 74 77 55 Q83 46 90 63 Q96 73 105 57"
+                fill="none"
+                stroke="#874C2A"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                opacity="0.72"
+              />
+              <circle cx="57" cy="64" r="2.2" fill="#F4D39D" stroke="#8C5A2B" strokeWidth="0.8" />
+              <circle cx="77" cy="68" r="2.2" fill="#F4D39D" stroke="#8C5A2B" strokeWidth="0.8" />
+              <circle cx="94" cy="54" r="2" fill="#F4D39D" stroke="#8C5A2B" strokeWidth="0.8" />
+            </g>
+          )}
         </g>
       )}
 

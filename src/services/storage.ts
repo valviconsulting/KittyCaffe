@@ -112,8 +112,17 @@ const VALID_REGULAR_GUEST_IDS: RegularGuestId[] = [
   'marsel',
   'sofiya',
   'miya',
+  'raccoon',
+  'red_panda',
+  'cockatoo',
 ];
-const VALID_GUEST_IDS: GuestId[] = [...VALID_REGULAR_GUEST_IDS, 'mandrivnyk'];
+const VALID_GUEST_IDS: GuestId[] = [
+  ...VALID_REGULAR_GUEST_IDS,
+  'mariyka',
+  'anyutka',
+  'sisters',
+  'mandrivnyk',
+];
 const VALID_DAY_PHASES: DayPhase[] = ['morning', 'open', 'evening'];
 const VALID_HOT_INGREDIENTS: HotIngredientId[] = [
   'espresso',

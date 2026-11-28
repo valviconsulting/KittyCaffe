@@ -82,7 +82,9 @@ export type PreparedDrink =
   | PreparedCocktailDrink
   | PreparedMilkshakeDrink;
 
-export type DonutGlaze = 'none' | 'pink' | 'chocolate';
+export type DonutGlaze = 'none' | 'pink' | 'chocolate' | 'caramel';
+
+export type WaffleTopping = 'honey' | 'berry' | 'chocolate';
 
 export type PizzaToppingId =
   | 'cheese'
@@ -96,24 +98,34 @@ export type PreparedPastry =
   | { type: 'croissant'; warmed: boolean }
   | { type: 'cookie' }
   | { type: 'donut'; glaze: DonutGlaze; sprinkles: boolean }
+  | { type: 'waffle'; topping: WaffleTopping }
   | { type: 'carrot_cake' }
   | { type: 'pizza'; toppings: PizzaToppingId[]; baked: boolean };
 
 export type DrinkRecipeId =
   | 'espresso'
   | 'americano'
+  | 'espresso_macchiato'
   | 'cappuccino'
   | 'cappuccino_cinnamon'
   | 'latte'
+  | 'cinnamon_latte'
   | 'babyccino'
   | 'cocoa_marshmallow'
+  | 'hot_chocolate'
+  | 'cinnamon_cocoa'
+  | 'vanilla_milk_cloud'
   | 'matcha_latte'
   | 'golden_cocoa'
   | 'traveler_mocha'
   | 'starlight_cocktail'
   | 'strawberry_milkshake'
+  | 'vanilla_milkshake'
   | 'kids_mojito'
-  | 'sunrise';
+  | 'sunrise'
+  | 'orange_lemonade'
+  | 'berry_fizz'
+  | 'mint_orange_cooler';
 
 export type PastryRecipeId =
   | 'croissant'
@@ -123,6 +135,11 @@ export type PastryRecipeId =
   | 'donut_pink_sprinkles'
   | 'donut_chocolate'
   | 'donut_chocolate_sprinkles'
+  | 'donut_caramel'
+  | 'donut_caramel_sprinkles'
+  | 'waffle_honey'
+  | 'waffle_berry'
+  | 'waffle_choco'
   | 'carrot_cake'
   | 'pizza_margherita'
   | 'pizza_mushroom'
@@ -136,9 +153,14 @@ export type RegularGuestId =
   | 'luna'
   | 'marsel'
   | 'sofiya'
-  | 'miya';
+  | 'miya'
+  | 'raccoon'
+  | 'red_panda'
+  | 'cockatoo';
 
-export type GuestId = RegularGuestId | 'mandrivnyk';
+export type HonoraryGuestId = 'mariyka' | 'anyutka' | 'sisters';
+
+export type GuestId = RegularGuestId | HonoraryGuestId | 'mandrivnyk';
 
 export type GuestEmotion = 'waiting' | 'happy' | 'surprised' | 'no_coffee';
 
@@ -417,6 +439,8 @@ export interface Order {
   wantsLatteArt?: boolean;
   /** True when the special Traveler Cat «Котик-мандрівник» visits */
   isTravelerGuest?: boolean;
+  /** True when Honorary VIP family guests (Mariyka, Anyutka, or Sisters Duo) visit */
+  isHonoraryGuest?: boolean;
   /** What category the Traveler Cat kindly asks for */
   travelerWishCategory?: TravelerWishCategory;
   /** Step 05: Present when this guest's order is part of Puff's Birthday Story Chapter */

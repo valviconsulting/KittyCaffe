@@ -286,6 +286,16 @@ export const DRINK_RECIPES: Record<DrinkRecipeId, DrinkRecipe> = {
     funFact: 'Американо м’якший за еспресо, бо гаряча вода робить смак ніжнішим і більшим за об’ємом.',
     sampleDrink: { category: 'hot', ingredients: { espresso: 1, hotWater: 1 } },
   },
+  espresso_macchiato: {
+    id: 'espresso_macchiato',
+    name: 'Макіато',
+    bookTab: 'hot',
+    category: 'hot',
+    hotIngredients: { espresso: 1, foam: 1 },
+    badges: ['Еспресо', 'Пишна пінка'],
+    funFact: 'Італійською «макіато» означає «з цяткою» — це ароматне еспресо з ніжною ложечкою молочної пінки зверху!',
+    sampleDrink: { category: 'hot', ingredients: { espresso: 1, foam: 1 } },
+  },
   cappuccino: {
     id: 'cappuccino',
     name: 'Капучино',
@@ -320,6 +330,20 @@ export const DRINK_RECIPES: Record<DrinkRecipeId, DrinkRecipe> = {
     funFact: 'Італійською «latte» буквально означає «молоко», тому його тут удвічі більше, ніж у звичайній каві!',
     sampleDrink: { category: 'hot', ingredients: { espresso: 1, warmMilk: 2 } },
   },
+  cinnamon_latte: {
+    id: 'cinnamon_latte',
+    name: 'Лате з корицею',
+    bookTab: 'hot',
+    category: 'hot',
+    hotIngredients: { espresso: 1, warmMilk: 2, cinnamon: 1 },
+    badges: ['2× Тепле молоко', 'Еспресо', 'Кориця'],
+    specialTip: 'Подвійна порція теплого молока, еспресо та щіпка запашної кориці!',
+    funFact: 'Ніжний вершковий лате із корицею пахне справжньою домашньою випічкою!',
+    sampleDrink: {
+      category: 'hot',
+      ingredients: { espresso: 1, warmMilk: 2, cinnamon: 1 },
+    },
+  },
   babyccino: {
     id: 'babyccino',
     name: 'Бебічино',
@@ -334,6 +358,20 @@ export const DRINK_RECIPES: Record<DrinkRecipeId, DrinkRecipe> = {
       ingredients: { warmMilk: 1, foam: 1, cinnamon: 1 },
     },
   },
+  vanilla_milk_cloud: {
+    id: 'vanilla_milk_cloud',
+    name: 'Молочна хмаринка',
+    bookTab: 'hot',
+    category: 'hot',
+    hotIngredients: { warmMilk: 1, foam: 1, marshmallow: 1 },
+    badges: ['Тепле молоко', 'Пишна пінка', 'Маршмелоу'],
+    specialTip: 'Ніжний напій без кави — улюблений для Марійки та маленьких звірят!',
+    funFact: 'Тепле молоко з пухкою пінкою та ніжними зефірками нагадує м’яку літню хмаринку в чашці!',
+    sampleDrink: {
+      category: 'hot',
+      ingredients: { warmMilk: 1, foam: 1, marshmallow: 1 },
+    },
+  },
   cocoa_marshmallow: {
     id: 'cocoa_marshmallow',
     name: 'Какао з маршмелоу',
@@ -345,6 +383,34 @@ export const DRINK_RECIPES: Record<DrinkRecipeId, DrinkRecipe> = {
     sampleDrink: {
       category: 'hot',
       ingredients: { cocoa: 1, warmMilk: 1, marshmallow: 1 },
+    },
+  },
+  hot_chocolate: {
+    id: 'hot_chocolate',
+    name: 'Гарячий шоколад',
+    bookTab: 'hot',
+    category: 'hot',
+    hotIngredients: { cocoa: 1, warmMilk: 1, foam: 1 },
+    badges: ['Какао', 'Тепле молоко', 'Пишна пінка'],
+    specialTip: 'Оксамитовий шоколадний напій із пишною молочною шапочкою — без кави!',
+    funFact: 'Густий гарячий шоколад колись подавали лише на королівських святах, а тепер він зігріває кожного гостя «Мур-Лате»!',
+    sampleDrink: {
+      category: 'hot',
+      ingredients: { cocoa: 1, warmMilk: 1, foam: 1 },
+    },
+  },
+  cinnamon_cocoa: {
+    id: 'cinnamon_cocoa',
+    name: 'Пряне какао',
+    bookTab: 'hot',
+    category: 'hot',
+    hotIngredients: { cocoa: 1, warmMilk: 1, cinnamon: 1 },
+    badges: ['Какао', 'Тепле молоко', 'Кориця'],
+    specialTip: 'Зовсім без кави — тепле ароматне какао з корицею!',
+    funFact: 'Какао з корицею пили ще стародавні мандрівники, щоб зігрітися й підняти настрій у прохолодні вечори!',
+    sampleDrink: {
+      category: 'hot',
+      ingredients: { cocoa: 1, warmMilk: 1, cinnamon: 1 },
     },
   },
   matcha_latte: {
@@ -441,6 +507,27 @@ export const DRINK_RECIPES: Record<DrinkRecipeId, DrinkRecipe> = {
       whippedCream: true,
     },
   },
+  vanilla_milkshake: {
+    id: 'vanilla_milkshake',
+    name: 'Ванільний пломбір-шейк',
+    bookTab: 'cold',
+    category: 'milkshake',
+    milkshakeIngredients: ['coldMilk', 'iceCream'],
+    needsWhippedCream: true,
+    badges: [
+      'Блендер: Холодне молоко',
+      'Морозиво',
+      'Збити!',
+      'Зверху: Збиті вершки',
+    ],
+    specialTip: 'Класичний ніжний мілкшейк без сиропу — просто молоко, морозиво і хмаринка вершків!',
+    funFact: 'Ванільний мілкшейк — найперший молочний коктейль у світі, який обожнюють і діти, і дорослі!',
+    sampleDrink: {
+      category: 'milkshake',
+      blenderIngredients: { coldMilk: 1, iceCream: 1 },
+      whippedCream: true,
+    },
+  },
   kids_mojito: {
     id: 'kids_mojito',
     name: 'Дитячий Мохіто',
@@ -465,6 +552,45 @@ export const DRINK_RECIPES: Record<DrinkRecipeId, DrinkRecipe> = {
     sampleDrink: {
       category: 'cocktail',
       ingredients: { ice: 1, orangeJuice: 1, strawberrySyrup: 1 },
+    },
+  },
+  orange_lemonade: {
+    id: 'orange_lemonade',
+    name: 'Апельсиновий лимонад',
+    bookTab: 'cold',
+    category: 'cocktail',
+    cocktailIngredients: ['ice', 'orangeJuice', 'lemon', 'soda'],
+    badges: ['Лід', 'Апельсиновий сік', 'Лимон', 'Газована вода'],
+    funFact: 'Іскристий цитрусовий лимонад із соковитим апельсином і лимоном заряджає сонячною енергією!',
+    sampleDrink: {
+      category: 'cocktail',
+      ingredients: { ice: 1, orangeJuice: 1, lemon: 1, soda: 1 },
+    },
+  },
+  berry_fizz: {
+    id: 'berry_fizz',
+    name: 'Полуничний лимонад',
+    bookTab: 'cold',
+    category: 'cocktail',
+    cocktailIngredients: ['ice', 'strawberrySyrup', 'lemon', 'soda'],
+    badges: ['Лід', 'Полуничний сироп', 'Лимон', 'Газована вода'],
+    funFact: 'Рожевий бульбашковий лимонад із полуничним сиропом і лимончиком — справжнє літо в келиху!',
+    sampleDrink: {
+      category: 'cocktail',
+      ingredients: { ice: 1, strawberrySyrup: 1, lemon: 1, soda: 1 },
+    },
+  },
+  mint_orange_cooler: {
+    id: 'mint_orange_cooler',
+    name: 'М’ятний цитрус',
+    bookTab: 'cold',
+    category: 'cocktail',
+    cocktailIngredients: ['ice', 'orangeJuice', 'mint'],
+    badges: ['Лід', 'Апельсиновий сік', 'М’ята'],
+    funFact: 'Свіжа м’ята робить солодкий апельсиновий сік особливо прохолодним — папужка Коко просто в захваті!',
+    sampleDrink: {
+      category: 'cocktail',
+      ingredients: { ice: 1, orangeJuice: 1, mint: 1 },
     },
   },
   starlight_cocktail: {
@@ -561,6 +687,41 @@ export const PASTRY_RECIPES: Record<PastryRecipeId, PastryRecipe> = {
     expected: { type: 'donut', glaze: 'chocolate', sprinkles: true },
     badges: ['Обрати Пончик', 'Глазур: Шоколадна', 'Кольорова посипка'],
     funFact: 'Шоколад і веселка посипки — подвійна радість для ласунів!',
+  },
+  donut_caramel: {
+    id: 'donut_caramel',
+    name: 'Пончик із карамельною глазур’ю',
+    expected: { type: 'donut', glaze: 'caramel', sprinkles: false },
+    badges: ['Обрати Пончик', 'Глазур: Карамельна'],
+    funFact: 'Тепла вершкова карамель робить пончик золотистим і особливо ароматним!',
+  },
+  donut_caramel_sprinkles: {
+    id: 'donut_caramel_sprinkles',
+    name: 'Пончик із карамельною глазур’ю та посипкою',
+    expected: { type: 'donut', glaze: 'caramel', sprinkles: true },
+    badges: ['Обрати Пончик', 'Глазур: Карамельна', 'Кольорова посипка'],
+    funFact: 'Карамель і хрустка кольорова посипка — улюблений святковий десерт Єнотика Річі!',
+  },
+  waffle_honey: {
+    id: 'waffle_honey',
+    name: 'Медова бельгійська вафля',
+    expected: { type: 'waffle', topping: 'honey' },
+    badges: ['Обрати Вафлю', 'Полив: Золотий мед'],
+    funFact: 'Бельгійські вафлі мають глибокі клітинки спеціально для того, щоб у них тримався ароматний мед!',
+  },
+  waffle_berry: {
+    id: 'waffle_berry',
+    name: 'Бельгійська вафля з полуницею',
+    expected: { type: 'waffle', topping: 'berry' },
+    badges: ['Обрати Вафлю', 'Полив: Полуничний джем'],
+    funFact: 'Хрумка вафля з соковитим полуничним джемом — улюблені ласощі Анютки та Марійки!',
+  },
+  waffle_choco: {
+    id: 'waffle_choco',
+    name: 'Бельгійська вафля з шоколадом',
+    expected: { type: 'waffle', topping: 'chocolate' },
+    badges: ['Обрати Вафлю', 'Полив: Шоколадний соус'],
+    funFact: 'Теплий шоколадний соус на хрусткій вафлі тане в роті — справжній затишок у «Мур-Лате»!',
   },
   carrot_cake: {
     id: 'carrot_cake',
@@ -777,6 +938,22 @@ export const RECIPE_BOOK_PASTRY_CARDS: RecipeBookPastryCard[] = [
     sample: { type: 'donut', glaze: 'chocolate', sprinkles: false },
   },
   {
+    id: 'donut_caramel_card',
+    title: 'Пончик із карамельною глазур’ю',
+    badges: ['Пончик', 'Карамельна глазур', 'За бажанням: Кольорова посипка'],
+    funFact:
+      'Бурштинова карамельна глазур пахне ірисками — Єнотик Річі та Папужка Коко просто в захваті!',
+    sample: { type: 'donut', glaze: 'caramel', sprinkles: true },
+  },
+  {
+    id: 'waffle_card',
+    title: 'Бельгійська вафля (мед / полуниця / шоколад)',
+    badges: ['Вафля', 'Полив: Мед, Полуниця або Шоколад'],
+    funFact:
+      'Пухка золотиста вафля з глибокими віконцями тримає кожну краплину меду, ягідного джему чи шоколаду!',
+    sample: { type: 'waffle', topping: 'berry' },
+  },
+  {
     id: 'carrot_cake_card',
     title: 'Морквяний кекс',
     badges: ['Обрати Морквяний кекс', 'З ніжною кремовою шапочкою!'],
@@ -878,6 +1055,11 @@ export function describePreparedPastry(pastry: PreparedPastry): string {
   if (pastry.type === 'carrot_cake') {
     return 'Морквяний кекс';
   }
+  if (pastry.type === 'waffle') {
+    if (pastry.topping === 'honey') return 'Медова бельгійська вафля';
+    if (pastry.topping === 'berry') return 'Бельгійська вафля з полуницею';
+    return 'Бельгійська вафля з шоколадом';
+  }
   if (pastry.type === 'pizza') {
     const matched = matchPizzaRecipeName(pastry.toppings);
     if (matched) {
@@ -893,7 +1075,11 @@ export function describePreparedPastry(pastry: PreparedPastry): string {
     return pastry.sprinkles ? 'Пончик із посипкою' : 'Пончик без глазурі';
   }
   const glazeLabel =
-    pastry.glaze === 'pink' ? 'рожевою глазур’ю' : 'шоколадною глазур’ю';
+    pastry.glaze === 'pink'
+      ? 'рожевою глазур’ю'
+      : pastry.glaze === 'caramel'
+        ? 'карамельною глазур’ю'
+        : 'шоколадною глазур’ю';
   return pastry.sprinkles
     ? `Пончик із ${glazeLabel} та посипкою`
     : `Пончик із ${glazeLabel}`;
@@ -909,13 +1095,23 @@ export function shortTrayPastryLabel(pastry: PreparedPastry): string {
   if (pastry.type === 'carrot_cake') {
     return 'Морквяний кекс';
   }
+  if (pastry.type === 'waffle') {
+    if (pastry.topping === 'honey') return 'Вафля (мед)';
+    if (pastry.topping === 'berry') return 'Вафля 🍓';
+    return 'Вафля 🍫';
+  }
   if (pastry.type === 'pizza') {
     return pastry.baked ? 'Піца 🔥' : 'Піца (сира)';
   }
   if (pastry.glaze === 'none') {
     return pastry.sprinkles ? 'Пончик ✨' : 'Пончик';
   }
-  const glazeShort = pastry.glaze === 'pink' ? 'рожев.' : 'шокол.';
+  const glazeShort =
+    pastry.glaze === 'pink'
+      ? 'рожев.'
+      : pastry.glaze === 'caramel'
+        ? 'карам.'
+        : 'шокол.';
   return pastry.sprinkles
     ? `Пончик (${glazeShort} ✨)`
     : `Пончик (${glazeShort})`;
@@ -1071,20 +1267,25 @@ function validateAgainstSpec(
   },
   guestId: Order['guestId']
 ): ValidationResult {
-  // Special Puff rule: if given ANY drink containing espresso or matcha!
+  // Special kid-safety rule: Puff & little sister Mariyka cannot have espresso or matcha!
   if (
-    guestId === 'puh' &&
+    (guestId === 'puh' || guestId === 'mariyka') &&
     prepared?.category === 'hot' &&
     ((prepared.ingredients.espresso ?? 0) > 0 ||
       (prepared.ingredients.matcha ?? 0) > 0)
   ) {
-    const isMatcha = (prepared.ingredients.matcha ?? 0) > 0 && !(prepared.ingredients.espresso ?? 0);
+    const isMatcha =
+      (prepared.ingredients.matcha ?? 0) > 0 &&
+      !(prepared.ingredients.espresso ?? 0);
     return {
       ok: false,
       isPuhCoffeeReject: true,
-      feedback: isMatcha
-        ? 'Няв! Мені мама міцний зелений чай матча ще не дозволяє!'
-        : 'Няв! Мені мама каву ще не дозволяє!',
+      feedback:
+        guestId === 'mariyka'
+          ? 'Хі-хі, я ще маленька — каву мені не можна! Приготуй краще какао, молочко чи коктейль!'
+          : isMatcha
+            ? 'Няв! Мені мама міцний зелений чай матча ще не дозволяє!'
+            : 'Няв! Мені мама каву ще не дозволяє!',
     };
   }
 
@@ -1309,20 +1510,28 @@ function validatePastry(
   }
 
   if (expected.type === 'donut' && prepared.type === 'donut') {
+    const glazeNameAcc =
+      expected.glaze === 'pink'
+        ? 'рожеву полуничну'
+        : expected.glaze === 'caramel'
+          ? 'карамельну'
+          : 'шоколадну';
+    const glazeNameIns =
+      expected.glaze === 'pink'
+        ? 'рожевою полуничною'
+        : expected.glaze === 'caramel'
+          ? 'карамельною'
+          : 'шоколадною';
     if (prepared.glaze === 'none') {
-      const wantGlaze =
-        expected.glaze === 'pink' ? 'рожеву полуничну' : 'шоколадну';
       return {
         ok: false,
-        feedback: `Ой, пончик без глазурі! Додай ${wantGlaze} глазур!`,
+        feedback: `Ой, пончик без глазурі! Додай ${glazeNameAcc} глазур!`,
       };
     }
     if (prepared.glaze !== expected.glaze) {
-      const wantGlaze =
-        expected.glaze === 'pink' ? 'рожевою полуничною' : 'шоколадною';
       return {
         ok: false,
-        feedback: `Мені хотілося пончик із ${wantGlaze} глазур’ю!`,
+        feedback: `Мені хотілося пончик із ${glazeNameIns} глазур’ю!`,
       };
     }
     if (expected.sprinkles && !prepared.sprinkles) {
@@ -1335,6 +1544,22 @@ function validatePastry(
       return {
         ok: false,
         feedback: 'Ой, я просив пончик без кольорової посипки — прибери посипку на вкладці «Випічка»!',
+      };
+    }
+    return { ok: true, feedback: '' };
+  }
+
+  if (expected.type === 'waffle' && prepared.type === 'waffle') {
+    if (prepared.topping !== expected.topping) {
+      const wantTopping =
+        expected.topping === 'honey'
+          ? 'золотим медом'
+          : expected.topping === 'berry'
+            ? 'полуничним джемом'
+            : 'шоколадним соусом';
+      return {
+        ok: false,
+        feedback: `Ой, мені хотілося бельгійську вафлю з ${wantTopping}!`,
       };
     }
     return { ok: true, feedback: '' };
@@ -1392,9 +1617,9 @@ export function validateOrder(
     return { ok: true, feedback: '' };
   }
 
-  // Check Puff's caffeine Easter Egg (espresso or matcha) immediately even if pastry is missing
+  // Check Puff's & little sister Mariyka's caffeine Easter Egg (espresso or matcha) immediately
   if (
-    order.guestId === 'puh' &&
+    (order.guestId === 'puh' || order.guestId === 'mariyka') &&
     trayDrink?.category === 'hot' &&
     ((trayDrink.ingredients.espresso ?? 0) > 0 ||
       (trayDrink.ingredients.matcha ?? 0) > 0)
@@ -1405,9 +1630,12 @@ export function validateOrder(
     return {
       ok: false,
       isPuhCoffeeReject: true,
-      feedback: isMatcha
-        ? 'Няв! Мені мама міцний зелений чай матча ще не дозволяє!'
-        : 'Няв! Мені мама каву ще не дозволяє!',
+      feedback:
+        order.guestId === 'mariyka'
+          ? 'Хі-хі, я ще маленька — каву мені не можна! Приготуй краще какао, молочко чи коктейль!'
+          : isMatcha
+            ? 'Няв! Мені мама міцний зелений чай матча ще не дозволяє!'
+            : 'Няв! Мені мама каву ще не дозволяє!',
     };
   }
 

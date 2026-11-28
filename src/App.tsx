@@ -100,6 +100,7 @@ import type {
   TravelerExpeditionStoryState,
   TravelerRouteId,
   UnlockableRecipeId,
+  WaffleTopping,
   WallArtState,
   WeatherType,
 } from './types/game';
@@ -727,6 +728,8 @@ export function App() {
         forceSecretDrink: forceSecret,
         unlockedRecipes: currentUnlocked,
         forceUnlockedRecipe: forceRecipe,
+        previousDrinkId: prevOrder.drinkId,
+        previousPastryId: prevOrder.pastryId,
         birthdayStory: buildBirthdayOrderOpt(
           puhBirthdayRef.current,
           dayProgressRef.current
@@ -978,6 +981,8 @@ export function App() {
       {
         secretDrink: secretDrinkRef.current,
         unlockedRecipes: unlockedRecipesRef.current,
+        previousDrinkId: orderRef.current.drinkId,
+        previousPastryId: orderRef.current.pastryId,
         birthdayStory: buildBirthdayOrderOpt(nextStory, nextDay),
         mysteryStory: buildMysteryOrderOpt(nextMystery, nextDay),
         starlightStory: buildStarlightOrderOpt(nextStarlight, nextDay),
@@ -1905,11 +1910,19 @@ export function App() {
       setSelectedPastry({ type: 'cookie' });
     } else if (type === 'carrot_cake') {
       setSelectedPastry({ type: 'carrot_cake' });
+    } else if (type === 'waffle') {
+      setSelectedPastry({ type: 'waffle', topping: 'honey' });
     } else if (type === 'pizza') {
       setSelectedPastry({ type: 'pizza', toppings: [], baked: false });
     } else {
       setSelectedPastry({ type: 'donut', glaze: 'none', sprinkles: false });
     }
+  };
+
+  const handleSetWaffleTopping = (topping: WaffleTopping) => {
+    if (isOvenWarming || selectedPastry?.type !== 'waffle') return;
+    setSelectedPastry({ type: 'waffle', topping });
+    sound.playPop();
   };
 
   const handleTogglePizzaTopping = (topping: PizzaToppingId) => {
@@ -2163,6 +2176,7 @@ export function App() {
     if (hasLatteArt) reward += order.wantsLatteArt ? 5 : 3;
     if (hasTakeawayDecor) reward += 5;
     if (alreadyBestFriend) reward += 5;
+    if (order.guestId === 'sisters') reward += 10;
     if (order.friendGiftRole === 'receive') reward += FRIEND_GIFT_BONUS_COINS;
     if (order.isMoodRiddle) reward += MOOD_RIDDLE_BONUS_COINS;
 
@@ -2430,6 +2444,10 @@ export function App() {
 
   const ambientObservation =
     order.guestId !== 'mandrivnyk' &&
+    order.guestId !== 'mariyka' &&
+    order.guestId !== 'anyutka' &&
+    order.guestId !== 'sisters' &&
+    !order.isHonoraryGuest &&
     !order.birthdayStoryRole &&
     !order.mysteryRole &&
     !order.starlightRole &&
@@ -2732,6 +2750,7 @@ export function App() {
                         onWarmCroissant={handleWarmCroissant}
                         onSetDonutGlaze={handleSetDonutGlaze}
                         onToggleDonutSprinkles={handleToggleDonutSprinkles}
+                        onSetWaffleTopping={handleSetWaffleTopping}
                         onTogglePizzaTopping={handleTogglePizzaTopping}
                         onBakePizza={handleBakePizza}
                         onClear={handleClearPastry}

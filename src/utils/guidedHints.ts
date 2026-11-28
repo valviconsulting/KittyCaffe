@@ -20,6 +20,7 @@ import type {
   PreparedPastry,
   StationTab,
   TallGlassIngredientId,
+  WaffleTopping,
 } from '../types/game';
 
 export interface GuidedHintInput {
@@ -50,6 +51,7 @@ export interface GuidedHintState {
   highlightWarmCroissant: boolean;
   highlightDonutGlaze: DonutGlaze | null;
   highlightDonutSprinkles: boolean;
+  highlightWaffleTopping: WaffleTopping | null;
   highlightPizzaToppings: PizzaToppingId[];
   highlightBakePizza: boolean;
   highlightPutOnTray: boolean;
@@ -77,6 +79,7 @@ function emptyHint(hallText: string): GuidedHintState {
     highlightWarmCroissant: false,
     highlightDonutGlaze: null,
     highlightDonutSprinkles: false,
+    highlightWaffleTopping: null,
     highlightPizzaToppings: [],
     highlightBakePizza: false,
     highlightPutOnTray: false,
@@ -360,8 +363,9 @@ export function computeGuidedHint(input: GuidedHintInput): GuidedHintState {
         croissant: 'Круасан',
         cookie: 'Печиво з шоколадом',
         donut: 'Пончик',
+        waffle: 'Вафля',
         carrot_cake: 'Морквяний кекс',
-        pizza: 'Міні-піца',
+        pizza: 'Піца',
       };
       return {
         ...emptyHint(`👉 Обери у вітрині: «${baseNames[expected.type]}»!`),
@@ -390,7 +394,11 @@ export function computeGuidedHint(input: GuidedHintInput): GuidedHintState {
     if (expected.type === 'donut' && selectedPastry.type === 'donut') {
       if (selectedPastry.glaze !== expected.glaze) {
         const glazeName =
-          expected.glaze === 'pink' ? 'Рожева полунична' : 'Шоколадна';
+          expected.glaze === 'pink'
+            ? 'Рожева'
+            : expected.glaze === 'caramel'
+              ? 'Карамельна'
+              : 'Шоколадна';
         return {
           ...emptyHint(`👉 Обери глазур: «${glazeName}»!`),
           stationText: `👉 Глазур: ${glazeName}`,
@@ -405,9 +413,25 @@ export function computeGuidedHint(input: GuidedHintInput): GuidedHintState {
               : '💡 Зніми посипку, щоб пончик був без неї!'
           ),
           stationText: expected.sprinkles
-            ? '👉 Додай «Кольорова посипка»'
+            ? '👉 Додай «Посипка»'
             : '💡 Прибери посипку',
           highlightDonutSprinkles: true,
+        };
+      }
+    }
+
+    if (expected.type === 'waffle' && selectedPastry.type === 'waffle') {
+      if (selectedPastry.topping !== expected.topping) {
+        const toppingName =
+          expected.topping === 'honey'
+            ? 'Золотий мед'
+            : expected.topping === 'berry'
+              ? 'Полуничний джем'
+              : 'Шоколадний соус';
+        return {
+          ...emptyHint(`👉 Обери полив для вафлі: «${toppingName}»!`),
+          stationText: `👉 Полив: ${toppingName}`,
+          highlightWaffleTopping: expected.topping,
         };
       }
     }

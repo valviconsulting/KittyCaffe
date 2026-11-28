@@ -42,6 +42,12 @@ export const TakeawayCupModal: React.FC<TakeawayCupModalProps> = ({
   );
 };
 
+const AUTO_STICKER_SLOTS: Array<{ x: number; y: number; rotation: number }> = [
+  { x: 38, y: 42, rotation: -8 },
+  { x: 63, y: 43, rotation: 9 },
+  { x: 50, y: 81, rotation: -4 },
+];
+
 const TakeawayCupModalInner: React.FC<{
   drink: PreparedDrink;
   unlockedRareStickers: RareStickerId[];
@@ -60,18 +66,50 @@ const TakeawayCupModalInner: React.FC<{
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onCancel]);
 
+  /** Places a sticker neatly in the next free balanced slot on the cup (1-tap friendly for kids!) */
+  const handlePaletteStickerClick = (stickerId: StickerId) => {
+    setSelectedSticker(stickerId);
+    if (stickers.length >= 3) {
+      sound.playPop();
+      return;
+    }
+    const freeSlot =
+      AUTO_STICKER_SLOTS.find(
+        (slot) =>
+          !stickers.some(
+            (st) => Math.hypot(st.x - slot.x, st.y - slot.y) < 16
+          )
+      ) ?? AUTO_STICKER_SLOTS[stickers.length % AUTO_STICKER_SLOTS.length];
+
+    setStickers((prev) => {
+      if (prev.length >= 3) return prev;
+      return [
+        ...prev,
+        {
+          id: `${Date.now()}-${Math.random()}`,
+          stickerId,
+          x: freeSlot.x,
+          y: freeSlot.y,
+          rotation: freeSlot.rotation,
+        },
+      ];
+    });
+    sound.playStickerPop();
+  };
+
   const handleCupClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (stickers.length >= 3) {
       sound.playPop();
       return;
     }
-    const rect = e.currentTarget.getBoundingClientRect();
+    // Measure directly against the SVG cup box so tap position matches rendered coordinates 1:1!
+    const svgEl = e.currentTarget.querySelector('svg');
+    const rect = (svgEl ?? e.currentTarget).getBoundingClientRect();
     const rawX = ((e.clientX - rect.left) / rect.width) * 100;
     const rawY = ((e.clientY - rect.top) / rect.height) * 100;
-    // Clamp neatly onto cup surface
-    const x = Math.max(28, Math.min(72, rawX));
-    const y = Math.max(32, Math.min(82, rawY));
-    const rotation = Math.round((Math.random() - 0.5) * 20);
+    const x = Math.max(30, Math.min(70, rawX));
+    const y = Math.max(33, Math.min(84, rawY));
+    const rotation = Math.round((Math.random() - 0.5) * 18);
 
     setStickers((prev) => [
       ...prev,
@@ -141,9 +179,10 @@ const TakeawayCupModalInner: React.FC<{
             {/* Left: Interactive Takeaway Cup Stage */}
             <div className="md:col-span-5 flex flex-col items-center justify-center">
               <div
+                data-takeaway-cup-stage="true"
                 onClick={handleCupClick}
                 className="barista-linen-mat relative flex cursor-pointer items-center justify-center rounded-3xl border-2 border-[#B38961] px-4 py-3 transition-transform active:scale-[0.99]"
-                title="Натисни на стаканчик, щоб приклеїти обраний стікер!"
+                title="Натисни на стаканчик, щоб приклеїти обраний стікер у потрібне місце!"
               >
                 <TakeawayCupSvg
                   drink={drink}
@@ -177,7 +216,7 @@ const TakeawayCupModalInner: React.FC<{
               {/* Stickers Palette */}
               <div className="barista-tray-recess rounded-2xl border-2 border-[#B9916B] p-2.5">
                 <span className="block text-[11px] font-bold text-[#6A452C] mb-1.5">
-                  1. Обери стікер і клікни по стаканчику:
+                  1. Натисни на стікер (він одразу приклеїться) або торкнись стаканчика:
                 </span>
                 <div className="grid grid-cols-4 gap-1.5">
                   {BASE_STICKER_CATALOG.map((item) => {
@@ -186,10 +225,8 @@ const TakeawayCupModalInner: React.FC<{
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => {
-                          setSelectedSticker(item.id);
-                          sound.playPop();
-                        }}
+                        data-sticker-btn={item.id}
+                        onClick={() => handlePaletteStickerClick(item.id)}
                         className={`barista-tile flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-bold text-[#4F3223] ${
                           active ? 'ring-2 ring-[#C96B84] ring-offset-1' : ''
                         }`}
@@ -213,10 +250,8 @@ const TakeawayCupModalInner: React.FC<{
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => {
-                          setSelectedSticker(item.id);
-                          sound.playPop();
-                        }}
+                        data-sticker-btn={item.id}
+                        onClick={() => handlePaletteStickerClick(item.id)}
                         title={`Рідкісний подарунок Котика-мандрівника: ${item.label}`}
                         className={`barista-tile relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[9.5px] font-bold text-[#5A390D] ${
                           active

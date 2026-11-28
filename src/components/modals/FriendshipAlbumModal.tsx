@@ -4,6 +4,7 @@ import { CAFE_ASSETS } from '../../config/assets';
 import {
   BEST_FRIEND_THRESHOLD,
   GUESTS,
+  HONORARY_GUEST_IDS,
   REGULAR_GUEST_IDS,
 } from '../../data/guests';
 import {
@@ -131,7 +132,73 @@ const FriendshipAlbumInner: React.FC<{
 
         {/* Polaroid Album Pages */}
         <div className="cozy-scroll flex-1 overflow-y-auto p-3.5 sm:p-5">
-          {/* 6 Regular Guest Polaroids */}
+          {/* Honorary VIP Family Section: Café Owner Anyutka, Little Sister Mariyka & Sisters Together */}
+          <div
+            data-honorary-guests-section="true"
+            className="mb-4 rounded-3xl border-2 border-[#DFB262] bg-gradient-to-r from-[#FFF8E6] via-[#FFF3F6] to-[#EEF9F3] p-3.5 shadow-sm"
+          >
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-handwriting text-2xl leading-none font-bold text-[#6A3C10]">
+                👑 Родина кав’ярні «Мур-Лате» — Почесні гості
+              </h3>
+              <span className="rounded-full border border-[#DFB262] bg-[#FFFDF8] px-2.5 py-0.5 text-[10.5px] font-bold text-[#6E4412]">
+                Заходять у гості поодинці та вдвох 💖
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {HONORARY_GUEST_IDS.map((hid) => {
+                const hg = GUESTS[hid];
+                const visits = friendship[hid] ?? 0;
+                return (
+                  <div
+                    key={hid}
+                    data-honorary-card={hid}
+                    className="flex flex-col rounded-2xl border-2 border-[#E5C694] bg-[#FFFDF9] p-2.5 shadow-2xs"
+                  >
+                    <div
+                      className="relative flex h-28 items-end justify-center overflow-hidden rounded-xl border"
+                      style={{
+                        backgroundColor: hg.accentBg,
+                        borderColor: hg.accentBorder,
+                      }}
+                    >
+                      <AssetIllustration
+                        src={CAFE_ASSETS.guests[hid]}
+                        alt={hg.name}
+                        className={hid === 'sisters' ? 'h-26 w-34' : 'h-26 w-24'}
+                        imgClassName="h-full w-full object-contain object-bottom"
+                        fallback={
+                          <GuestCharacterSvg
+                            guestId={hid}
+                            emotion="happy"
+                            className="h-full w-full"
+                          />
+                        }
+                      />
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-1.5">
+                      <div className="min-w-0">
+                        <h4 className="font-handwriting text-xl leading-none font-bold text-[#5A3E32] truncate">
+                          {hg.name}
+                        </h4>
+                        <p className="text-[9.5px] font-semibold text-[#8A624B] truncate">
+                          {hg.subtitle}
+                        </p>
+                      </div>
+                      <span className="shrink-0 rounded-full border border-[#E5B3C2] bg-[#FDF1F5] px-2 py-0.5 text-[9.5px] font-bold text-[#883854]">
+                        Візитів: {visits}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-[10px] leading-snug text-[#6E4E3A]">
+                      {hg.secretFact}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 9 Regular Animal Guest Polaroids */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {REGULAR_GUEST_IDS.map((guestId, index) => {
               const guest = GUESTS[guestId];

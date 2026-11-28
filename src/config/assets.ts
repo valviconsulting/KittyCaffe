@@ -16,6 +16,12 @@ export const CAFE_ASSETS = {
     marsel: './assets/guest-marsel.png',
     sofiya: './assets/guest-sofia.png',
     miya: './assets/guest-miya.png',
+    raccoon: './assets/guest-raccoon.png',
+    red_panda: './assets/guest-red-panda.png',
+    cockatoo: './assets/guest-cockatoo.png',
+    mariyka: './assets/guest-mariyka.png',
+    anyutka: './assets/guest-anyutka.png',
+    sisters: './assets/guest-sisters.png',
     mandrivnyk: './assets/guest-mandrivnyk.png',
   } satisfies Record<GuestId, string>,
 } as const;

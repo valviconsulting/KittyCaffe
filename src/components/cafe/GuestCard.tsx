@@ -27,6 +27,8 @@ export const GuestCard: React.FC<GuestCardProps> = ({
 }) => {
   const guest = GUESTS[guestId];
   const isHappy = emotion === 'happy';
+  const isSistersDuo = guestId === 'sisters';
+  const isHonorary = Boolean(guest.isHonorary);
 
   return (
     <AnimatePresence mode="wait">
@@ -66,15 +68,26 @@ export const GuestCard: React.FC<GuestCardProps> = ({
           )}
         </AnimatePresence>
 
-        {/* Best Friend Tiny Heart Halo Badge */}
-        {isBestFriend && !isHappy && (
+        {/* Best Friend Tiny Heart Halo Badge OR Honorary VIP Crown Badge */}
+        {isHonorary && !isHappy ? (
+          <div
+            title={guest.honoraryBadge ?? guest.subtitle}
+            className="pointer-events-none absolute -top-2 right-0 z-20 rounded-full border border-[#D4972C] bg-gradient-to-r from-[#FFF5CF] to-[#FCE4EC] px-2 py-0.5 text-[10px] font-bold text-[#6E3E0B] shadow-xs whitespace-nowrap"
+          >
+            {guestId === 'sisters'
+              ? '💖 Сестрички'
+              : guestId === 'anyutka'
+                ? '👑 Власниця'
+                : '👑 Почесна гостя'}
+          </div>
+        ) : isBestFriend && !isHappy ? (
           <div
             title="Найкращий друг (+5 🐟 чайових!)"
             className="pointer-events-none absolute -top-1 right-1 z-20 rounded-full border border-[#E59DB3] bg-[#FFF4F7]/95 px-1.5 py-0.2 text-[10px] font-bold text-[#9C3B58] shadow-xs"
           >
             💖 +5
           </div>
-        )}
+        ) : null}
 
         {/* Rising watercolor hearts & sparkles on happy emotion (GPU CSS @keyframes) */}
         {isHappy && (
@@ -134,10 +147,18 @@ export const GuestCard: React.FC<GuestCardProps> = ({
             src={CAFE_ASSETS.guests[guestId]}
             alt={guest.name}
             className={`${
-              largeMobile
-                ? 'h-[196px] w-[174px] [@media(min-height:760px)]:h-[234px] [@media(min-height:760px)]:w-[206px]'
-                : 'h-[122px] w-[110px]'
-            } sm:h-[148px] sm:w-[138px] md:h-[172px] md:w-[162px] lg:h-[196px] lg:w-[190px] xl:h-[234px] xl:w-[224px] sm:drop-shadow-[0_10px_14px_rgba(90,48,18,0.34)] transition-[width,height] duration-200`}
+              isSistersDuo
+                ? largeMobile
+                  ? 'h-[192px] w-[238px] [@media(min-height:760px)]:h-[224px] [@media(min-height:760px)]:w-[274px]'
+                  : 'h-[120px] w-[150px]'
+                : largeMobile
+                  ? 'h-[196px] w-[174px] [@media(min-height:760px)]:h-[234px] [@media(min-height:760px)]:w-[206px]'
+                  : 'h-[122px] w-[110px]'
+            } ${
+              isSistersDuo
+                ? 'sm:h-[148px] sm:w-[190px] md:h-[172px] md:w-[220px] lg:h-[196px] lg:w-[250px] xl:h-[228px] xl:w-[288px]'
+                : 'sm:h-[148px] sm:w-[138px] md:h-[172px] md:w-[162px] lg:h-[196px] lg:w-[190px] xl:h-[234px] xl:w-[224px]'
+            } sm:drop-shadow-[0_10px_14px_rgba(90,48,18,0.34)] transition-[width,height] duration-200`}
             imgClassName="h-full w-full object-contain object-bottom sm:saturate-[1.03] sm:contrast-[1.01]"
             fallback={
               <GuestCharacterSvg

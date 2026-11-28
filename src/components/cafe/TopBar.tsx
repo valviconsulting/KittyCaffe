@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import React from 'react';
+import { REGULAR_GUEST_IDS } from '../../data/guests';
 import { WEATHER_CONFIG } from '../../data/weather';
 import type { SecretDrinkRecipe, WeatherType } from '../../types/game';
 import { FishCoinSvg, LogoCatCupSvg, PawBadgeSvg } from '../svg/UiIconsSvg';
@@ -158,7 +159,7 @@ export const TopBar: React.FC<TopBarProps> = React.memo(({
           whileTap={{ scale: 0.95 }}
           onClick={onOpenFriendshipAlbum}
           aria-label="Відкрити Альбом дружби"
-          title={`Альбом дружби (${bestFriendsCount}/6 найкращих друзів)`}
+          title={`Альбом дружби (${bestFriendsCount}/${REGULAR_GUEST_IDS.length} найкращих друзів)`}
           className="relative flex h-10 w-[31px] min-[390px]:w-[33px] min-[420px]:w-9 sm:h-9 sm:w-auto sm:min-w-[36px] items-center justify-center gap-1 rounded-full border-2 border-[#94BE9F] bg-gradient-to-b from-[#EFF9F2] to-[#D4ECDC] px-0.5 sm:px-2.5 py-0.5 text-[11px] font-bold text-[#245A38] shadow-xs hover:brightness-98 whitespace-nowrap"
         >
           <span aria-hidden="true" className="text-[13px] sm:text-sm leading-none">
@@ -167,7 +168,7 @@ export const TopBar: React.FC<TopBarProps> = React.memo(({
           <span className="hidden md:inline">Друзі</span>
           {bestFriendsCount > 0 && (
             <span className="hidden lg:inline rounded-full bg-[#FFFDF8]/90 px-1.5 py-0.2 text-[9.5px] font-bold text-[#2A633E]">
-              {bestFriendsCount}/6
+              {bestFriendsCount}/{REGULAR_GUEST_IDS.length}
             </span>
           )}
           {hasNewBestFriend && (

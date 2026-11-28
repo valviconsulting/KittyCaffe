@@ -320,6 +320,44 @@ export const SouvenirSvg: React.FC<{
           <line x1="19" y1="28" x2="26" y2="28" stroke="#D16F22" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
       );
+    case 'raccoon':
+      // 🌰 Raccoon's Golden Acorn Pin
+      return (
+        <svg viewBox="0 0 44 44" className={className} aria-hidden="true">
+          <path d="M22 6 Q25 10 22 13" fill="none" stroke="#6E4420" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M11 19 C11 11 33 11 33 19 Z" fill="#8C592D" stroke={INK} strokeWidth="2" />
+          <path d="M13 19 C13 31 18 37 22 38 C26 37 31 31 31 19 Z" fill="#E6AE5B" stroke={INK} strokeWidth="2" />
+          <ellipse cx="18" cy="24" rx="2.2" ry="4" fill="#FFF3CF" opacity="0.65" />
+        </svg>
+      );
+    case 'red_panda':
+      // 🍁 Red Panda's Golden Maple Leaf
+      return (
+        <svg viewBox="0 0 44 44" className={className} aria-hidden="true">
+          <path
+            d="M22 6 L26 16 L36 14 L30 23 L37 28 L25 30 L22 38 L19 30 L7 28 L14 23 L8 14 L18 16 Z"
+            fill="#E87F43"
+            stroke={INK}
+            strokeWidth="1.9"
+            strokeLinejoin="round"
+          />
+          <line x1="22" y1="14" x2="22" y2="33" stroke="#FFF1C9" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
+    case 'cockatoo':
+      // 🪶 Cockatoo's Sunny Crest Feather
+      return (
+        <svg viewBox="0 0 44 44" className={className} aria-hidden="true">
+          <path
+            d="M12 36 Q18 12 34 8 Q32 26 14 36 Z"
+            fill="#FDE073"
+            stroke="#9C711E"
+            strokeWidth="1.9"
+            strokeLinejoin="round"
+          />
+          <path d="M10 38 Q20 22 31 11" fill="none" stroke="#B68022" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      );
     case 'pinecone':
       // 🌰 Traveler Cat's Lucky Pinecone with Tiny Red Bow
       return (

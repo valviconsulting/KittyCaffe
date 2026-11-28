@@ -6,9 +6,9 @@ import {
 } from '../data/livingFriendship.ts';
 import type {
   FriendshipMomentId,
+  GuestId,
   LivingFriendshipState,
   PendingFriendGift,
-  RegularGuestId,
 } from '../types/game';
 
 export function createInitialLivingFriendshipState(): LivingFriendshipState {
@@ -97,7 +97,7 @@ export type LivingEventDirective =
 export function resolveNextLivingEvent(
   state: LivingFriendshipState,
   orderNumber: number,
-  previousGuestId?: RegularGuestId | 'mandrivnyk'
+  previousGuestId?: GuestId
 ): LivingEventDirective | null {
   if (state.pendingGift) {
     return {

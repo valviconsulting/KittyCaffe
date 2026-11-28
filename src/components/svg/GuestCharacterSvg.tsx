@@ -472,6 +472,53 @@ export const GuestCharacterSvg: React.FC<GuestCharacterSvgProps> = ({
         </g>
       )}
 
+      {/* Fallback silhouettes for new animal friends & honorary family guests (when PNGs load they replace this!) */}
+      {(guestId === 'raccoon' ||
+        guestId === 'red_panda' ||
+        guestId === 'cockatoo' ||
+        guestId === 'mariyka' ||
+        guestId === 'anyutka' ||
+        guestId === 'sisters') && (
+        <g>
+          <ellipse
+            cx="100"
+            cy="166"
+            rx="50"
+            ry="34"
+            fill={
+              guestId === 'raccoon'
+                ? '#A49B92'
+                : guestId === 'red_panda'
+                  ? '#C75E32'
+                  : guestId === 'cockatoo'
+                    ? '#FFF9EE'
+                    : '#F2C6D2'
+            }
+            stroke={INK}
+            strokeWidth="2.4"
+          />
+          <ellipse
+            cx="100"
+            cy="102"
+            rx="50"
+            ry="44"
+            fill={
+              guestId === 'raccoon'
+                ? '#C8BFB6'
+                : guestId === 'red_panda'
+                  ? '#DF7744'
+                  : guestId === 'cockatoo'
+                    ? '#FFFDF8'
+                    : '#FCE3D0'
+            }
+            stroke={INK}
+            strokeWidth="2.4"
+          />
+          <CatEyes emotion={emotion} />
+          <CatMouth emotion={emotion} />
+        </g>
+      )}
+
       {emotion === 'surprised' && <SurprisedAccent />}
       {emotion === 'no_coffee' && <NoCoffeeAccent />}
     </svg>

@@ -519,6 +519,15 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
                     </span>
                   )}
 
+                {order.isHonoraryGuest && guest.honoraryBadge && (
+                  <span
+                    data-honorary-badge="true"
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#D4972C] bg-gradient-to-r from-[#FFF5D4] to-[#FCE8F0] px-2 py-0.5 text-[10px] sm:text-[11px] font-bold text-[#6B3B0A]"
+                  >
+                    {guest.honoraryBadge}
+                  </span>
+                )}
+
                 {order.isMoodRiddle && (
                   <span
                     data-mood-riddle-badge="true"
@@ -583,7 +592,11 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
                     }`}
                   >
                     <span aria-hidden="true">
-                      {isPizzaRecipeId(order.pastryId) ? '🍕' : '🥐'}
+                      {isPizzaRecipeId(order.pastryId)
+                        ? '🍕'
+                        : order.pastryId?.startsWith('waffle_')
+                          ? '🧇'
+                          : '🥐'}
                     </span>
                     <span>{pastryRecipe.name}</span>
                   </button>
@@ -676,6 +689,9 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
                     ? ' • +10 🐟 за теплу дружбу 💌'
                     : ''}
                   {order.isMoodRiddle ? ' • +10 🐟 за загадку 🤔' : ''}
+                  {order.guestId === 'sisters'
+                    ? ' • +10 🐟 сімейний бонус 💖'
+                    : ''}
                   {guestIsBestFriend ? ' • +5 🐟 від друга 💖' : ''}
                 </span>
               )}

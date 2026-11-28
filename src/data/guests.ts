@@ -26,6 +26,7 @@ import type {
   ExpeditionDay2ChoiceId,
   ExpeditionStoryRole,
   GuestId,
+  HonoraryGuestId,
   LivingFriendshipState,
   MysteryDay1ChoiceId,
   MysteryDay2ChoiceId,
@@ -49,16 +50,78 @@ export const BEST_FRIEND_THRESHOLD = 3;
 
 const COLD_DRINK_IDS = new Set<DrinkRecipeId>([
   'strawberry_milkshake',
+  'vanilla_milkshake',
   'kids_mojito',
   'sunrise',
+  'orange_lemonade',
+  'berry_fizz',
+  'mint_orange_cooler',
   'starlight_cocktail',
 ]);
 
+const CAFFEINATED_DRINK_IDS = new Set<DrinkRecipeId>([
+  'espresso',
+  'americano',
+  'espresso_macchiato',
+  'cappuccino',
+  'cappuccino_cinnamon',
+  'latte',
+  'cinnamon_latte',
+  'matcha_latte',
+  'traveler_mocha',
+]);
+
+const ALL_BASE_DRINK_IDS: DrinkRecipeId[] = [
+  'espresso',
+  'americano',
+  'espresso_macchiato',
+  'cappuccino',
+  'cappuccino_cinnamon',
+  'latte',
+  'cinnamon_latte',
+  'babyccino',
+  'vanilla_milk_cloud',
+  'cocoa_marshmallow',
+  'hot_chocolate',
+  'cinnamon_cocoa',
+  'strawberry_milkshake',
+  'vanilla_milkshake',
+  'kids_mojito',
+  'sunrise',
+  'orange_lemonade',
+  'berry_fizz',
+  'mint_orange_cooler',
+];
+
+const ALL_BASE_PASTRY_IDS: PastryRecipeId[] = [
+  'croissant',
+  'warm_croissant',
+  'chocolate_cookie',
+  'donut_pink',
+  'donut_pink_sprinkles',
+  'donut_chocolate',
+  'donut_chocolate_sprinkles',
+  'donut_caramel',
+  'donut_caramel_sprinkles',
+  'waffle_honey',
+  'waffle_berry',
+  'waffle_choco',
+  'pizza_margherita',
+  'pizza_mushroom',
+  'pizza_hawaiian',
+  'pizza_cheese_corn',
+  'pizza_mur_late',
+];
+
 const LATTE_ART_ELIGIBLE_DRINKS = new Set<DrinkRecipeId>([
+  'espresso_macchiato',
   'cappuccino',
   'cappuccino_cinnamon',
   'babyccino',
+  'vanilla_milk_cloud',
   'latte',
+  'cinnamon_latte',
+  'hot_chocolate',
   'matcha_latte',
   'golden_cocoa',
   'traveler_mocha',
@@ -81,6 +144,8 @@ export interface GuestProfile {
   souvenirName: string;
   souvenirEmoji: string;
   isTraveler?: boolean;
+  isHonorary?: boolean;
+  honoraryBadge?: string;
 }
 
 export const GUESTS: Record<GuestId, GuestProfile> = {
@@ -262,7 +327,7 @@ export const GUESTS: Record<GuestId, GuestProfile> = {
       'Юхуу! Як освіжає! Аж вушка танцюють!',
       'Неймовірно смачно! Велике кроляче дякую!',
     ],
-    favoriteDrinks: ['kids_mojito'],
+    favoriteDrinks: ['kids_mojito', 'mint_orange_cooler', 'orange_lemonade'],
     favoritePastries: [
       'warm_croissant',
       'chocolate_cookie',
@@ -274,6 +339,225 @@ export const GUESTS: Record<GuestId, GuestProfile> = {
     favoriteComboLabel: 'Дитячий Мохіто + Морквяний кекс',
     souvenirName: 'Керамічна баночка-морквинка',
     souvenirEmoji: '🥕',
+  },
+  raccoon: {
+    id: 'raccoon',
+    name: 'Єнотик Річі',
+    subtitle: 'Винахідливий ласунчик',
+    accentBg: '#F6F0E4',
+    accentBorder: '#C7A97A',
+    greetings: [
+      'Привіт! Мої лапки відчувають, що сьогодні в меню щось неймовірно смачне!',
+      'Шурх-шурх! Я приніс гарний настрій і чекаю на свіжий смаколик!',
+    ],
+    weatherGreetings: {
+      sunny: 'Сонечко гріє — чудовий день спробувати щось новеньке в «Мур-Лате»!',
+      rainy: 'Дощик стукає у вікно — у вас тут так тепло й затишно!',
+      snowy: 'Я обтрусив сніжок із шарфика й прибіг до вас по частування!',
+    },
+    praises: [
+      'Ого-го, яка смакота! Аж хвостик смугастий підстрибує від радості!',
+      'Найкраща кав’ярня в лісі! Дякую від усього єнотячого серця!',
+    ],
+    favoriteDrinks: ['cinnamon_latte', 'hot_chocolate', 'orange_lemonade'],
+    favoritePastries: [
+      'donut_caramel_sprinkles',
+      'waffle_honey',
+      'pizza_mushroom',
+      'pizza_mur_late',
+    ],
+    secretFact:
+      'Річі щоранку дбайливо миє в струмку навіть уявні жолуді й колекціонує рецепти хрумких вафель!',
+    favoriteComboLabel: 'Лате з корицею + Пончик із карамельною глазур’ю',
+    souvenirName: 'Латунний жолудь удачі',
+    souvenirEmoji: '🌰',
+  },
+  red_panda: {
+    id: 'red_panda',
+    name: 'Пандочка Руді',
+    subtitle: 'Лагідна гімалайська мрійниця',
+    accentBg: '#FCEFE8',
+    accentBorder: '#DF9F86',
+    greetings: [
+      'Добрий день! У вашій кав’ярні пахне так тепло, немов у затишній хмаринці!',
+      'Привіт-привіт! Можна мені щось ніжне й ароматне?',
+    ],
+    weatherGreetings: {
+      sunny: 'Який теплий день! Хочеться легкого й смачного частування!',
+      rainy: 'У дощову погоду так приємно сховатися під пледом у «Мур-Лате»!',
+      snowy: 'Сніжок нагадує мені Гімалаї! Час на щось солоденьке й затишне!',
+    },
+    praises: [
+      'Ммм, як ніжно й смачно! Ти справжнє диво, дякую!',
+      'У мене аж вушка зашарілися від задоволення! Прекрасно!',
+    ],
+    favoriteDrinks: ['cinnamon_cocoa', 'vanilla_milk_cloud', 'berry_fizz'],
+    favoritePastries: [
+      'waffle_berry',
+      'donut_caramel',
+      'pizza_margherita',
+      'warm_croissant',
+    ],
+    secretFact:
+      'Руді вміє спати на найтоншій гілочці, обійнявши свій пухнастий рудий хвіст як подушку!',
+    favoriteComboLabel: 'Пряне какао + Бельгійська вафля з полуницею',
+    souvenirName: 'Золотий кленовий листочок',
+    souvenirEmoji: '🍁',
+  },
+  cockatoo: {
+    id: 'cockatoo',
+    name: 'Папужка Коко',
+    subtitle: 'Веселий співак із чубчиком',
+    accentBg: '#F2F8FC',
+    accentBorder: '#9EC5E0',
+    greetings: [
+      'Цвірінь-привіт! Мій жовтий чубчик уже танцює в очікуванні смаколика!',
+      'Привіт, друзі! Заспіваю вам пісеньку за улюблене частування!',
+    ],
+    weatherGreetings: {
+      sunny: 'Яке яскраве сонце! Ідеальний час для освіжаючого напою й хрумкої смакоти!',
+      rainy: 'Крап-крап за вікном — чудова мелодія для нашої кав’ярні!',
+      snowy: 'Сніжинки літають, наче пір’їнки! Зігріємося смачненьким!',
+    },
+    praises: [
+      'Ке-ке-ке! Фантастично смачно! Мій чубчик стоїть сторчма від захвату!',
+      'Браво-браво! Це заслуговує найвеселішої пісні на всю кав’ярню!',
+    ],
+    favoriteDrinks: ['mint_orange_cooler', 'vanilla_milkshake', 'orange_lemonade'],
+    favoritePastries: [
+      'pizza_hawaiian',
+      'waffle_choco',
+      'donut_caramel_sprinkles',
+      'chocolate_cookie',
+    ],
+    secretFact:
+      'Коко вивчив усі дзвоники кав’ярні й інколи сам весело каже «Дзінь!», коли пічка гріє круасан!',
+    favoriteComboLabel: 'М’ятний цитрус + Піца «Гавайська»',
+    souvenirName: 'Сонячне пір’ячко какаду',
+    souvenirEmoji: '🪶',
+  },
+  mariyka: {
+    id: 'mariyka',
+    name: 'Марійка',
+    subtitle: 'Почесна гостя • Сестричка власниці',
+    accentBg: '#EAF7F1',
+    accentBorder: '#8EC5AC',
+    greetings: [
+      'Привітик! Я забігла в гості до нашої найкращої кав’ярні «Мур-Лате»!',
+      'Ура! Я так люблю приходити сюди до сестрички й Марципана!',
+    ],
+    weatherGreetings: {
+      sunny: 'Сонечко світить, і я прибігла по найсмачніший смаколик!',
+      rainy: 'Надворі дощик, а в нашій кав’ярні завжди тепло й весело!',
+      snowy: 'На вулиці стільки снігу! Зробиш мені щось дуже смачненьке?',
+    },
+    praises: [
+      'Вау, як смачно!! Ти найкраща бариста у всьому світі! Обіймаю! 💖',
+      'Ммм, обожнюю «Мур-Лате»! Дякую-дякую, це суперсмачно!',
+    ],
+    favoriteDrinks: [
+      'vanilla_milk_cloud',
+      'strawberry_milkshake',
+      'hot_chocolate',
+      'berry_fizz',
+      'cocoa_marshmallow',
+    ],
+    favoritePastries: [
+      'waffle_berry',
+      'donut_pink_sprinkles',
+      'pizza_cheese_corn',
+      'pizza_hawaiian',
+      'waffle_choco',
+    ],
+    secretFact:
+      'Марійка — найголовніша дегустаторка «Мур-Лате» й завжди першою придумує, які стікери пасують до стаканчиків!',
+    favoriteComboLabel: 'Полуничний мілкшейк + Бельгійська вафля з полуницею',
+    souvenirName: 'Сердечко від сестрички',
+    souvenirEmoji: '💚',
+    isHonorary: true,
+    honoraryBadge: '👑 Почесна гостя • Сестричка',
+  },
+  anyutka: {
+    id: 'anyutka',
+    name: 'Анютка',
+    subtitle: 'Власниця кав’ярні «Мур-Лате»',
+    accentBg: '#FDF0F3',
+    accentBorder: '#DCA0B3',
+    greetings: [
+      'Привіт! Зайшла перевірити, як справи в нашій кав’ярні та чи муркоче Марципан!',
+      'Який сьогодні чудовий день у «Мур-Лате»! Приготуєш мені смачну паузу?',
+    ],
+    weatherGreetings: {
+      sunny: 'Сонячний настрій у нашій кав’ярні! Хочу спробувати щось особливе з меню!',
+      rainy: 'У такий затишний дощик у «Мур-Лате» найкраще влаштувати смачну перерву!',
+      snowy: 'Як казково за вікном! Час почастуватися чимось смачненьким разом із Марципаном!',
+    },
+    praises: [
+      'Ідеально! Пишаюся нашою кав’ярнею — смак просто неймовірний! ✨',
+      'Ммм, справжній шедевр! Тримай додаткові монетки для розвитку «Мур-Лате»!',
+    ],
+    favoriteDrinks: [
+      'hot_chocolate',
+      'vanilla_milkshake',
+      'strawberry_milkshake',
+      'berry_fizz',
+      'orange_lemonade',
+    ],
+    favoritePastries: [
+      'waffle_berry',
+      'waffle_choco',
+      'pizza_margherita',
+      'pizza_mur_late',
+      'donut_caramel_sprinkles',
+    ],
+    secretFact:
+      'Анютка створила «Мур-Лате», щоб кожен пухнастий друг у містечку завжди мав найтепліше місце для зустрічей!',
+    favoriteComboLabel: 'Гарячий шоколад + Бельгійська вафля з полуницею',
+    souvenirName: 'Золотий значок власниці',
+    souvenirEmoji: '👑',
+    isHonorary: true,
+    honoraryBadge: '👑 Власниця кав’ярні',
+  },
+  sisters: {
+    id: 'sisters',
+    name: 'Анютка і Марійка',
+    subtitle: 'Сестрички на затишній перерві',
+    accentBg: '#FFF4EC',
+    accentBorder: '#E2A68C',
+    greetings: [
+      'Привіт! Сьогодні ми завітали вдвох — час для нашої улюбленої сестринської смакоти! 💖',
+      'Ура, ми прийшли разом! Почастуєш нас чимось особливим у «Мур-Лате»?',
+    ],
+    weatherGreetings: {
+      sunny: 'Ми нагулялися на сонечку й прийшли вдвох до нашої улюбленої кав’ярні!',
+      rainy: 'Сховалися від дощику разом у «Мур-Лате» — тут найкраще вдвох!',
+      snowy: 'Ми прийшли з прогулянки по снігу! Час зігрітися смачним частуванням вдвох!',
+    },
+    praises: [
+      'Ой, як же смачно вдвох!! Найкращий сімейний момент у «Мур-Лате»! 💖✨',
+      'Дякуємо!! Це просто казка — тримай щедрий сестринський бонус +10 🐟!',
+    ],
+    favoriteDrinks: [
+      'strawberry_milkshake',
+      'vanilla_milkshake',
+      'hot_chocolate',
+      'cocoa_marshmallow',
+      'berry_fizz',
+    ],
+    favoritePastries: [
+      'waffle_berry',
+      'waffle_choco',
+      'pizza_hawaiian',
+      'pizza_mur_late',
+      'donut_pink_sprinkles',
+    ],
+    secretFact:
+      'Коли Анютка і Марійка приходять до «Мур-Лате» вдвох, навіть котик Марципан муркоче вдвічі голосніше!',
+    favoriteComboLabel: 'Мілкшейк + Бельгійська вафля або Піца на двох 💖',
+    souvenirName: 'Сімейне фото сестричок',
+    souvenirEmoji: '💖',
+    isHonorary: true,
+    honoraryBadge: '💖 Сестрички разом (+10 🐟)',
   },
   mandrivnyk: {
     id: 'mandrivnyk',
@@ -313,37 +597,57 @@ export const REGULAR_GUEST_IDS: RegularGuestId[] = [
   'marsel',
   'sofiya',
   'miya',
+  'raccoon',
+  'red_panda',
+  'cockatoo',
 ];
 
-const COLD_LOVING_GUESTS: RegularGuestId[] = ['miya', 'luna', 'puh'];
-const WARM_LOVING_GUESTS: RegularGuestId[] = [
-  'puh',
-  'persyk',
-  'marsel',
-  'sofiya',
+export const HONORARY_GUEST_IDS: HonoraryGuestId[] = [
+  'mariyka',
+  'anyutka',
+  'sisters',
 ];
+
+const NO_CAFFEINE_GUESTS = new Set<GuestId>([
+  'puh',
+  'mariyka',
+  'anyutka',
+  'sisters',
+]);
+
 const MATCHA_LOVING_GUESTS: RegularGuestId[] = [
   'persyk',
   'luna',
   'marsel',
   'miya',
-];
-const CARROT_CAKE_LOVING_GUESTS: RegularGuestId[] = [
-  'miya',
-  'puh',
-  'persyk',
-  'sofiya',
+  'raccoon',
+  'red_panda',
+  'cockatoo',
 ];
 
 function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
+function pickRandomExcluding<T>(arr: T[], exclude?: T | null): T {
+  const filtered = exclude !== undefined && exclude !== null
+    ? arr.filter((item) => item !== exclude)
+    : arr;
+  return pickRandom(filtered.length > 0 ? filtered : arr);
+}
+
 export function isBestFriend(
   friendship: Partial<Record<GuestId, number>>,
   guestId: GuestId
 ): boolean {
-  if (guestId === 'mandrivnyk') return false;
+  if (
+    guestId === 'mandrivnyk' ||
+    guestId === 'mariyka' ||
+    guestId === 'anyutka' ||
+    guestId === 'sisters'
+  ) {
+    return false;
+  }
   return (friendship[guestId] ?? 0) >= BEST_FRIEND_THRESHOLD;
 }
 
@@ -353,7 +657,10 @@ export interface GenerateOrderOptions {
   forceTakeaway?: boolean;
   unlockedRecipes?: UnlockableRecipeId[];
   forceTraveler?: boolean;
+  forceHonoraryGuest?: HonoraryGuestId | null;
   forceUnlockedRecipe?: UnlockableRecipeId | null;
+  previousDrinkId?: DrinkRecipeId | 'secret_daily' | 'traveler_any';
+  previousPastryId?: PastryRecipeId;
   birthdayStory?: {
     role: 'prep_day1' | 'prep_day2' | 'finale_party';
     theme: BirthdayThemeId;
@@ -395,7 +702,10 @@ export function generateOrder(
     forceTakeaway,
     unlockedRecipes = [],
     forceTraveler,
+    forceHonoraryGuest,
     forceUnlockedRecipe,
+    previousDrinkId,
+    previousPastryId,
     birthdayStory,
     mysteryStory,
     starlightStory,
@@ -799,25 +1109,116 @@ export function generateOrder(
     }
   }
 
-  // Orders 7+: Alternate combo & single, weather-aware + Secret Drink + Unlocked Recipes!
-  const isCombo = orderNumber % 2 === 1;
+  // Helper to assemble the full eligible café menu for true random variety (respecting caffeine safety & unlocked items!)
+  const buildEligibleDrinks = (gId: GuestId): DrinkRecipeId[] => {
+    const noCaffeine = NO_CAFFEINE_GUESTS.has(gId);
+    const all: DrinkRecipeId[] = [
+      ...ALL_BASE_DRINK_IDS,
+      ...(hasMatcha ? (['matcha_latte'] as DrinkRecipeId[]) : []),
+      ...(goldenCocoaUnlocked ? (['golden_cocoa'] as DrinkRecipeId[]) : []),
+      ...(travelerMochaUnlocked ? (['traveler_mocha'] as DrinkRecipeId[]) : []),
+      ...(starlightCocktailUnlocked
+        ? (['starlight_cocktail'] as DrinkRecipeId[])
+        : []),
+    ];
+    return noCaffeine ? all.filter((d) => !CAFFEINATED_DRINK_IDS.has(d)) : all;
+  };
 
-  // ~25% chance to request the player's Secret Drink of the Day (if created)
-  if (secretDrink && Math.random() < 0.25) {
+  const buildEligiblePastries = (): PastryRecipeId[] => [
+    ...ALL_BASE_PASTRY_IDS,
+    ...(hasCarrotCake ? (['carrot_cake'] as PastryRecipeId[]) : []),
+  ];
+
+  const pickVariedDrink = (gId: GuestId): DrinkRecipeId => {
+    const guest = GUESTS[gId];
+    const allEligible = buildEligibleDrinks(gId);
+    const favPool = guest.favoriteDrinks.filter((d) => allEligible.includes(d));
+    // 32% signature favorite, 68% true random across the ENTIRE eligible café menu!
+    const useFullMenu = favPool.length === 0 || Math.random() < 0.68;
+    const basePool = useFullMenu ? allEligible : favPool;
+
+    const coldPool = basePool.filter((d) => COLD_DRINK_IDS.has(d));
+    const hotPool = basePool.filter((d) => !COLD_DRINK_IDS.has(d));
+
+    let chosenPool = basePool;
+    if (weather === 'sunny' && coldPool.length > 0 && Math.random() < 0.56) {
+      chosenPool = coldPool;
+    } else if (weather !== 'sunny' && hotPool.length > 0 && Math.random() < 0.64) {
+      chosenPool = hotPool;
+    }
+    const prevDrinkExclude =
+      previousDrinkId &&
+      previousDrinkId !== 'secret_daily' &&
+      previousDrinkId !== 'traveler_any'
+        ? previousDrinkId
+        : undefined;
+    const withoutPrev = prevDrinkExclude
+      ? chosenPool.filter((d) => d !== prevDrinkExclude)
+      : chosenPool;
+    if (withoutPrev.length > 0) return pickRandom(withoutPrev);
+    return pickRandomExcluding(allEligible, prevDrinkExclude);
+  };
+
+  const pickVariedPastry = (gId: GuestId): PastryRecipeId => {
+    const guest = GUESTS[gId];
+    const allPastries = buildEligiblePastries();
+    const favPool = guest.favoritePastries.filter((p) => allPastries.includes(p));
+    // 32% guest favorite, 68% true random across all pastries, waffles, caramel donuts & 5 pizzas!
+    const pool = favPool.length === 0 || Math.random() < 0.68 ? allPastries : favPool;
+    const withoutPrev = previousPastryId
+      ? pool.filter((p) => p !== previousPastryId)
+      : pool;
+    if (withoutPrev.length > 0) return pickRandom(withoutPrev);
+    return pickRandomExcluding(allPastries, previousPastryId);
+  };
+
+  // 3c. Honorary VIP Family Visits: Mariyka, Anyutka & Sisters Duo on clean even slots (#10, #16, #22, #28...) — zero collision with Traveler (#8,#14,#20) or Living Friendship (odd slots)!
+  const isScheduledHonorary =
+    orderNumber >= 10 &&
+    orderNumber % 6 === 4 &&
+    !HONORARY_GUEST_IDS.includes(previousGuestId as HonoraryGuestId);
+  const honoraryId: HonoraryGuestId | null =
+    forceHonoraryGuest ??
+    (isScheduledHonorary
+      ? HONORARY_GUEST_IDS[Math.floor(orderNumber / 6) % HONORARY_GUEST_IDS.length]
+      : null);
+
+  if (honoraryId) {
+    const isSistersDuo = honoraryId === 'sisters';
+    const honCombo = isSistersDuo || Math.random() < 0.72;
+    const honDrink = pickVariedDrink(honoraryId);
+    const honPastry = honCombo ? pickVariedPastry(honoraryId) : undefined;
+    const honLatteArt =
+      serviceMode === 'dine-in' &&
+      LATTE_ART_ELIGIBLE_DRINKS.has(honDrink) &&
+      Math.random() < 0.55;
+    return {
+      id: orderNumber,
+      guestId: honoraryId,
+      drinkId: honDrink,
+      pastryId: honPastry,
+      isCombo: honCombo,
+      weatherAtArrival: weather,
+      serviceMode: isSistersDuo ? 'dine-in' : serviceMode,
+      wantsLatteArt: honLatteArt,
+      isHonoraryGuest: true,
+    };
+  }
+
+  // Orders 7+: Rich true random menu variety across all 9 animal friends, 23 drinks & 18 pastries/pizzas!
+  const isCombo = orderNumber % 2 === 1 || Math.random() < 0.25;
+
+  // ~20% chance to request the player's Secret Drink of the Day (if created)
+  if (secretDrink && Math.random() < 0.2) {
     const hasCaffeine =
       secretDrink.category === 'hot' &&
       ((secretDrink.hotIngredients?.espresso ?? 0) > 0 ||
         (secretDrink.hotIngredients?.matcha ?? 0) > 0);
     const pool = REGULAR_GUEST_IDS.filter(
-      (id) => id !== previousGuestId && (!hasCaffeine || id !== 'puh')
+      (id) => id !== previousGuestId && (!hasCaffeine || !NO_CAFFEINE_GUESTS.has(id))
     );
     const guestId = pickRandom(pool);
-    const guest = GUESTS[guestId];
-    const guestPastries: PastryRecipeId[] =
-      hasCarrotCake && CARROT_CAKE_LOVING_GUESTS.includes(guestId)
-        ? [...guest.favoritePastries, 'carrot_cake']
-        : guest.favoritePastries;
-    const pastryId = isCombo ? pickRandom(guestPastries) : undefined;
+    const pastryId = isCombo ? pickVariedPastry(guestId) : undefined;
     const wantsLatteArt =
       serviceMode === 'dine-in' &&
       secretDrink.category === 'hot' &&
@@ -841,70 +1242,16 @@ export function generateOrder(
     };
   }
 
-  const preferCold =
-    weather === 'sunny' ? Math.random() < 0.68 : Math.random() < 0.2;
-
-  const preferredPool = (
-    preferCold ? COLD_LOVING_GUESTS : WARM_LOVING_GUESTS
-  ).filter((id) => id !== previousGuestId);
-  const fallbackPool = REGULAR_GUEST_IDS.filter((id) => id !== previousGuestId);
-  const guestId =
-    preferredPool.length > 0
-      ? pickRandom(preferredPool)
-      : pickRandom(fallbackPool);
-
-  const guest = GUESTS[guestId];
-
-  const availableDrinks: DrinkRecipeId[] = [
-    ...guest.favoriteDrinks,
-    ...(hasMatcha && MATCHA_LOVING_GUESTS.includes(guestId)
-      ? (['matcha_latte'] as DrinkRecipeId[])
-      : []),
-    ...(goldenCocoaUnlocked ? (['golden_cocoa'] as DrinkRecipeId[]) : []),
-    ...(travelerMochaUnlocked && guestId !== 'puh'
-      ? (['traveler_mocha'] as DrinkRecipeId[])
-      : []),
-    ...(starlightCocktailUnlocked
-      ? (['starlight_cocktail'] as DrinkRecipeId[])
-      : []),
-  ];
-
-  const coldDrinks = availableDrinks.filter((d) => COLD_DRINK_IDS.has(d));
-  const hotDrinks = availableDrinks.filter((d) => !COLD_DRINK_IDS.has(d));
-
-  let drinkId: DrinkRecipeId;
-  if (weather === 'sunny' && coldDrinks.length > 0 && Math.random() < 0.72) {
-    drinkId = pickRandom(coldDrinks);
-  } else if (weather !== 'sunny' && hotDrinks.length > 0 && Math.random() < 0.82) {
-    drinkId = pickRandom(hotDrinks);
-  } else {
-    drinkId = pickRandom(availableDrinks);
-  }
-
-  let pastryId: PastryRecipeId | undefined;
-  if (isCombo) {
-    const availablePastries: PastryRecipeId[] =
-      hasCarrotCake && CARROT_CAKE_LOVING_GUESTS.includes(guestId)
-        ? [...guest.favoritePastries, 'carrot_cake']
-        : guest.favoritePastries;
-
-    if (hasCarrotCake && guestId === 'miya' && Math.random() < 0.6) {
-      pastryId = 'carrot_cake';
-    } else if (
-      weather !== 'sunny' &&
-      availablePastries.includes('warm_croissant') &&
-      Math.random() < 0.7
-    ) {
-      pastryId = 'warm_croissant';
-    } else {
-      pastryId = pickRandom(availablePastries);
-    }
-  }
+  // Fair random selection across ALL 9 animal friends (never repeating the same guest twice in a row!)
+  const guestPool = REGULAR_GUEST_IDS.filter((id) => id !== previousGuestId);
+  const guestId = pickRandom(guestPool);
+  const drinkId = pickVariedDrink(guestId);
+  const pastryId = isCombo ? pickVariedPastry(guestId) : undefined;
 
   const wantsLatteArt =
     serviceMode === 'dine-in' &&
     LATTE_ART_ELIGIBLE_DRINKS.has(drinkId) &&
-    Math.random() < 0.5;
+    Math.random() < 0.45;
 
   return {
     id: orderNumber,
@@ -1044,23 +1391,49 @@ export function buildOrderGreeting(
   }
   if (order.pastryId && isPizzaRecipeId(order.pastryId)) {
     const pizzaName = PASTRY_RECIPES[order.pastryId].name;
-    const basePizza = `Ммм, із пічки так пахне гарячим сиром! Приготуєш мені «${drinkName}» та «${pizzaName}»?`;
+    const basePizza =
+      order.guestId === 'sisters'
+        ? `Ми завітали вдвох! Приготуєш нам «${drinkName}» та гарячу «${pizzaName}»?`
+        : `Ммм, із пічки так пахне гарячим сиром! Приготуєш мені «${drinkName}» та «${pizzaName}»?`;
     return order.wantsLatteArt
       ? `${basePizza} І щось миле на пінці!`
       : basePizza;
   }
+  if (order.pastryId && order.pastryId.startsWith('waffle_')) {
+    const waffleName = PASTRY_RECIPES[order.pastryId].name;
+    const baseWaffle =
+      order.guestId === 'sisters'
+        ? `Ми так любимо хрумкі вафлі вдвох! Зроби нам, будь ласка, «${drinkName}» і «${waffleName}»!`
+        : `Ой, як пахне свіжими бельгійськими вафлями! Приготуєш мені «${drinkName}» та «${waffleName}»?`;
+    return order.wantsLatteArt
+      ? `${baseWaffle} І гарний малюнок на пінці!`
+      : baseWaffle;
+  }
 
-  // Regular / Weather greeting + optional Latte Art wish
+  // Regular / Honorary / Weather greeting — if guest randomly picked a drink outside their favorite signature, name it warmly!
   const guest = GUESTS[order.guestId];
-  const base =
-    order.id >= 3 || weather !== 'sunny'
-      ? order.id % 2 === 1 || weather !== 'sunny'
-        ? guest.weatherGreetings[weather]
-        : guest.greetings[order.id % guest.greetings.length]
-      : guest.greetings[order.id % guest.greetings.length];
+  const isSignatureDrink =
+    order.drinkId === 'secret_daily' ||
+    order.drinkId === 'traveler_any' ||
+    guest.favoriteDrinks.includes(order.drinkId);
+
+  let base: string;
+  if (!isSignatureDrink && order.id >= 7) {
+    const intro = guest.greetings[order.id % guest.greetings.length];
+    base = order.pastryId
+      ? `${intro} Сьогодні хочу спробувати «${drinkName}» та «${PASTRY_RECIPES[order.pastryId].name}»!`
+      : `${intro} Сьогодні хочу спробувати «${drinkName}»!`;
+  } else {
+    base =
+      order.id >= 3 || weather !== 'sunny'
+        ? order.id % 2 === 1 || weather !== 'sunny'
+          ? guest.weatherGreetings[weather]
+          : guest.greetings[order.id % guest.greetings.length]
+        : guest.greetings[order.id % guest.greetings.length];
+  }
 
   if (order.wantsLatteArt) {
-    return order.drinkId === 'latte'
+    return order.drinkId === 'latte' || order.drinkId === 'cinnamon_latte'
       ? `${base} І намалюй, будь ласка, щось гарненьке на молочній шапочці!`
       : `${base} І намалюй, будь ласка, щось гарненьке на пінці!`;
   }
