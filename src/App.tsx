@@ -1782,11 +1782,11 @@ export function App() {
       if (prev.ownedAccessories.includes(id) || prev.coins < price) return prev;
       const nextEquipped = { ...prev.equippedAccessories };
       if (itemMeta.slot === 'head') {
-        nextEquipped.head = id as 'chef_hat' | 'gold_crown';
+        nextEquipped.head = id as CafeSaveState['equippedAccessories']['head'];
       } else if (itemMeta.slot === 'eyes') {
-        nextEquipped.eyes = id as 'heart_glasses';
+        nextEquipped.eyes = id as CafeSaveState['equippedAccessories']['eyes'];
       } else {
-        nextEquipped.neck = id as 'red_bowtie' | 'knit_scarf';
+        nextEquipped.neck = id as CafeSaveState['equippedAccessories']['neck'];
       }
       return {
         ...prev,
@@ -1807,16 +1807,38 @@ export function App() {
       const nextEquipped = { ...prev.equippedAccessories };
       if (itemMeta.slot === 'head') {
         nextEquipped.head =
-          nextEquipped.head === id ? null : (id as 'chef_hat' | 'gold_crown');
+          nextEquipped.head === id
+            ? null
+            : (id as CafeSaveState['equippedAccessories']['head']);
       } else if (itemMeta.slot === 'eyes') {
         nextEquipped.eyes =
-          nextEquipped.eyes === id ? null : (id as 'heart_glasses');
+          nextEquipped.eyes === id
+            ? null
+            : (id as CafeSaveState['equippedAccessories']['eyes']);
       } else {
         nextEquipped.neck =
-          nextEquipped.neck === id ? null : (id as 'red_bowtie' | 'knit_scarf');
+          nextEquipped.neck === id
+            ? null
+            : (id as CafeSaveState['equippedAccessories']['neck']);
       }
       return { ...prev, equippedAccessories: nextEquipped };
     });
+    sound.playPop();
+  };
+
+  const handleClearAllAccessories = () => {
+    if (
+      !saveState.equippedAccessories.head &&
+      !saveState.equippedAccessories.eyes &&
+      !saveState.equippedAccessories.neck
+    ) {
+      return;
+    }
+    canAutoSaveRef.current = true;
+    setSaveState((prev) => ({
+      ...prev,
+      equippedAccessories: { head: null, eyes: null, neck: null },
+    }));
     sound.playPop();
   };
 
@@ -3221,6 +3243,7 @@ export function App() {
                 }}
                 onBuyAccessory={handleBuyAccessory}
                 onToggleEquipAccessory={handleToggleEquipAccessory}
+                onClearAccessories={handleClearAllAccessories}
                 onBuyDecor={handleBuyDecor}
                 onToggleDecor={handleToggleDecor}
                 onToggleMusicBox={handleToggleMusicBox}

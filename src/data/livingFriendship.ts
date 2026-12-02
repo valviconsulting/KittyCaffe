@@ -206,11 +206,23 @@ export function buildAmbientObservation(
     candidates.push(
       '👑 Ого, яка золота корона на Марципані — справжній король затишку!'
     );
+  } else if (ctx.equippedAccessories.head === 'straw_hat') {
+    candidates.push(
+      '👒 Солом’яний капелюшок із ромашкою так пасує Марципану — справжнє літо!'
+    );
+  } else if (ctx.equippedAccessories.head === 'flower_crown') {
+    candidates.push(
+      '🌸 Який ніжний квітковий віночок у Марципана — неначе лісовий принц!'
+    );
   }
 
   if (ctx.equippedAccessories.eyes === 'heart_glasses') {
     candidates.push(
       '💖 Марципану так пасують рожеві окуляри-сердечка — справжня зірка кав’ярні!'
+    );
+  } else if (ctx.equippedAccessories.eyes === 'star_glasses') {
+    candidates.push(
+      '⭐ Золоті зіркові окуляри на Марципані сяють, немов справжні зірочки!'
     );
   }
 
@@ -221,6 +233,10 @@ export function buildAmbientObservation(
   } else if (ctx.equippedAccessories.neck === 'knit_scarf') {
     candidates.push(
       '🧣 Марципану так тепло й затишно у в’язаному шарфику!'
+    );
+  } else if (ctx.equippedAccessories.neck === 'bell_collar') {
+    candidates.push(
+      '🔔 Тихенький дзенькіт золотого дзвіночка на Марципані такий милий!'
     );
   }
 
@@ -237,6 +253,18 @@ export function buildAmbientObservation(
   if (ctx.enabledDecor.includes('daisy_vase')) {
     candidates.push(
       '🌼 Свіжі ромашки на стійці роблять кав’ярню ще сонячнішою!'
+    );
+  }
+
+  if (ctx.enabledDecor.includes('cozy_lamp')) {
+    candidates.push(
+      '🍄 Яка чарівна лампа-грибочок сяє на стійці — так затишно й тепло!'
+    );
+  }
+
+  if (ctx.enabledDecor.includes('hanging_fern')) {
+    candidates.push(
+      '🍓 Дивись, у підвісному кошику біля вікна достигають соковиті сунички!'
     );
   }
 

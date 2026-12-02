@@ -111,6 +111,24 @@ export const MarzipanAccessoriesOverlaySvg: React.FC<{
           <stop offset="48%" stopColor="#F2C04B" />
           <stop offset="100%" stopColor="#C48924" />
         </linearGradient>
+        {/* Woven honey straw sun-hat gradient */}
+        <linearGradient id={`ma-straw-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FCE7A8" />
+          <stop offset="55%" stopColor="#E6BD6A" />
+          <stop offset="100%" stopColor="#BE8E3E" />
+        </linearGradient>
+        {/* Translucent golden-amber star sunglasses lens gradient */}
+        <linearGradient id={`ma-star-${uid}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FFF4A6" stopOpacity="0.9" />
+          <stop offset="55%" stopColor="#F5BD42" stopOpacity="0.82" />
+          <stop offset="100%" stopColor="#CF861C" stopOpacity="0.86" />
+        </linearGradient>
+        {/* Lavender-rose velvet bell collar gradient */}
+        <linearGradient id={`ma-collar-${uid}`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#C69BE0" />
+          <stop offset="50%" stopColor="#A974CA" />
+          <stop offset="100%" stopColor="#8552A6" />
+        </linearGradient>
       </defs>
 
       {/* NECK SLOT: Knitted Wool Scarf OR Velvet Red Bow-Tie */}
@@ -373,6 +391,212 @@ export const MarzipanAccessoriesOverlaySvg: React.FC<{
           <circle cx="33.5" cy="-0.5" r="2.2" fill="#D4F7E2" opacity="0.85" />
         </g>
       )}
+
+      {/* HEAD SLOT (Wave 3): Woven Honey-Straw Sun Hat with Blush Ribbon & Daisy */}
+      {equipped.head === 'straw_hat' && (
+        <g transform={anchors.chefHat}>
+          <ellipse cx="0" cy="22" rx="112" ry="22" fill="#4A250E" opacity="0.22" />
+          {/* Wide woven sun-hat brim */}
+          <ellipse
+            cx="0"
+            cy="12"
+            rx="116"
+            ry="28"
+            fill={`url(#ma-straw-${uid})`}
+            stroke={INK}
+            strokeWidth="4.4"
+          />
+          <ellipse
+            cx="0"
+            cy="10"
+            rx="94"
+            ry="18"
+            fill="none"
+            stroke="#C69546"
+            strokeWidth="2.8"
+            strokeDasharray="10 7"
+            opacity="0.65"
+          />
+          {/* Rounded woven straw dome */}
+          <path
+            d="M-64 6 C-62 -56 -32 -78 0 -78 C32 -78 62 -56 64 6 Q0 20 -64 6 Z"
+            fill={`url(#ma-straw-${uid})`}
+            stroke={INK}
+            strokeWidth="4.4"
+            strokeLinejoin="round"
+          />
+          {/* Braided straw texture rings */}
+          <path
+            d="M-54 -28 Q0 -16 54 -28 M-44 -50 Q0 -40 44 -50"
+            fill="none"
+            stroke="#C2903E"
+            strokeWidth="3.2"
+            strokeDasharray="9 6"
+            opacity="0.6"
+          />
+          {/* Blush-rose silk hat ribbon */}
+          <path
+            d="M-63 -6 Q0 10 63 -6 L64 8 Q0 24 -64 8 Z"
+            fill="#EA87A4"
+            stroke={INK}
+            strokeWidth="3.6"
+            strokeLinejoin="round"
+          />
+          {/* Fresh chamomile daisy tucked into the ribbon */}
+          <g transform="translate(46, 0)">
+            {[0, 72, 144, 216, 288].map((deg) => (
+              <circle
+                key={deg}
+                cx="0"
+                cy="-11"
+                r="7"
+                transform={`rotate(${deg})`}
+                fill="#FFFDF8"
+                stroke={INK}
+                strokeWidth="2.2"
+              />
+            ))}
+            <circle cx="0" cy="0" r="8" fill="#F5C44B" stroke={INK} strokeWidth="2.4" />
+          </g>
+        </g>
+      )}
+
+      {/* HEAD SLOT (Wave 3): Woodland Daisy & Berry Flower Crown */}
+      {equipped.head === 'flower_crown' && (
+        <g transform={anchors.goldCrown}>
+          <g transform="translate(0, -14)">
+          <ellipse cx="0" cy="18" rx="76" ry="15" fill="#4A250E" opacity="0.18" />
+          {/* Woven leafy green vine arc */}
+          <path
+            d="M-74 10 Q0 28 74 10"
+            fill="none"
+            stroke="#549864"
+            strokeWidth="12"
+            strokeLinecap="round"
+          />
+          <path
+            d="M-74 10 Q0 28 74 10"
+            fill="none"
+            stroke="#82C48F"
+            strokeWidth="4.5"
+            strokeLinecap="round"
+          />
+          {/* Leaf pairs */}
+          {[
+            { x: -64, y: 2, r: -34 },
+            { x: -24, y: 12, r: -18 },
+            { x: 24, y: 12, r: 18 },
+            { x: 64, y: 2, r: 34 },
+          ].map((lf, idx) => (
+            <ellipse
+              key={idx}
+              cx={lf.x}
+              cy={lf.y}
+              rx="15"
+              ry="7.5"
+              transform={`rotate(${lf.r} ${lf.x} ${lf.y})`}
+              fill="#68B177"
+              stroke={INK}
+              strokeWidth="2.8"
+            />
+          ))}
+          {/* 3 Chamomile daisies & 2 pink blossoms */}
+          {[
+            { x: -46, y: 4, s: 0.9, petal: '#FFFDF8', center: '#F5C44B' },
+            { x: 0, y: 10, s: 1.15, petal: '#FFFDF8', center: '#F5C44B' },
+            { x: 46, y: 4, s: 0.9, petal: '#FFFDF8', center: '#F5C44B' },
+            { x: -24, y: 8, s: 0.78, petal: '#FBC2D4', center: '#F8DC78' },
+            { x: 24, y: 8, s: 0.78, petal: '#FBC2D4', center: '#F8DC78' },
+          ].map((fl, idx) => (
+            <g key={idx} transform={`translate(${fl.x}, ${fl.y}) scale(${fl.s})`}>
+              {[0, 72, 144, 216, 288].map((deg) => (
+                <circle
+                  key={deg}
+                  cx="0"
+                  cy="-12"
+                  r="7.5"
+                  transform={`rotate(${deg})`}
+                  fill={fl.petal}
+                  stroke={INK}
+                  strokeWidth="2.5"
+                />
+              ))}
+              <circle cx="0" cy="0" r="8" fill={fl.center} stroke={INK} strokeWidth="2.5" />
+            </g>
+          ))}
+          {/* Glossy red woodland berries */}
+          <circle cx="-68" cy="12" r="6" fill="#E34B68" stroke={INK} strokeWidth="2.2" />
+          <circle cx="68" cy="12" r="6" fill="#E34B68" stroke={INK} strokeWidth="2.2" />
+          </g>
+        </g>
+      )}
+
+      {/* EYES SLOT (Wave 3): Translucent Golden Star Sunglasses */}
+      {equipped.eyes === 'star_glasses' && (
+        <g transform={anchors.glasses}>
+          <path
+            d="M-112 -10 L-88 -6 M88 -6 L112 -10"
+            stroke="#734514"
+            strokeWidth="5.6"
+            strokeLinecap="round"
+          />
+          <path
+            d="M-18 -4 Q0 -16 18 -4"
+            fill="none"
+            stroke="#734514"
+            strokeWidth="5.8"
+            strokeLinecap="round"
+          />
+          {[-54, 54].map((sx) => (
+            <g key={sx} transform={`translate(${sx}, 0)`}>
+              <path
+                d="M0 -42 L12 -14 L42 -11 L19 8 L26 38 L0 22 L-26 38 L-19 8 L-42 -11 L-12 -14 Z"
+                fill={`url(#ma-star-${uid})`}
+                stroke="#6E4112"
+                strokeWidth="5.8"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M-14 -14 L2 -26 M-20 2 L8 -18"
+                stroke="#FFFFFF"
+                strokeWidth="4.8"
+                strokeLinecap="round"
+                opacity="0.88"
+              />
+            </g>
+          ))}
+        </g>
+      )}
+
+      {/* NECK SLOT (Wave 3): Lavender Velvet Collar with Gleaming Golden Jingle Bell */}
+      {equipped.neck === 'bell_collar' && (
+        <g transform={anchors.bowtie}>
+          <ellipse cx="0" cy="16" rx="76" ry="18" fill="#4A250E" opacity="0.22" />
+          <path
+            d="M-84 -14 Q0 22 84 -14 Q88 2 80 14 Q0 46 -80 14 Q-88 2 -84 -14 Z"
+            fill={`url(#ma-collar-${uid})`}
+            stroke={INK}
+            strokeWidth="4.4"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M-70 -4 Q0 24 70 -4"
+            fill="none"
+            stroke="#E8D2F7"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            opacity="0.7"
+          />
+          {/* Gleaming 3D golden jingle bell */}
+          <g transform="translate(0, 28)">
+            <circle cx="0" cy="0" r="24" fill={`url(#ma-gold-${uid})`} stroke={INK} strokeWidth="4.2" />
+            <path d="M-21 4 Q0 14 21 4" fill="none" stroke="#9C6818" strokeWidth="3.5" />
+            <circle cx="0" cy="10" r="5" fill={INK} />
+            <line x1="-10" y1="10" x2="10" y2="10" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
+            <ellipse cx="-8" cy="-8" rx="6" ry="3.5" transform="rotate(-28 -8 -8)" fill="#FFFFFF" opacity="0.82" />
+          </g>
+        </g>
+      )}
     </svg>
   );
 };
@@ -456,6 +680,60 @@ export const AccessoryPreviewSvg: React.FC<{
         <circle cx="0" cy="-6" r="12" fill="#E3597E" stroke={INK} strokeWidth="4.5" />
         <circle cx="-36" cy="2" r="9" fill="#6EC093" stroke={INK} strokeWidth="4.2" />
         <circle cx="36" cy="2" r="9" fill="#6EC093" stroke={INK} strokeWidth="4.2" />
+      </g>
+    )}
+    {accessoryId === 'straw_hat' && (
+      <g transform="translate(32, 38) scale(0.24)">
+        <ellipse cx="0" cy="12" rx="112" ry="26" fill="#E8BF6C" stroke={INK} strokeWidth="7" />
+        <path d="M-62 6 C-60 -54 -30 -74 0 -74 C30 -74 60 -54 62 6 Z" fill="#F4D387" stroke={INK} strokeWidth="7" />
+        <path d="M-60 -6 Q0 10 60 -6 L62 8 Q0 24 -62 8 Z" fill="#EA87A4" stroke={INK} strokeWidth="5" />
+        <circle cx="44" cy="0" r="14" fill="#FFFDF8" stroke={INK} strokeWidth="4" />
+        <circle cx="44" cy="0" r="6" fill="#F5C44B" />
+      </g>
+    )}
+    {accessoryId === 'flower_crown' && (
+      <g transform="translate(32, 34) scale(0.34)">
+        <path d="M-68 6 Q0 24 68 6" fill="none" stroke="#5EA36D" strokeWidth="14" strokeLinecap="round" />
+        {[-40, 0, 40].map((fx) => (
+          <g key={fx} transform={`translate(${fx}, ${fx === 0 ? 10 : 4})`}>
+            <circle cx="0" cy="-10" r="7" fill="#FFFDF8" stroke={INK} strokeWidth="3" />
+            <circle cx="10" cy="0" r="7" fill="#FFFDF8" stroke={INK} strokeWidth="3" />
+            <circle cx="-10" cy="0" r="7" fill="#FFFDF8" stroke={INK} strokeWidth="3" />
+            <circle cx="0" cy="10" r="7" fill="#FFFDF8" stroke={INK} strokeWidth="3" />
+            <circle cx="0" cy="0" r="7.5" fill="#F5C44B" stroke={INK} strokeWidth="3" />
+          </g>
+        ))}
+        <circle cx="-20" cy="8" r="7" fill="#F8A8C2" stroke={INK} strokeWidth="3" />
+        <circle cx="20" cy="8" r="7" fill="#F8A8C2" stroke={INK} strokeWidth="3" />
+      </g>
+    )}
+    {accessoryId === 'star_glasses' && (
+      <g transform="translate(32, 34) scale(0.26)">
+        <path d="M-18 -4 Q0 -16 18 -4" fill="none" stroke="#B67C1E" strokeWidth="7" strokeLinecap="round" />
+        {[-54, 54].map((sx) => (
+          <path
+            key={sx}
+            transform={`translate(${sx}, 0)`}
+            d="M0 -40 L11.5 -14 L40 -11 L18 8 L25 36 L0 21 L-25 36 L-18 8 L-40 -11 L-11.5 -14 Z"
+            fill="#F9CE56"
+            stroke="#9C6516"
+            strokeWidth="6.5"
+            strokeLinejoin="round"
+          />
+        ))}
+      </g>
+    )}
+    {accessoryId === 'bell_collar' && (
+      <g transform="translate(32, 26) scale(0.32)">
+        <path
+          d="M-76 -10 Q0 22 76 -10 L72 14 Q0 42 -72 14 Z"
+          fill="#B17CD2"
+          stroke={INK}
+          strokeWidth="6"
+          strokeLinejoin="round"
+        />
+        <circle cx="0" cy="30" r="22" fill="#F6C64B" stroke={INK} strokeWidth="6" />
+        <circle cx="0" cy="38" r="5" fill={INK} />
       </g>
     )}
   </svg>

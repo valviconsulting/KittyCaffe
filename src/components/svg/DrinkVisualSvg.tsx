@@ -190,21 +190,38 @@ export const HotCupSvg: React.FC<HotCupSvgProps> = ({
         </g>
       )}
 
-      {/* Hand-glazed blush ceramic saucer with soft contact shadow */}
+      {/* Hand-glazed blush ceramic saucer with brushed-gold rim & mini cafe spoon */}
       {showSaucer && (
         <g>
-          <ellipse cx="68" cy="135" rx="45" ry="7.5" fill="#5A361B" opacity="0.2" />
+          <ellipse cx="68" cy="136" rx="46" ry="7.8" fill="#5A361B" opacity="0.24" />
           <ellipse
             cx="68"
             cy="130"
-            rx="48"
-            ry="9.5"
+            rx="49"
+            ry="9.8"
             fill={`url(#hc-saucer-${uid})`}
             stroke="#8F6358"
             strokeWidth="1.8"
           />
-          <ellipse cx="68" cy="128.5" rx="33" ry="4.8" fill="#FDF0F4" opacity="0.85" />
-          <ellipse cx="68" cy="128" rx="23" ry="3.2" fill="#E3B3C0" opacity="0.45" />
+          <ellipse
+            cx="68"
+            cy="129.4"
+            rx="45.5"
+            ry="8.1"
+            fill="none"
+            stroke="#E7BC67"
+            strokeWidth="1.1"
+            opacity="0.72"
+          />
+          <ellipse cx="68" cy="128.5" rx="33" ry="4.8" fill="#FDF0F4" opacity="0.88" />
+          <ellipse cx="68" cy="128" rx="23" ry="3.2" fill="#DC9EAE" opacity="0.48" />
+          {/* Tiny gleaming cafe teaspoon resting beside the cup */}
+          <g transform="translate(103, 129) rotate(-14)">
+            <path d="M-12 0 L10 0" stroke="#A79B92" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M-12 -0.5 L10 -0.5" stroke="#FFFFFF" strokeWidth="1.1" strokeLinecap="round" opacity="0.85" />
+            <ellipse cx="13" cy="0" rx="5.2" ry="2.7" fill="#DCD4CE" stroke="#8C7E74" strokeWidth="1" />
+            <ellipse cx="12.2" cy="-0.8" rx="2.4" ry="0.9" fill="#FFFFFF" opacity="0.85" />
+          </g>
         </g>
       )}
 
@@ -233,15 +250,23 @@ export const HotCupSvg: React.FC<HotCupSvgProps> = ({
         opacity="0.85"
       />
 
-      {/* Transparent glass cup back + warm glass base thickness */}
+      {/* Transparent glass cup back + thick crystal glass base refraction */}
       <path
         d="M28 40 L108 40 L102 113 Q101 126 86 126 L50 126 Q35 126 34 113 Z"
         fill="#FFFDF9"
-        fillOpacity="0.62"
+        fillOpacity="0.64"
         stroke="#A9856B"
         strokeWidth="2.2"
       />
-      <ellipse cx="68" cy="122" rx="28" ry="4" fill="#DFC7B0" opacity="0.42" />
+      <ellipse cx="68" cy="122" rx="29" ry="4.4" fill="#DFC7B0" opacity="0.48" />
+      <path
+        d="M44 121 Q68 126 92 121"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        opacity="0.78"
+      />
 
       {/* Clipped smoothly animated beverage layers */}
       <g clipPath={`url(#hot-clip-${uid})`}>
@@ -269,6 +294,17 @@ export const HotCupSvg: React.FC<HotCupSvgProps> = ({
                   transition={{ type: 'spring', stiffness: 180, damping: 20 }}
                 />
               )}
+              {/* Golden hazelnut espresso crema ribbon */}
+              {layer.key === 'espresso' && (
+                <rect
+                  x="25"
+                  y={layer.y}
+                  width="86"
+                  height="4.2"
+                  fill="#C8874B"
+                  opacity="0.72"
+                />
+              )}
               {layer.stripe && (
                 <line
                   x1="28"
@@ -285,16 +321,26 @@ export const HotCupSvg: React.FC<HotCupSvgProps> = ({
           );
         })}
 
-        {/* Curved sunlit meniscus ellipse on top of beverage */}
+        {/* Curved sunlit meniscus ellipse + subtle shimmer highlight on top of beverage */}
         {layers.length > 0 && foam === 0 && (
-          <ellipse
-            cx="68"
-            cy={topLiquidY + 1}
-            rx="36"
-            ry="3.6"
-            fill={topMeniscusColor}
-            opacity="0.85"
-          />
+          <g>
+            <ellipse
+              cx="68"
+              cy={topLiquidY + 1}
+              rx="36"
+              ry="3.8"
+              fill={topMeniscusColor}
+              opacity="0.9"
+            />
+            <ellipse
+              cx="58"
+              cy={topLiquidY + 0.5}
+              rx="14"
+              ry="1.5"
+              fill="#FFFFFF"
+              opacity="0.34"
+            />
+          </g>
         )}
 
         {/* Silky cream splash & ripple where the pouring stream meets the liquid */}
@@ -344,7 +390,7 @@ export const HotCupSvg: React.FC<HotCupSvgProps> = ({
         <rect x="28" y="40" width="80" height="86" fill={`url(#hc-glass-${uid})`} />
       </g>
 
-      {/* Overflowing velvety foam crown */}
+      {/* Overflowing velvety foam crown with artisanal micro-swirl */}
       {foam > 0 && (
         <motion.g
           initial={{ scale: 0.7, opacity: 0 }}
@@ -355,22 +401,30 @@ export const HotCupSvg: React.FC<HotCupSvgProps> = ({
             cx="68"
             cy={Math.max(42, foamY + 3)}
             rx="34"
-            ry="7.5"
+            ry="7.8"
             fill={`url(#hc-foam-${uid})`}
             stroke="#DFC7B5"
             strokeWidth="1.2"
           />
-          <circle cx="52" cy={Math.max(38, foamY)} r="8.2" fill={`url(#hc-foam-${uid})`} />
-          <circle cx="68" cy={Math.max(36, foamY - 2)} r="10.2" fill={`url(#hc-foam-${uid})`} />
-          <circle cx="84" cy={Math.max(38, foamY)} r="8.2" fill={`url(#hc-foam-${uid})`} />
+          <circle cx="52" cy={Math.max(38, foamY)} r="8.4" fill={`url(#hc-foam-${uid})`} />
+          <circle cx="68" cy={Math.max(36, foamY - 2)} r="10.5" fill={`url(#hc-foam-${uid})`} />
+          <circle cx="84" cy={Math.max(38, foamY)} r="8.4" fill={`url(#hc-foam-${uid})`} />
+          {/* Delicate caramel-espresso micro-foam heart/rosette hint */}
+          {(espresso > 0 || cocoa > 0 || matcha > 0) && (
+            <path
+              d={`M62 ${Math.max(38, foamY + 1)} Q68 ${Math.max(33, foamY - 4)} 74 ${Math.max(38, foamY + 1)} Q68 ${Math.max(42, foamY + 5)} 62 ${Math.max(38, foamY + 1)} Z`}
+              fill={matcha > 0 ? '#8BC275' : '#C9966B'}
+              opacity="0.46"
+            />
+          )}
           {/* Soft glossy top-left light highlight on foam puff */}
           <path
-            d={`M56 ${Math.max(33, foamY - 4)} Q65 ${Math.max(29, foamY - 8)} 74 ${Math.max(33, foamY - 4)}`}
+            d={`M55 ${Math.max(33, foamY - 4)} Q65 ${Math.max(28, foamY - 8)} 75 ${Math.max(33, foamY - 4)}`}
             fill="none"
             stroke="#FFFFFF"
-            strokeWidth="2.4"
+            strokeWidth="2.6"
             strokeLinecap="round"
-            opacity="0.9"
+            opacity="0.92"
           />
         </motion.g>
       )}
@@ -871,49 +925,66 @@ export const TallGlassSvg: React.FC<TallGlassSvgProps> = ({
         <rect x="30" y="40" width="70" height="114" fill={`url(#tg-glass-${uid})`} />
       </g>
 
-      {/* Lush Shaded Whipped Cream Swirl with Glossy Berry Topper */}
+      {/* Lush Shaded Whipped Cream Swirl with Syrup Drizzle & Glossy Leafy Strawberry */}
       {mode === 'milkshake' && whippedCream && (
         <motion.g
           initial={{ scale: 0.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           style={{ transformOrigin: '65px 46px' }}
         >
-          <ellipse cx="65" cy="48" rx="34" ry="11" fill={`url(#tg-cream-${uid})`} stroke="#D5BCAC" strokeWidth="1.5" />
-          <ellipse cx="65" cy="39" rx="26" ry="10" fill={`url(#tg-cream-${uid})`} stroke="#D5BCAC" strokeWidth="1.4" />
-          <ellipse cx="65" cy="31" rx="16" ry="8" fill={`url(#tg-cream-${uid})`} stroke="#D5BCAC" strokeWidth="1.3" />
+          <ellipse cx="65" cy="48" rx="34.5" ry="11.5" fill={`url(#tg-cream-${uid})`} stroke="#D5BCAC" strokeWidth="1.5" />
+          <ellipse cx="65" cy="39" rx="26.5" ry="10.2" fill={`url(#tg-cream-${uid})`} stroke="#D5BCAC" strokeWidth="1.4" />
+          <ellipse cx="65" cy="31" rx="16.5" ry="8.2" fill={`url(#tg-cream-${uid})`} stroke="#D5BCAC" strokeWidth="1.3" />
           <path d="M62 24 Q68 15 73 25 Z" fill="#FFFDFB" stroke="#D5BCAC" strokeWidth="1.2" />
-          {/* Glossy strawberry crown */}
-          <path d="M58.5 24 Q65 12 71.5 24 Q65 30 58.5 24 Z" fill="#E34B6F" stroke="#9E2A48" strokeWidth="1.1" />
-          <ellipse cx="63" cy="21" rx="2" ry="1.1" transform="rotate(-24 63 21)" fill="#FFD5E0" opacity="0.88" />
-          <circle cx="52" cy="41" r="2" fill="#F285A2" />
-          <circle cx="77" cy="40" r="2" fill="#7AC297" />
-          <circle cx="67" cy="44" r="2" fill="#F5C553" />
+          {/* Glossy pink berry / golden caramel drizzle cascading over cream folds */}
+          <path
+            d="M44 44 Q52 38 59 45 Q66 51 74 43 Q82 37 88 45"
+            fill="none"
+            stroke={hasShakeSyrup ? '#E35B82' : '#DDA144'}
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            opacity="0.82"
+          />
+          {/* Glossy seeded strawberry crown with fresh green calyx leaves */}
+          <path d="M58 24 Q65 11 72 24 Q65 31 58 24 Z" fill="#E34468" stroke="#9A2240" strokeWidth="1.2" />
+          <ellipse cx="63" cy="21" rx="2.3" ry="1.2" transform="rotate(-24 63 21)" fill="#FFD5E0" opacity="0.92" />
+          <circle cx="66.5" cy="22" r="0.65" fill="#FFE6B8" />
+          <circle cx="64.5" cy="25.5" r="0.65" fill="#FFE6B8" />
+          <circle cx="68" cy="25" r="0.6" fill="#FFE6B8" />
+          <path d="M60 17 Q65 14 70 17 Q65 19 60 17 Z" fill="#4BA86A" stroke="#286B3E" strokeWidth="0.9" />
+          {/* Glossy soft cream highlights + pastel sprinkles */}
+          <path d="M46 37 Q56 32 68 35" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.85" />
+          <circle cx="52" cy="41" r="2.1" fill="#F285A2" />
+          <circle cx="77" cy="40" r="2.1" fill="#7AC297" />
+          <circle cx="67" cy="44" r="2.1" fill="#F5C553" />
+          <circle cx="59" cy="47" r="1.7" fill="#7CCDF0" />
         </motion.g>
       )}
 
-      {/* Glass Rim, Specular Reflections & Chilled Condensation Droplets */}
+      {/* Glass Rim, Dual Specular Reflections, Crystal Base & Chilled Condensation Droplets */}
       <ellipse cx="65" cy="40" rx="35" ry="4.8" fill="none" stroke="#89AEB6" strokeWidth="2" />
-      <path d="M40 52 L46 142" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" opacity="0.72" />
-      <path d="M48 60 L52 128" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" opacity="0.44" />
-      <path d="M90 54 L85 138" stroke="#FFFDF6" strokeWidth="2" strokeLinecap="round" opacity="0.4" />
+      <path d="M40 52 L46 142" stroke="#FFFFFF" strokeWidth="4.2" strokeLinecap="round" opacity="0.76" />
+      <path d="M48 60 L52 128" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" opacity="0.48" />
+      <path d="M90 54 L85 138" stroke="#FFFDF6" strokeWidth="2.2" strokeLinecap="round" opacity="0.44" />
       {showCondensation && (
         <g>
           {[
-            [37, 74, 1.8],
-            [42, 96, 1.5],
-            [39, 118, 2.0],
-            [88, 86, 1.7],
-            [86, 114, 1.9],
-            [83, 134, 1.4],
+            [37, 74, 1.9],
+            [42, 96, 1.6],
+            [39, 118, 2.1],
+            [88, 86, 1.8],
+            [86, 114, 2.0],
+            [83, 134, 1.5],
           ].map(([cx, cy, r], idx) => (
             <g key={idx}>
-              <circle cx={cx} cy={cy} r={r} fill="#FFFFFF" fillOpacity="0.65" stroke="#8EB8C4" strokeWidth="0.6" />
-              <circle cx={cx - r * 0.3} cy={cy - r * 0.3} r={r * 0.38} fill="#FFFFFF" />
+              <circle cx={cx} cy={cy} r={r} fill="#FFFFFF" fillOpacity="0.68" stroke="#8EB8C4" strokeWidth="0.6" />
+              <circle cx={cx - r * 0.3} cy={cy - r * 0.3} r={r * 0.42} fill="#FFFFFF" />
             </g>
           ))}
         </g>
       )}
-      <ellipse cx="65" cy="154" rx="25" ry="3.8" fill="#D4E4E7" opacity="0.82" />
+      <ellipse cx="65" cy="153.5" rx="25.5" ry="4.2" fill="#D4E4E7" opacity="0.86" />
+      <path d="M47 153 Q65 157 83 153" fill="none" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" opacity="0.82" />
     </svg>
   );
 };
@@ -1003,6 +1074,13 @@ export const BlenderSvg: React.FC<BlenderSvgProps> = ({
             )}
           </>
         )}
+      </g>
+
+      {/* Brushed stainless-steel blender blades at base of jar */}
+      <g>
+        <rect x="59" y="92" width="12" height="7" rx="2" fill="#8C999E" stroke="#4D5A60" strokeWidth="1.2" />
+        <path d="M59 95 L47 90 L52 96 Z" fill="#C9D5DA" stroke="#5B6970" strokeWidth="1.1" />
+        <path d="M71 95 L83 90 L78 96 Z" fill="#C9D5DA" stroke="#5B6970" strokeWidth="1.1" />
       </g>
 
       {/* Glass pitcher front sheen */}

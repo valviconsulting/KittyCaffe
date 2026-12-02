@@ -294,8 +294,8 @@ assert.equal(
 assert.equal(validateOrder(traveler8, null, { type: 'cookie' }).ok, true);
 
 // 7. Catalogs & Best Friend threshold
-assert.equal(MARZIPAN_WARDROBE.length, 5);
-assert.equal(CAFE_DECOR_ITEMS.length, 4);
+assert.equal(MARZIPAN_WARDROBE.length, 9);
+assert.equal(CAFE_DECOR_ITEMS.length, 6);
 assert.equal(UNLOCKABLE_RECIPES.length, 2);
 assert.equal(BASE_STICKER_CATALOG.length, 7);
 assert.equal(RARE_STICKER_CATALOG.length, 5);
@@ -2053,6 +2053,36 @@ if (careRoundTrip.ok) {
   assert.equal(careRoundTrip.state.marzipanCare.joyPlay, 3);
   assert.equal(careRoundTrip.state.marzipanCare.joyAffection, 1);
   assert.equal(careRoundTrip.state.marzipanCare.giftBoxesClaimed, 2);
+}
+
+// 25. Concept 2.0 Wave 3: Expanded Wardrobe (9 accessories) & Cozy Interior Decor (6 items) Persistence
+const wave3SaveRoundTrip = importSaveJson(
+  exportSaveJson({
+    ...DEFAULT_SAVE_STATE,
+    ownedAccessories: [
+      'straw_hat',
+      'flower_crown',
+      'star_glasses',
+      'bell_collar',
+    ],
+    equippedAccessories: {
+      head: 'flower_crown',
+      eyes: 'star_glasses',
+      neck: 'bell_collar',
+    },
+    ownedDecor: ['cozy_lamp', 'hanging_fern'],
+    enabledDecor: ['cozy_lamp', 'hanging_fern'],
+  })
+);
+assert.equal(wave3SaveRoundTrip.ok, true);
+if (wave3SaveRoundTrip.ok) {
+  assert.equal(wave3SaveRoundTrip.state.equippedAccessories.head, 'flower_crown');
+  assert.equal(wave3SaveRoundTrip.state.equippedAccessories.eyes, 'star_glasses');
+  assert.equal(wave3SaveRoundTrip.state.equippedAccessories.neck, 'bell_collar');
+  assert.deepEqual(wave3SaveRoundTrip.state.enabledDecor, [
+    'cozy_lamp',
+    'hanging_fern',
+  ]);
 }
 
 console.log('ALL_DOMAIN_TESTS_PASSED');

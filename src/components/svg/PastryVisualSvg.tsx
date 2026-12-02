@@ -102,10 +102,10 @@ export const PastrySvg: React.FC<PastrySvgProps> = ({
         </radialGradient>
       </defs>
 
-      {/* Cozy lace doily + hand-glazed porcelain dessert plate */}
+      {/* Cozy lace doily + vintage gold-trimmed porcelain dessert plate */}
       {showPlate && (
         <g>
-          <ellipse cx="75" cy="99" rx="60" ry="14" fill="#5A361B" opacity="0.18" />
+          <ellipse cx="75" cy="100" rx="61" ry="14.5" fill="#5A361B" opacity="0.22" />
           <ellipse
             cx="75"
             cy="95"
@@ -119,24 +119,34 @@ export const PastrySvg: React.FC<PastrySvgProps> = ({
           <ellipse
             cx="75"
             cy="92"
-            rx="58"
-            ry="16"
+            rx="59"
+            ry="16.5"
             fill={`url(#pl-glaze-${uid})`}
             stroke="#CFAF90"
             strokeWidth="2.1"
           />
+          <ellipse
+            cx="75"
+            cy="91.5"
+            rx="53.5"
+            ry="14.2"
+            fill="none"
+            stroke="#E7BE6B"
+            strokeWidth="1"
+            opacity="0.72"
+          />
           <ellipse cx="75" cy="90" rx="42" ry="10" fill="#FBF0E2" stroke="#E8CEB3" strokeWidth="1.2" />
           {/* Soft warm contact shadow directly beneath the pastry */}
-          <ellipse cx="75" cy="84" rx="36" ry="9" fill="#7D4C25" opacity="0.22" />
+          <ellipse cx="75" cy="84" rx="38" ry="9.5" fill="#7D4C25" opacity="0.26" />
         </g>
       )}
 
-      {/* CROISSANT (flaky layered golden-brown folds + toasted highlights) */}
+      {/* CROISSANT (rich flaky laminated golden-brown folds + honey-butter sheen + crumbs) */}
       {pastry.type === 'croissant' && (
         <g>
           {pastry.warmed && (
             <>
-              <ellipse cx="75" cy="68" rx="48" ry="26" fill="#FFD38C" opacity="0.28" />
+              <ellipse cx="75" cy="68" rx="48" ry="26" fill="#FFD38C" opacity="0.32" />
               <g fill="none" stroke="#DC965B" strokeWidth="2.4" strokeLinecap="round" opacity="0.88">
                 <path className="animate-steam-1" d="M55 38 Q50 28 56 18" />
                 <path className="animate-steam-2" d="M75 34 Q81 24 74 14" />
@@ -145,7 +155,7 @@ export const PastrySvg: React.FC<PastrySvgProps> = ({
             </>
           )}
           <g transform="translate(0, 6)">
-            {/* Crescent ends */}
+            {/* Crescent tapered golden ends */}
             <path
               d="M31 76 Q24 55 44 46 L55 72 Q42 82 31 76 Z"
               fill={pastry.warmed ? `url(#cr-warm-${uid})` : `url(#cr-cool-${uid})`}
@@ -158,7 +168,7 @@ export const PastrySvg: React.FC<PastrySvgProps> = ({
               stroke={pastry.warmed ? '#7D4111' : '#A87437'}
               strokeWidth="1.9"
             />
-            {/* Side laminated folds */}
+            {/* Side laminated folds with warm toasted depth */}
             <ellipse
               cx="53"
               cy="61"
@@ -183,35 +193,52 @@ export const PastrySvg: React.FC<PastrySvgProps> = ({
             <ellipse
               cx="75"
               cy="56"
-              rx="22.5"
-              ry="20"
+              rx="23"
+              ry="20.5"
               fill={pastry.warmed ? `url(#cr-warm-${uid})` : `url(#cr-cool-${uid})`}
               stroke={pastry.warmed ? '#7D4111' : '#A87437'}
               strokeWidth="2"
             />
-            {/* Subtle flaky butter-glaze highlights & toasted ridges */}
+            {/* Crisp flaky laminated pastry layers & glossy egg-wash highlights */}
             <path
-              d="M62 44 Q75 39 87 44"
+              d="M60 44 Q75 37 90 44"
               fill="none"
-              stroke="#FFF4DC"
-              strokeWidth="2.8"
+              stroke="#FFF6E2"
+              strokeWidth="3.2"
               strokeLinecap="round"
-              opacity="0.78"
+              opacity="0.86"
+            />
+            <path
+              d="M57 54 Q75 49 93 54"
+              fill="none"
+              stroke={pastry.warmed ? '#8A4412' : '#B97E3B'}
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              opacity="0.45"
+            />
+            <path
+              d="M62 63 Q75 59 88 63"
+              fill="none"
+              stroke="#FFE7BA"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              opacity="0.58"
             />
             <path
               d="M44 54 Q52 48 59 52 M91 52 Q98 48 106 54"
               fill="none"
-              stroke="#FFF0D0"
-              strokeWidth="2"
+              stroke="#FFF2D6"
+              strokeWidth="2.3"
               strokeLinecap="round"
-              opacity="0.58"
+              opacity="0.68"
             />
-            {/* Delicate pastry crumbs on plate */}
+            {/* Delicate flaky pastry crumbs on plate */}
             {showPlate && (
-              <g fill={pastry.warmed ? '#B86924' : '#C99552'} opacity="0.7">
-                <circle cx="44" cy="83" r="1.5" />
-                <circle cx="51" cy="86" r="1.1" />
-                <circle cx="104" cy="84" r="1.4" />
+              <g fill={pastry.warmed ? '#B86924' : '#C99552'} opacity="0.78">
+                <circle cx="43" cy="83" r="1.7" />
+                <circle cx="51" cy="86" r="1.2" />
+                <circle cx="99" cy="86" r="1.1" />
+                <circle cx="106" cy="83" r="1.6" />
               </g>
             )}
           </g>
@@ -484,20 +511,37 @@ export const PastrySvg: React.FC<PastrySvgProps> = ({
             </g>
           )}
 
-          {/* Topping 2: Glossy Strawberry Jam + Fresh Berry Slices & Mint Leaf */}
+          {/* Topping 2: Glossy Strawberry Jam + Seeded Berries, Blueberries & Mint Leaf */}
           {pastry.topping === 'berry' && (
             <g>
               <path
                 d="M46 58 C54 49 69 49 76 54 C84 48 100 50 104 59 C106 69 92 77 77 72 C62 78 44 69 46 58 Z"
                 fill="#E34C71"
-                fillOpacity="0.86"
+                fillOpacity="0.88"
                 stroke="#9C2342"
                 strokeWidth="1.3"
               />
-              <ellipse cx="64" cy="59" rx="6" ry="4.5" fill="#FF7C9B" stroke="#9C2342" strokeWidth="1.1" />
-              <ellipse cx="86" cy="60" rx="6" ry="4.5" fill="#FF7C9B" stroke="#9C2342" strokeWidth="1.1" />
-              <circle cx="75" cy="54" r="5" fill="#FFFDF9" stroke="#D8C2B8" strokeWidth="1.2" />
-              <path d="M78 49 Q85 43 90 47 Q84 52 78 49 Z" fill="#4BA86A" stroke="#286B3E" strokeWidth="1.1" />
+              {/* Seeded strawberry halves with glossy specular arcs */}
+              <g>
+                <ellipse cx="63" cy="60" rx="6.4" ry="4.8" fill="#F25B7E" stroke="#9C2342" strokeWidth="1.1" />
+                <ellipse cx="61" cy="58.5" rx="2.4" ry="1.1" fill="#FFD3DF" opacity="0.8" />
+                <circle cx="64.5" cy="61" r="0.65" fill="#FFF3C8" />
+                <circle cx="61.5" cy="62" r="0.65" fill="#FFF3C8" />
+              </g>
+              <g>
+                <ellipse cx="87" cy="61" rx="6.4" ry="4.8" fill="#F25B7E" stroke="#9C2342" strokeWidth="1.1" />
+                <ellipse cx="85" cy="59.5" rx="2.4" ry="1.1" fill="#FFD3DF" opacity="0.8" />
+                <circle cx="88.5" cy="62" r="0.65" fill="#FFF3C8" />
+                <circle cx="85.5" cy="63" r="0.65" fill="#FFF3C8" />
+              </g>
+              {/* Glossy forest blueberries */}
+              <circle cx="53" cy="65" r="3.4" fill="#4E5EA8" stroke="#2D3870" strokeWidth="1" />
+              <circle cx="52" cy="63.8" r="1.1" fill="#C7D2FF" opacity="0.85" />
+              <circle cx="96" cy="66" r="3.2" fill="#4E5EA8" stroke="#2D3870" strokeWidth="1" />
+              <circle cx="95" cy="64.8" r="1" fill="#C7D2FF" opacity="0.85" />
+              {/* Whipped cream dollop + fresh mint leaf */}
+              <circle cx="75" cy="54" r="5.4" fill="#FFFDF9" stroke="#D8C2B8" strokeWidth="1.2" />
+              <path d="M78 49 Q85 43 91 47 Q84 52 78 49 Z" fill="#4BA86A" stroke="#286B3E" strokeWidth="1.1" />
             </g>
           )}
 
@@ -600,10 +644,22 @@ export const PastrySvg: React.FC<PastrySvgProps> = ({
                   opacity="0.95"
                 />
                 {pastry.baked && (
-                  <g fill="#DA942E" opacity="0.34">
-                    <ellipse cx="62" cy="56" rx="5.5" ry="2.6" />
-                    <ellipse cx="89" cy="68" rx="6" ry="2.8" />
-                    <ellipse cx="73" cy="75" rx="4.5" ry="2.1" />
+                  <g>
+                    <g fill="#D68A24" opacity="0.42">
+                      <ellipse cx="62" cy="56" rx="5.5" ry="2.6" />
+                      <ellipse cx="89" cy="68" rx="6" ry="2.8" />
+                      <ellipse cx="73" cy="75" rx="4.5" ry="2.1" />
+                      <ellipse cx="51" cy="67" rx="4.2" ry="1.9" />
+                    </g>
+                    {/* Warm melted cheese specular shine */}
+                    <path
+                      d="M55 52 Q65 49 77 51 M82 61 Q92 60 99 64"
+                      fill="none"
+                      stroke="#FFFDF0"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      opacity="0.68"
+                    />
                   </g>
                 )}
               </g>

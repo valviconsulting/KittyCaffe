@@ -153,15 +153,30 @@ const VALID_ACCESSORIES: MarzipanAccessoryId[] = [
   'red_bowtie',
   'knit_scarf',
   'gold_crown',
+  'straw_hat',
+  'flower_crown',
+  'star_glasses',
+  'bell_collar',
 ];
-const VALID_HEADS: MarzipanHeadAccessoryId[] = ['chef_hat', 'gold_crown'];
-const VALID_EYES: MarzipanEyesAccessoryId[] = ['heart_glasses'];
-const VALID_NECKS: MarzipanNeckAccessoryId[] = ['red_bowtie', 'knit_scarf'];
+const VALID_HEADS: MarzipanHeadAccessoryId[] = [
+  'chef_hat',
+  'gold_crown',
+  'straw_hat',
+  'flower_crown',
+];
+const VALID_EYES: MarzipanEyesAccessoryId[] = ['heart_glasses', 'star_glasses'];
+const VALID_NECKS: MarzipanNeckAccessoryId[] = [
+  'red_bowtie',
+  'knit_scarf',
+  'bell_collar',
+];
 const VALID_DECOR: CafeDecorId[] = [
   'daisy_vase',
   'twinkle_stars',
   'cat_clock',
   'music_box',
+  'cozy_lamp',
+  'hanging_fern',
 ];
 const VALID_RECIPES: UnlockableRecipeId[] = ['matcha_latte', 'carrot_cake'];
 const VALID_RARE_STICKERS: RareStickerId[] = [

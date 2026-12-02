@@ -204,6 +204,118 @@ export const MusicBoxCounterSvg: React.FC<{
   );
 };
 
+/** Shop Decor 5 (Wave 3): Warm Glowing Frosted-Glass Mushroom Table Lamp on Counter */
+export const CozyMushroomLampSvg: React.FC<{ className?: string }> = ({
+  className = 'h-12 w-10',
+}) => {
+  const uid = useId().replace(/:/g, '');
+  return (
+    <svg viewBox="0 0 56 66" className={className} aria-hidden="true">
+      <defs>
+        <radialGradient id={`ml-halo-${uid}`} cx="50%" cy="40%" r="54%">
+          <stop offset="0%" stopColor="#FFE89C" stopOpacity="0.65" />
+          <stop offset="65%" stopColor="#FFB85C" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#FFB85C" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={`ml-cap-${uid}`} cx="42%" cy="30%" r="68%">
+          <stop offset="0%" stopColor="#FFF7DC" />
+          <stop offset="48%" stopColor="#F9BF78" />
+          <stop offset="100%" stopColor="#D67C42" />
+        </radialGradient>
+        <linearGradient id={`ml-stem-${uid}`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#FFF7E6" />
+          <stop offset="60%" stopColor="#F2DFC2" />
+          <stop offset="100%" stopColor="#D5B890" />
+        </linearGradient>
+      </defs>
+      {/* Soft warm amber glow halo */}
+      <circle cx="28" cy="28" r="27" fill={`url(#ml-halo-${uid})`} className="animate-lamp-pulse" />
+      <ellipse cx="28" cy="60" rx="14" ry="3.6" fill="#4A2B14" opacity="0.3" />
+      {/* Sculpted cream ceramic lamp base/stem */}
+      <path
+        d="M21 34 L35 34 L37 55 Q37 60 28 60 Q19 60 19 55 Z"
+        fill={`url(#ml-stem-${uid})`}
+        stroke={INK}
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      {/* Warm under-cap inner light glow */}
+      <ellipse cx="28" cy="34" rx="19" ry="5" fill="#FFE6A3" stroke="#9B6334" strokeWidth="1.3" />
+      {/* Ribbed frosted amber-peach mushroom glass shade */}
+      <path
+        d="M7 34 C7 15 17 8 28 8 C39 8 49 15 49 34 Q28 40 7 34 Z"
+        fill={`url(#ml-cap-${uid})`}
+        stroke={INK}
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path d="M16 18 Q22 12 30 13" fill="none" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" opacity="0.72" />
+      {/* Tiny brushed brass pull-chain */}
+      <line x1="35" y1="36" x2="36" y2="45" stroke="#C9963A" strokeWidth="1.3" />
+      <circle cx="36" cy="46.5" r="2.1" fill="#F6CE66" stroke={INK} strokeWidth="0.9" />
+    </svg>
+  );
+};
+
+/** Shop Decor 6 (Wave 3): Hanging Woven Macramé Basket with Trailing Leaves & Ripe Strawberries */
+export const HangingStrawberryBasketSvg: React.FC<{ className?: string }> = ({
+  className = 'h-20 w-16',
+}) => {
+  const uid = useId().replace(/:/g, '');
+  return (
+    <svg viewBox="0 0 74 96" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={`hb-pot-${uid}`} x1="0" y1="0" x2="1" y2="0.4">
+          <stop offset="0%" stopColor="#F1C994" />
+          <stop offset="55%" stopColor="#D79F62" />
+          <stop offset="100%" stopColor="#B3793E" />
+        </linearGradient>
+      </defs>
+      {/* Hanging macramé cords */}
+      <g stroke="#B88E62" strokeWidth="1.7" fill="none" strokeLinecap="round">
+        <line x1="37" y1="2" x2="20" y2="38" />
+        <line x1="37" y1="2" x2="54" y2="38" />
+        <line x1="37" y1="2" x2="37" y2="38" />
+      </g>
+      <circle cx="37" cy="4" r="3" fill="#D9A758" stroke={INK} strokeWidth="1.2" />
+      {/* Lush foliage dome */}
+      <ellipse cx="37" cy="36" rx="22" ry="11" fill="#599E67" stroke="#2D6239" strokeWidth="1.5" />
+      <ellipse cx="26" cy="33" rx="10" ry="6" transform="rotate(-18 26 33)" fill="#74BC80" stroke="#2D6239" strokeWidth="1.2" />
+      <ellipse cx="48" cy="33" rx="10" ry="6" transform="rotate(18 48 33)" fill="#74BC80" stroke="#2D6239" strokeWidth="1.2" />
+      {/* Woven wicker planter basket */}
+      <path
+        d="M17 38 L57 38 L51 59 Q37 64 23 59 Z"
+        fill={`url(#hb-pot-${uid})`}
+        stroke={INK}
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path d="M20 45 Q37 49 54 45 M22 52 Q37 56 52 52" fill="none" stroke="#9B6633" strokeWidth="1.4" strokeDasharray="4 3" />
+      {/* Trailing vines with glossy red strawberries & tiny white blossoms */}
+      <path d="M22 44 Q14 60 19 76 M52 44 Q60 62 54 78 M37 50 Q35 68 40 84" fill="none" stroke="#4D8E5A" strokeWidth="2.1" strokeLinecap="round" />
+      <ellipse cx="16" cy="59" rx="5.5" ry="3" transform="rotate(-24 16 59)" fill="#69B376" stroke="#2D6239" strokeWidth="1" />
+      <ellipse cx="57" cy="60" rx="5.5" ry="3" transform="rotate(24 57 60)" fill="#69B376" stroke="#2D6239" strokeWidth="1" />
+      {/* Ripe strawberries */}
+      {[
+        { x: 19, y: 74 },
+        { x: 54, y: 76 },
+        { x: 40, y: 82 },
+        { x: 30, y: 39 },
+      ].map((st, idx) => (
+        <g key={idx} transform={`translate(${st.x}, ${st.y})`}>
+          <path d="M-4 -2 Q0 -5 4 -2 Q3 6 0 7 Q-3 6 -4 -2 Z" fill="#E64B6C" stroke="#8C2038" strokeWidth="1.1" />
+          <circle cx="-1" cy="1" r="0.7" fill="#FFE6B8" />
+          <circle cx="1.4" cy="2.6" r="0.6" fill="#FFE6B8" />
+          <path d="M-3.5 -2.5 L0 -4.5 L3.5 -2.5" fill="#4BA86A" stroke="#286B3E" strokeWidth="0.9" />
+        </g>
+      ))}
+      {/* Tiny white strawberry blossoms */}
+      <circle cx="46" cy="40" r="3" fill="#FFFDF8" stroke="#8A6E56" strokeWidth="0.8" />
+      <circle cx="46" cy="40" r="1.2" fill="#F5C44B" />
+    </svg>
+  );
+};
+
 /** Shop Decor card preview dispatcher */
 export const DecorPreviewSvg: React.FC<{
   decorId: CafeDecorId;
@@ -231,6 +343,10 @@ export const DecorPreviewSvg: React.FC<{
       return <CatWallClockSvg className={className} />;
     case 'music_box':
       return <MusicBoxCounterSvg isPlaying={true} className={className} />;
+    case 'cozy_lamp':
+      return <CozyMushroomLampSvg className={className} />;
+    case 'hanging_fern':
+      return <HangingStrawberryBasketSvg className={className} />;
   }
 };
 

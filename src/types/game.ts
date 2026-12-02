@@ -174,9 +174,16 @@ export type MarzipanAccessorySlot = 'head' | 'eyes' | 'neck';
 
 export type MarzipanPose = 'sleeping' | 'awake' | 'wave' | 'happy' | 'oops';
 
-export type MarzipanHeadAccessoryId = 'chef_hat' | 'gold_crown';
-export type MarzipanEyesAccessoryId = 'heart_glasses';
-export type MarzipanNeckAccessoryId = 'red_bowtie' | 'knit_scarf';
+export type MarzipanHeadAccessoryId =
+  | 'chef_hat'
+  | 'gold_crown'
+  | 'straw_hat'
+  | 'flower_crown';
+export type MarzipanEyesAccessoryId = 'heart_glasses' | 'star_glasses';
+export type MarzipanNeckAccessoryId =
+  | 'red_bowtie'
+  | 'knit_scarf'
+  | 'bell_collar';
 
 export type MarzipanAccessoryId =
   | MarzipanHeadAccessoryId
@@ -193,7 +200,9 @@ export type CafeDecorId =
   | 'daisy_vase'
   | 'twinkle_stars'
   | 'cat_clock'
-  | 'music_box';
+  | 'music_box'
+  | 'cozy_lamp'
+  | 'hanging_fern';
 
 export type UnlockableRecipeId = 'matcha_latte' | 'carrot_cake';
 

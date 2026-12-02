@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { CAFE_ASSETS } from '../../config/assets';
 import { DRINK_RECIPES, PASTRY_RECIPES } from '../../data/recipes';
 import {
@@ -12,6 +12,7 @@ import type {
   CafeDecorId,
   MarzipanAccessoryId,
   MarzipanEquipped,
+  MarzipanPose,
   UnlockableRecipeId,
 } from '../../types/game';
 import { AssetIllustration } from '../common/AssetIllustration';
@@ -40,6 +41,7 @@ interface ShopModalProps {
   onClose: () => void;
   onBuyAccessory: (id: MarzipanAccessoryId, price: number) => void;
   onToggleEquipAccessory: (id: MarzipanAccessoryId) => void;
+  onClearAccessories?: () => void;
   onBuyDecor: (id: CafeDecorId, price: number) => void;
   onToggleDecor: (id: CafeDecorId) => void;
   onToggleMusicBox: () => void;
@@ -67,13 +69,16 @@ const ShopModalInner: React.FC<ShopModalProps> = ({
   onClose,
   onBuyAccessory,
   onToggleEquipAccessory,
+  onClearAccessories,
   onBuyDecor,
   onToggleDecor,
   onToggleMusicBox,
   onBuyRecipe,
   onOpenBackup,
 }) => {
+  const uid = useId().replace(/:/g, '');
   const [tab, setTab] = useState<ShopTab>(initialTab);
+  const [previewPose, setPreviewPose] = useState<MarzipanPose>('awake');
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -87,6 +92,18 @@ const ShopModalInner: React.FC<ShopModalProps> = ({
     equippedAccessories.head === id ||
     equippedAccessories.eyes === id ||
     equippedAccessories.neck === id;
+
+  const getEquippedLabel = (id: MarzipanAccessoryId | null): string => {
+    if (!id) return '—';
+    const found = MARZIPAN_WARDROBE.find((w) => w.id === id);
+    return found ? `${found.emoji} ${found.name}` : '—';
+  };
+
+  const hasAnyEquipped = Boolean(
+    equippedAccessories.head ||
+      equippedAccessories.eyes ||
+      equippedAccessories.neck
+  );
 
   return (
     <motion.div
@@ -200,64 +217,163 @@ const ShopModalInner: React.FC<ShopModalProps> = ({
 
         {/* Body */}
         <div className="cozy-scroll flex-1 overflow-y-auto p-3.5 sm:p-5">
-          {/* TAB 1: MARZIPAN WARDROBE */}
+          {/* TAB 1: MARZIPAN WARDROBE — Redesigned Cozy Vanity-Mirror Fitting Room */}
           {tab === 'wardrobe' && (
             <div className="flex flex-col gap-3.5">
-              {/* Live Dressing-Room Preview of Marzipan */}
-              <div className="barista-linen-mat flex flex-col sm:flex-row items-center justify-between gap-3 rounded-3xl border-2 border-[#C89F72] px-4 py-3">
-                <div className="flex items-center gap-4">
-                  <div className="relative flex h-24 w-28 shrink-0 items-end justify-center pt-3">
-                    <div className="relative aspect-[8/7] h-[82px]">
+              {/* Cozy Boutique Vanity-Mirror Fitting Room Stage */}
+              <div
+                data-fitting-room-stage="true"
+                className="relative overflow-hidden rounded-3xl border-2 border-[#C89A68] bg-gradient-to-br from-[#FBF0DC] via-[#F7E5C9] to-[#F9E4EC] p-3 sm:p-4 shadow-inner"
+              >
+                <div className="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-5">
+                  {/* Illuminated Oval Vanity Mirror + Velvet Pouf + Live Posing Marzipan */}
+                  <div className="relative flex h-[156px] w-[184px] shrink-0 items-end justify-center">
+                    {/* Vanity Mirror & Cozy Dressing Alcove SVG */}
+                    <svg
+                      viewBox="0 0 210 175"
+                      className="pointer-events-none absolute inset-0 h-full w-full"
+                      aria-hidden="true"
+                    >
+                      <defs>
+                        <radialGradient id={`fr-mirror-${uid}`} cx="45%" cy="35%" r="65%">
+                          <stop offset="0%" stopColor="#FFFDF8" />
+                          <stop offset="68%" stopColor="#F8EEDB" />
+                          <stop offset="100%" stopColor="#E6D2B8" />
+                        </radialGradient>
+                        <linearGradient id={`fr-frame-${uid}`} x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stopColor="#F5CE78" />
+                          <stop offset="50%" stopColor="#D69E42" />
+                          <stop offset="100%" stopColor="#A67122" />
+                        </linearGradient>
+                        <linearGradient id={`fr-pouf-${uid}`} x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#F8C6D6" />
+                          <stop offset="60%" stopColor="#E496B0" />
+                          <stop offset="100%" stopColor="#BE6E89" />
+                        </linearGradient>
+                      </defs>
+                      {/* Mini wooden coat rack on left */}
+                      <g opacity="0.88">
+                        <line x1="22" y1="36" x2="22" y2="152" stroke="#8C5D39" strokeWidth="4.5" strokeLinecap="round" />
+                        <path d="M12 152 L22 142 L32 152" fill="none" stroke="#8C5D39" strokeWidth="3.5" strokeLinecap="round" />
+                        <path d="M22 52 L11 44 M22 58 L32 48" stroke="#8C5D39" strokeWidth="3" strokeLinecap="round" />
+                        <circle cx="11" cy="43" r="3.2" fill="#E6A94A" />
+                        <circle cx="32" cy="47" r="3.2" fill="#E6A94A" />
+                      </g>
+                      {/* Oval brushed-gold vanity mirror behind Marzipan */}
+                      <ellipse cx="112" cy="84" rx="68" ry="74" fill={`url(#fr-frame-${uid})`} stroke="#7D4E16" strokeWidth="2.4" />
+                      <ellipse cx="112" cy="84" rx="58" ry="64" fill={`url(#fr-mirror-${uid})`} stroke="#A6772E" strokeWidth="1.5" />
+                      {/* Diagonal mirror glass gleam */}
+                      <path d="M76 48 L96 28 M72 68 L110 30" stroke="#FFFFFF" strokeWidth="4.5" strokeLinecap="round" opacity="0.55" />
+                      {/* Warm glowing Hollywood vanity light bulbs around mirror rim */}
+                      {[
+                        [62, 44], [82, 22], [112, 14], [142, 22], [162, 44],
+                        [52, 78], [172, 78], [58, 114], [166, 114],
+                      ].map(([bx, by], idx) => (
+                        <g key={idx}>
+                          <circle cx={bx} cy={by} r="7" fill="#FFE68A" opacity="0.38" />
+                          <circle cx={bx} cy={by} r="4.1" fill="#FFF8D2" stroke="#C9922C" strokeWidth="1.2" />
+                        </g>
+                      ))}
+                      {/* Soft plush rose-velvet sitting pouf beneath Marzipan */}
+                      <ellipse cx="112" cy="162" rx="64" ry="10" fill="#5A3316" opacity="0.24" />
+                      <path
+                        d="M58 144 C58 132 166 132 166 144 L162 158 C162 166 62 166 62 158 Z"
+                        fill={`url(#fr-pouf-${uid})`}
+                        stroke="#7D4558"
+                        strokeWidth="2"
+                      />
+                      <path d="M68 148 Q112 154 156 148" fill="none" stroke="#FCE5EC" strokeWidth="2.2" strokeDasharray="5 5" opacity="0.75" />
+                    </svg>
+
+                    {/* Live Dressed Marzipan sitting proudly on the velvet pouf */}
+                    <motion.div
+                      key={`${previewPose}-${equippedAccessories.head ?? ''}-${equippedAccessories.eyes ?? ''}-${equippedAccessories.neck ?? ''}`}
+                      initial={{ scale: 0.94, y: 4 }}
+                      animate={{ scale: 1, y: 0 }}
+                      transition={{ type: 'spring', stiffness: 320, damping: 20 }}
+                      className="relative z-10 mb-3 ml-2 aspect-[8/7] h-[118px]"
+                    >
                       <AssetIllustration
-                        src={CAFE_ASSETS.marzipanPoses.awake}
-                        alt="Марципан у примірочній"
-                        className="h-full w-full"
-                        imgClassName="h-full w-full object-contain"
-                        fallback={<MarzipanCatSvg isPurring={false} className="h-full w-full" />}
+                        src={CAFE_ASSETS.marzipanPoses[previewPose]}
+                        alt="Марципан у примірочній перед дзеркалом"
+                        className="h-full w-full drop-shadow-[0_5px_7px_rgba(88,46,16,0.28)]"
+                        imgClassName="h-full w-full object-fill"
+                        fallback={<MarzipanCatSvg isPurring={previewPose === 'happy'} className="h-full w-full" />}
                       />
                       <MarzipanAccessoriesOverlaySvg
                         equipped={equippedAccessories}
-                        pose="awake"
+                        pose={previewPose}
                       />
-                    </div>
+                    </motion.div>
                   </div>
-                  <div>
-                    <h3 className="font-handwriting text-2xl leading-none font-bold text-[#5A3E32]">
-                      Примірочна Марципана
-                    </h3>
+
+                  {/* Boutique Controls: Title, Pose Switcher, Active Outfit Slots */}
+                  <div className="min-w-0 flex-1 text-center sm:text-left">
+                    <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2">
+                      <h3 className="font-handwriting text-2xl sm:text-3xl leading-none font-bold text-[#5A3E32]">
+                        ✨ Примірочна Марципана
+                      </h3>
+                      {hasAnyEquipped && onClearAccessories && (
+                        <button
+                          type="button"
+                          onClick={onClearAccessories}
+                          className="rounded-full border border-[#D8A985] bg-[#FFFDF8] px-2.5 py-0.5 text-[10px] font-bold text-[#7C4E32] hover:bg-[#FAF0DF]"
+                        >
+                          Зняти все
+                        </button>
+                      )}
+                    </div>
                     <p className="text-[11px] font-semibold text-[#856248] mt-1">
-                      Можна поєднувати одночасно: <strong>капелюх/корону</strong> +{' '}
-                      <strong>окуляри</strong> + <strong>аксесуар на шию</strong>!
+                      Поєднуй одночасно: <strong>головний убір</strong> +{' '}
+                      <strong>окуляри</strong> + <strong>прикрасу на шию</strong>!
                     </p>
-                    <div className="mt-1.5 flex flex-wrap gap-1.5 text-[10px] font-bold">
+
+                    {/* Live Model Pose Switcher right inside the Fitting Room */}
+                    <div
+                      data-fitting-room-poses="true"
+                      className="mt-2 flex flex-wrap items-center justify-center sm:justify-start gap-1.5"
+                    >
+                      {(
+                        [
+                          { id: 'awake' as const, label: '👀 Сидить' },
+                          { id: 'wave' as const, label: '👋 Махає' },
+                          { id: 'happy' as const, label: '😻 Радіє' },
+                        ] as const
+                      ).map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => {
+                            sound.playPop();
+                            setPreviewPose(p.id);
+                          }}
+                          className={`rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold transition-colors ${
+                            previewPose === p.id
+                              ? 'border-[#C97B93] bg-[#FCE2EC] text-[#7D2245] shadow-2xs'
+                              : 'border-[#D9BE9D] bg-[#FFFDF8] text-[#785438] hover:bg-[#FAF0DF]'
+                          }`}
+                        >
+                          {p.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="mt-2 flex flex-wrap justify-center sm:justify-start gap-1.5 text-[10px] font-bold">
                       <span className="rounded-full bg-[#FFFDF8] border border-[#D4B48F] px-2 py-0.5 text-[#6F4C32]">
-                        Голова:{' '}
-                        {equippedAccessories.head === 'chef_hat'
-                          ? 'Ковпак 👨‍🍳'
-                          : equippedAccessories.head === 'gold_crown'
-                            ? 'Корона 👑'
-                            : '—'}
+                        Голова: {getEquippedLabel(equippedAccessories.head)}
                       </span>
                       <span className="rounded-full bg-[#FFFDF8] border border-[#D4B48F] px-2 py-0.5 text-[#6F4C32]">
-                        Окуляри:{' '}
-                        {equippedAccessories.eyes === 'heart_glasses'
-                          ? 'Сердечка 🕶️'
-                          : '—'}
+                        Окуляри: {getEquippedLabel(equippedAccessories.eyes)}
                       </span>
                       <span className="rounded-full bg-[#FFFDF8] border border-[#D4B48F] px-2 py-0.5 text-[#6F4C32]">
-                        Шия:{' '}
-                        {equippedAccessories.neck === 'red_bowtie'
-                          ? 'Метелик 🎀'
-                          : equippedAccessories.neck === 'knit_scarf'
-                            ? 'Шарфик 🧣'
-                            : '—'}
+                        Шия: {getEquippedLabel(equippedAccessories.neck)}
                       </span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* 5 Wardrobe Items */}
+              {/* 9 Wardrobe Items */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {MARZIPAN_WARDROBE.map((item) => {
                   const owned = ownedAccessories.includes(item.id);

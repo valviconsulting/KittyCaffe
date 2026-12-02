@@ -60,8 +60,10 @@ import { BirthdayDecorOverlaySvg } from '../svg/BirthdayDecorOverlaySvg';
 import { CafeBackgroundSvg } from '../svg/CafeBackgroundSvg';
 import {
   CatWallClockSvg,
+  CozyMushroomLampSvg,
   DaisyVaseSvg,
   GoldenRecipeBookCounterSvg,
+  HangingStrawberryBasketSvg,
   LunaTelescopeCounterSvg,
   MusicBoxCounterSvg,
   SouvenirSvg,
@@ -258,6 +260,8 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
   const hasTwinkleStars = enabledDecor.includes('twinkle_stars');
   const hasCatClock = enabledDecor.includes('cat_clock');
   const hasMusicBox = enabledDecor.includes('music_box');
+  const hasCozyLamp = enabledDecor.includes('cozy_lamp');
+  const hasHangingFern = enabledDecor.includes('hanging_fern');
   const hasLuckyPinecone = unlockedRareStickers.includes('pinecone');
   const showGoldenBookSouvenir = Boolean(
     recipeMystery?.status === 'completed' && recipeMystery.showCounterSouvenir
@@ -899,6 +903,30 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
         </div>
       )}
 
+      {/* Shop Decor (Wave 3): Hanging Strawberry Basket swaying softly near the sunlit window */}
+      {hasHangingFern && (
+        <div
+          data-decor-hanging-fern="true"
+          title="Підвісний кошик із суничками"
+          className="pointer-events-none hidden sm:block absolute left-[59.5%] lg:left-[60%] top-[2%] z-[13] drop-shadow-[0_4px_6px_rgba(68,38,18,0.28)]"
+        >
+          <HangingStrawberryBasketSvg className="h-20 w-16 lg:h-24 lg:w-20" />
+        </div>
+      )}
+
+      {/* Ambient Living Café Detail (Wave 3): Soft fragrant bakery & warm coffee aroma wisps over the display counter */}
+      <svg
+        viewBox="0 0 80 60"
+        aria-hidden="true"
+        className="pointer-events-none hidden md:block absolute left-[17%] bottom-[26%] z-[9] h-14 w-20 opacity-45"
+      >
+        <g fill="none" stroke="#FFF6E6" strokeWidth="2.2" strokeLinecap="round">
+          <path className="animate-steam-1" d="M22 50 Q16 36 24 22 Q29 14 23 6" />
+          <path className="animate-steam-2" d="M42 52 Q48 38 40 24 Q35 16 42 8" />
+          <path className="animate-steam-3" d="M60 48 Q55 34 62 22 Q67 14 61 6" />
+        </g>
+      </svg>
+
       {/* Top-Left Diegetic Stack (sm+): Secret Drink Chalkboard + Visible Story Book & Mailbox Hub */}
       <div className="hidden sm:flex absolute left-2.5 top-2 z-20 flex-col items-start gap-1.5">
         {secretDrink && (
@@ -1143,9 +1171,12 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
         />
 
         {/* Unlockable Counter Decor & Souvenirs sitting cleanly on top of the wooden counter */}
-        <div className="hidden md:flex absolute -top-10 left-[13.5%] xl:left-[14.5%] z-20 items-end gap-1.5">
+        <div className="hidden md:flex absolute -top-11 left-[14.5%] xl:left-[15.2%] z-20 items-end gap-1.5">
           {hasDaisyVase && (
             <DaisyVaseSvg className="h-12 w-10 drop-shadow-[0_3px_4px_rgba(70,40,18,0.28)]" />
+          )}
+          {hasCozyLamp && (
+            <CozyMushroomLampSvg className="h-12 w-10 drop-shadow-[0_3px_5px_rgba(70,40,18,0.3)]" />
           )}
           {hasLuckyPinecone && (
             <SouvenirSvg
