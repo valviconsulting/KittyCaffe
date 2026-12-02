@@ -29,6 +29,50 @@ export type LetterVoiceClipId =
   | 'letter_luna_stars'
   | 'letter_warm_heart';
 
+export type StoryVoiceClipId =
+  // 6 Mood Riddles
+  | 'riddle_puh'
+  | 'riddle_miya'
+  | 'riddle_luna'
+  | 'riddle_persyk'
+  | 'riddle_marsel'
+  | 'riddle_sofiya'
+  // 8 Cross-guest Friendship Moments
+  | 'gift_persyk_to_sofiya_send'
+  | 'gift_persyk_to_sofiya_receive'
+  | 'gift_miya_to_puh_send'
+  | 'gift_miya_to_puh_receive'
+  | 'gift_luna_to_marsel_send'
+  | 'gift_luna_to_marsel_receive'
+  | 'gift_sofiya_to_miya_send'
+  | 'gift_sofiya_to_miya_receive'
+  // 9 Birthday Story greetings
+  | 'bday_strawberry_prep_day1'
+  | 'bday_strawberry_prep_day2'
+  | 'bday_strawberry_finale_party'
+  | 'bday_space_prep_day1'
+  | 'bday_space_prep_day2'
+  | 'bday_space_finale_party'
+  | 'bday_forest_prep_day1'
+  | 'bday_forest_prep_day2'
+  | 'bday_forest_finale_party'
+  // 4 Recipe Mystery greetings
+  | 'mystery_day1_marsel'
+  | 'mystery_day2_sofiya'
+  | 'mystery_day2_persyk'
+  | 'mystery_day3_finale'
+  // 4 Starlight Night greetings
+  | 'starlight_day1_luna'
+  | 'starlight_day2_miya'
+  | 'starlight_day2_marsel'
+  | 'starlight_day3_finale'
+  // 5 Traveler Expedition greetings
+  | 'exp_mint_valley_day1'
+  | 'exp_choco_hills_day1'
+  | 'exp_pine_bay_day1'
+  | 'exp_day2_postcard'
+  | 'exp_day3_return';
+
 export type VoiceClipId =
   // 23 Drinks
   | `drink_${DrinkRecipeId}`
@@ -93,8 +137,10 @@ export type VoiceClipId =
   | 'praise_male_1'
   | 'praise_sisters'
   | 'kids_mode_on'
-  // 8 Mailbox letters voiced by characters
-  | LetterVoiceClipId;
+  // 8 Mailbox letters voiced by studio voice
+  | LetterVoiceClipId
+  // 36 Story, Friendship Gift & Mood Riddle studio clips
+  | StoryVoiceClipId;
 
 export const VOICE_CLIP_MANIFEST: VoiceClipSpec[] = [
   // --- 23 Drinks ---
@@ -242,6 +288,54 @@ export const VOICE_CLIP_MANIFEST: VoiceClipSpec[] = [
   { id: 'letter_traveler_postcard', text: 'Лист із лісової стежини. Доброта зігріває краще за найгарячіший чай. Дякую, що пригощаєш мандрівників від щирого серця — я ще обов’язково принесу тобі дивовижні стікери з далеких доріг!', voice: 'male' },
   { id: 'letter_luna_stars', text: 'Сузір’я над твоєю кав’ярнею. Щовечора я дивлюся на теплі віконця Мур-Лате і придумую нові сузір’я на честь твоїх смачних напоїв! Одного дня ми точно влаштуємо тут вечір падаючих зірок!', voice: 'female' },
   { id: 'letter_warm_heart', text: 'Ти — чарівна хазяйка кав’ярні! У кожній чашці лате-арту, кожному стікері та кожному малюнку на стіні відчувається твоя фантазія й доброта. Пишаємося тобою — твори ще більше маленьких чудес!', voice: 'female' },
+
+  // --- 6 Mood Riddles (Studio ElevenLabs U4IxWQ3B5B0suleGgLcn) ---
+  { id: 'riddle_puh', text: 'Пограймо у вгадайку! Хочу щось тепленьке, шоколадне, зовсім без кави — із пухкими зефірками-хмаринками зверху!', voice: 'female' },
+  { id: 'riddle_miya', text: 'Вгадай мій настрій! Після пробіжки мрію про крижаний прохолодний келих зі свіжою м’ятою, лимончиком і бульбашками!', voice: 'female' },
+  { id: 'riddle_luna', text: 'Маленька загадка! Хочу яскравий прохолодний коктейль із льодом, де апельсиновий сік зустрічається з полуничним сиропом, мов світанок!', voice: 'female' },
+  { id: 'riddle_persyk', text: 'Вгадай, чого просить душа! Гаряча кава з молоком, пишною пінкою й дрібкою запашної кориці зверху!', voice: 'female' },
+  { id: 'riddle_marsel', text: 'Загадка для справжньої баристи: вишуканий гарячий напій з еспресо, де теплого молока аж удвічі більше!', voice: 'female' },
+  { id: 'riddle_sofiya', text: 'Угу-у, вгадай! Мені потрібна проста бадьора кава без молока — еспресо, пом’якшений гарячою водою!', voice: 'female' },
+
+  // --- 8 Cross-Guest Friendship Moments ---
+  { id: 'gift_persyk_to_sofiya_send', text: 'Тссс! Сова Софія читала всю ніч і геть сонна! Зроби для неї Американо із собою та Теплий круасан — я залишу їй теплий сюрприз на стійці!', voice: 'female' },
+  { id: 'gift_persyk_to_sofiya_receive', text: 'Ой! Кіт Персик залишив мені теплий круасан і каву?! Аж очі засяяли від доброти! Приготуй мені ще ніжне Капучино — хочу посидіти тут і написати про нього казку!', voice: 'female' },
+  { id: 'gift_miya_to_puh_send', text: 'Привіт-привіт! Кошеня Пух сьогодні трохи сумувало через хмаринки — передаймо йому сюрприз! Зроби, будь ласка, Какао з маршмелоу із собою і Пончик із рожевою глазур’ю!', voice: 'female' },
+  { id: 'gift_miya_to_puh_receive', text: 'Мяу-мяу! Кролиця Мія передала мені какао й рожевий пончик?! Мої вушка аж танцюють від радості! Зробиш мені ще ніжне Бебічино, щоб відсвяткувати?', voice: 'female' },
+  { id: 'gift_luna_to_marsel_send', text: 'Тссс! У Ведмедика Марселя сьогодні новенький бордовий метелик — хочу зробити йому приємний сюрприз! Зроби Лате із собою і Пончик із шоколадною глазур’ю!', voice: 'female' },
+  { id: 'gift_luna_to_marsel_receive', text: 'Оце так чарівна несподіванка від Лисички Луни! Мої найщиріші оплески! Приготуй мені ще Капучино з корицею — я напишу їй теплу записку-подяку!', voice: 'female' },
+  { id: 'gift_sofiya_to_miya_send', text: 'Угу-у… Кролиця Мія сьогодні зробила аж сто стрибків у саду! Передаймо їй освіжаючий сюрприз: Дитячий Мохіто із собою і Печиво з шоколадом!', voice: 'female' },
+  { id: 'gift_sofiya_to_miya_receive', text: 'Скок-поскок! Сова Софія передала мені крижаний Мохіто й печиво?! Яка ж вона турботлива! А тепер зробиш мені ще Полуничний мілкшейк на десерт?', voice: 'female' },
+
+  // --- 9 Birthday Story Greetings ---
+  { id: 'bday_strawberry_prep_day1', text: 'Тссс! Я готую полуничні прапорці для свята Пуха! Спробуймо разом Полуничний мілкшейк і Пончик із рожевою глазур’ю — щоб усе було найсмачніше!', voice: 'female' },
+  { id: 'bday_strawberry_prep_day2', text: 'Завтра день народження Пуха! Я вже повісила рожеві стрічки — перевірмо святкове частування: Полуничний мілкшейк і Рожевий пончик із посипкою!', voice: 'female' },
+  { id: 'bday_strawberry_finale_party', text: 'Ой, як тут гарно — усе в полуничках! Сюрприз для мене?! Муррр! Можна мені святковий Полуничний мілкшейк і Рожевий пончик із посипкою?', voice: 'female' },
+  { id: 'bday_space_prep_day1', text: 'Тссс! Ми готуємо Космічне свято для Пуха! Зроби, будь ласка, галактичний Коктейль Санрайз і Пончик із шоколадною глазур’ю на пробу!', voice: 'female' },
+  { id: 'bday_space_prep_day2', text: 'Я вирізала зірочки й Сатурн із золотого паперу! Перевірмо космічне меню для Пуха: Какао з маршмелоу та Шоколадний пончик із посипкою!', voice: 'female' },
+  { id: 'bday_space_finale_party', text: 'Вау! Справжній космос, ракети й зірочки — і це все для мене?! Муррр! Зроби мені святкове Какао з маршмелоу й Шоколадний пончик із посипкою!', voice: 'female' },
+  { id: 'bday_forest_prep_day1', text: 'Тссс! Ми прикрашаємо кав’ярню як затишну лісову галявину для Пуха! Спробуймо свіжий Дитячий Мохіто і Теплий круасан для нашого свята!', voice: 'female' },
+  { id: 'bday_forest_prep_day2', text: 'Я принесла лісові листочки й маленькі шишки! Прорепетируймо улюблене частування Пуха: ніжне Бебічино і Теплий круасан!', voice: 'female' },
+  { id: 'bday_forest_finale_party', text: 'Ой, як затишно — справжня лісова галявина з листочками й грибочками! Сюрприз на мій день народження?! Можна мені святкове Бебічино й теплий смаколик?', voice: 'female' },
+
+  // --- 4 Recipe Mystery Greetings ---
+  { id: 'mystery_day1_marsel', text: 'Дивовижна знахідка! Між старих книжок я знайшов потертий аркуш легендарного рецепта Мур-Лате, але слова стерлися! Як гадаєш, чим пахнув той напій?', voice: 'female' },
+  { id: 'mystery_day2_sofiya', text: 'Угу-у! Я знайшла в бібліотеці другий уривок рецепта! Перш ніж відкрити його — яку таємну назву дамо нашій знахідці?', voice: 'female' },
+  { id: 'mystery_day2_persyk', text: 'Мур-сенсація! У своєму щоденнику випічки я знайшов останній третій уривок: зверху клали м’якенькі Маршмелоу! Зробиш мені Теплий круасан і Капучино?', voice: 'female' },
+  { id: 'mystery_day3_finale', text: 'Усі три підказки зібрано! Спробуй відтворити загублене Золоте какао Мур-Лате за нашими уривками!', voice: 'female' },
+
+  // --- 4 Starlight Night Greetings ---
+  { id: 'starlight_day1_luna', text: 'Тссс… За два дні над містечком пролетить справжній Зорепад! Я дуже мрію запросити всіх друзів у Мур-Лате, але трохи соромлюся… Як нам краще їх покликати?', voice: 'female' },
+  { id: 'starlight_day2_miya', text: 'Скок-поскок! Усі друзі вже збираються на завтрашній Зорепад! Як назвемо головне сузір’я над нашою кав’ярнею?', voice: 'female' },
+  { id: 'starlight_day2_marsel', text: 'Добридень! Я приніс свій старовинний латунний телескоп для нашого вечора зірок — завтра поставимо його прямо на стійці! А поки зроби мені Лате й Теплий круасан!', voice: 'female' },
+  { id: 'starlight_day3_finale', text: 'Подивись у вікно — почався справжній Зорепад! Усі друзі в захваті! Приготуй мій омріяний Зоряний коктейль Луни!', voice: 'female' },
+
+  // --- 5 Traveler Expedition Greetings ---
+  { id: 'exp_mint_valley_day1', text: 'Я вирушаю в М’ятну долину! Збери мені, будь ласка, дорожній пакунок: Дитячий Мохіто із собою та Печиво з шоколадом — і напиши тепле побажання в дорогу!', voice: 'female' },
+  { id: 'exp_choco_hills_day1', text: 'Вирушаю до Шоколадних пагорбів! Збери мені в наплічник Какао з маршмелоу із собою та Пончик із шоколадною глазур’ю — із теплим побажанням на стаканчику!', voice: 'female' },
+  { id: 'exp_pine_bay_day1', text: 'Мій компас веде до Соснової бухти біля старого маяка! Зроби мені в дорогу Капучино з корицею із собою та Теплий круасан із побажанням на стаканчику!', voice: 'female' },
+  { id: 'exp_day2_postcard', text: 'Мур-новина! Прийшла листівка від Котика-мандрівника — твій дорожній пакунок зігрів його в дорозі! Як зустрінемо Мандрівника завтра?', voice: 'female' },
+  { id: 'exp_day3_return', text: 'Я повернувся з подорожі та привіз старовинний зігріваючий рецепт! Приготуєш мені на честь повернення легендарне Мокко мандрівника?', voice: 'female' },
 ];
 
 export const VOICE_CLIP_TEXT: Record<VoiceClipId, string> = Object.fromEntries(

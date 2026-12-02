@@ -231,7 +231,7 @@ export const ColdDrinksStation: React.FC<ColdDrinksStationProps> = ({
                     {isHinted && <GuidedHintPointer position="top-left" compact />}
                     <IngredientIconSvg
                       type={item.id}
-                      className="h-5 w-5 shrink-0 drop-shadow-[0_1px_1px_rgba(90,62,50,0.16)]"
+                      className="h-7 w-7 sm:h-8 sm:w-8 shrink-0 drop-shadow-[0_2px_2px_rgba(90,62,50,0.18)]"
                     />
                     <span className="truncate text-[11px] xl:text-xs font-bold leading-tight text-[#4D3224]">
                       {item.label}
@@ -335,7 +335,7 @@ export const ColdDrinksStation: React.FC<ColdDrinksStationProps> = ({
                   >
                     {isHinted && <GuidedHintPointer position="top-right" compact />}
                     <span className="flex items-center gap-1.5 min-w-0">
-                      <IngredientIconSvg type={item.id} className="h-5 w-5 shrink-0" />
+                      <IngredientIconSvg type={item.id} className="h-7 w-7 shrink-0 drop-shadow-[0_1px_2px_rgba(90,62,50,0.18)]" />
                       <span className="truncate text-xs sm:text-[13px] font-bold text-[#4D3224]">
                         {item.label}
                       </span>
@@ -391,7 +391,7 @@ export const ColdDrinksStation: React.FC<ColdDrinksStationProps> = ({
                     glassMode === 'milkshake' &&
                     !isBlending &&
                     !whippedCream && <GuidedHintPointer position="top" compact />}
-                  <IngredientIconSvg type="whippedCream" className="h-4 w-4 shrink-0" />
+                  <IngredientIconSvg type="whippedCream" className="h-5 w-5 shrink-0 drop-shadow-[0_1px_1px_rgba(90,62,50,0.16)]" />
                   <span>{whippedCream ? '✓ Вершки' : 'Збиті вершки'}</span>
                 </button>
               </div>

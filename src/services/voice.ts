@@ -15,11 +15,78 @@ const MALE_VOICE_GUESTS = new Set<GuestId>([
   'mandrivnyk',
 ]);
 
+const VOICE_CACHE_VERSION = 'v4';
+
 /**
- * Pure composer turning any guest Order into an ordered list of modular Ukrainian MP3 voice clips.
+ * Resolves a dedicated studio ElevenLabs MP3 clip for Mood Riddles, Cross-Guest Friendship Gifts,
+ * and Story Chapters so ZERO guests ever fall back to robotic browser SpeechSynthesis!
+ */
+export function resolveStoryVoiceClip(order: Order): VoiceClipId | null {
+  if (order.isMoodRiddle) {
+    switch (order.guestId) {
+      case 'puh':
+        return 'riddle_puh';
+      case 'miya':
+        return 'riddle_miya';
+      case 'luna':
+        return 'riddle_luna';
+      case 'persyk':
+        return 'riddle_persyk';
+      case 'marsel':
+        return 'riddle_marsel';
+      case 'sofiya':
+        return 'riddle_sofiya';
+      default:
+        return null;
+    }
+  }
+
+  if (order.friendGiftRole && order.friendGiftMomentId) {
+    const key = `gift_${order.friendGiftMomentId}_${order.friendGiftRole}` as VoiceClipId;
+    if (VOICE_CLIP_TEXT[key]) return key;
+  }
+
+  if (order.birthdayStoryRole && order.birthdayTheme) {
+    const key = `bday_${order.birthdayTheme}_${order.birthdayStoryRole}` as VoiceClipId;
+    if (VOICE_CLIP_TEXT[key]) return key;
+  }
+
+  if (order.mysteryRole) {
+    const key = order.mysteryRole as VoiceClipId;
+    if (VOICE_CLIP_TEXT[key]) return key;
+  }
+
+  if (order.starlightRole) {
+    const key = order.starlightRole as VoiceClipId;
+    if (VOICE_CLIP_TEXT[key]) return key;
+  }
+
+  if (order.expeditionRole) {
+    if (order.expeditionRole === 'expedition_day1_pack' && order.expeditionRoute) {
+      const key = `exp_${order.expeditionRoute}_day1` as VoiceClipId;
+      if (VOICE_CLIP_TEXT[key]) return key;
+    }
+    if (order.expeditionRole === 'expedition_day2_postcard') {
+      return 'exp_day2_postcard';
+    }
+    if (order.expeditionRole === 'expedition_day3_return') {
+      return 'exp_day3_return';
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Pure composer turning any guest Order into an ordered list of studio Ukrainian MP3 voice clips.
  * Exported so domain tests verify 100% clip coverage without DOM Audio dependencies!
  */
 export function buildOrderVoiceClips(order: Order): VoiceClipId[] {
+  const storyClip = resolveStoryVoiceClip(order);
+  if (storyClip) {
+    return [storyClip];
+  }
+
   if (order.isTravelerGuest || order.drinkId === 'traveler_any') {
     return ['ord_traveler'];
   }
@@ -147,14 +214,14 @@ class HybridVoiceEngine {
     }
     let audio = this.audioCache.get(clipId);
     if (!audio) {
-      audio = new Audio(`./audio/voice/${clipId}.mp3`);
+      audio = new Audio(`./audio/voice/${clipId}.mp3?v=${VOICE_CACHE_VERSION}`);
       audio.preload = 'auto';
       this.audioCache.set(clipId, audio);
     }
     return audio;
   }
 
-  /** Plays a single neural MP3 clip and resolves when done (or falls back gently to Web Speech API) */
+  /** Plays a single studio Ukrainian MP3 clip and resolves cleanly (never switches to robotic OS TTS) */
   private playOneClip(clipId: VoiceClipId, token: number): Promise<void> {
     return new Promise((resolve) => {
       if (this.muted || token !== this.seqToken) {
@@ -182,14 +249,9 @@ class HybridVoiceEngine {
       };
 
       audio.onerror = () => {
+        // Resolve quietly instead of switching mid-sentence to a mismatched OS browser TTS voice
         cleanup();
-        // Graceful hybrid fallback to Web Speech API if an MP3 failed to load
-        const text = VOICE_CLIP_TEXT[clipId];
-        if (text && token === this.seqToken && !this.muted) {
-          this.speakViaWebSpeech(text, 'female', token).finally(resolve);
-        } else {
-          resolve();
-        }
+        resolve();
       };
 
       try {
@@ -303,25 +365,11 @@ class HybridVoiceEngine {
     this.speakText(fallbackText, 'female');
   }
 
-  speakOrder(order: Order, customSpeechText?: string) {
+  speakOrder(order: Order, _customSpeechText?: string) {
     if (this.muted) return;
-    // For Story chapters, cross-guest gifts & mood riddles, speak the exact rich dialogue via Ukrainian TTS;
-    // for standard orders & honorary visits, play crisp studio-quality neural MP3 modular clips!
-    const isScriptedStory = Boolean(
-      order.birthdayStoryRole ||
-        order.mysteryRole ||
-        order.starlightRole ||
-        order.expeditionRole ||
-        order.friendGiftRole ||
-        order.isMoodRiddle
-    );
-    if (isScriptedStory && customSpeechText) {
-      const gender: VoiceGender = MALE_VOICE_GUESTS.has(order.guestId)
-        ? 'male'
-        : 'female';
-      this.speakText(customSpeechText, gender);
-      return;
-    }
+    // Always play our unified studio ElevenLabs MP3 voice clips (including Story chapters,
+    // Friendship Gift exchanges, and Mood Riddles) — never fall back to robotic OS TTS!
+    void _customSpeechText;
     void this.playClips(buildOrderVoiceClips(order));
   }
 
@@ -330,8 +378,6 @@ class HybridVoiceEngine {
     const clips = buildGuidedHintVoiceClips(hint);
     if (clips.length > 0) {
       void this.playClips(clips);
-    } else if (hint.hallText) {
-      this.speakText(hint.hallText, 'female');
     }
   }
 

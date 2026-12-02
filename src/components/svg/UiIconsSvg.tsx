@@ -1,4 +1,5 @@
 import React, { useId } from 'react';
+import { CAFE_ASSETS } from '../../config/assets';
 
 export const LogoCatCupSvg: React.FC<{ className?: string }> = ({
   className = 'w-9 h-9',
@@ -132,6 +133,24 @@ export const IngredientIconSvg: React.FC<{
   className?: string;
 }> = ({ type, className = 'w-6 h-6 shrink-0' }) => {
   const uid = useId().replace(/:/g, '');
+  const rasterSrc = CAFE_ASSETS.ingredients[type];
+  if (rasterSrc) {
+    const webpSrc = rasterSrc.endsWith('.png')
+      ? rasterSrc.replace(/\.png$/, '.webp')
+      : null;
+    return (
+      <picture className={`inline-block shrink-0 ${className}`} aria-hidden="true">
+        {webpSrc && <source srcSet={webpSrc} type="image/webp" />}
+        <img
+          src={rasterSrc}
+          alt=""
+          className="h-full w-full object-contain"
+          draggable={false}
+          decoding="async"
+        />
+      </picture>
+    );
+  }
   switch (type) {
     case 'espresso':
       return (

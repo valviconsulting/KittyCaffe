@@ -41,4 +41,19 @@ export const CAFE_ASSETS = {
     mandrivnyk: './assets/guest-mandrivnyk.png',
     custom_friend: '',
   } satisfies Record<GuestId, string>,
+  /**
+   * Realistic painterly transparent item sprites (256x256 WebP + PNG) in `public/assets/items/`.
+   * Components automatically use the realistic sprite when mapped here and fall back to shaded SVG otherwise.
+   */
+  ingredients: {
+    ice: './assets/items/ing-ice.png',
+    soda: './assets/items/ing-soda.png',
+    orangeJuice: './assets/items/ing-orangeJuice.png',
+    strawberrySyrup: './assets/items/ing-strawberrySyrup.png',
+    mint: './assets/items/ing-mint.png',
+    lemon: './assets/items/ing-lemon.png',
+    coldMilk: './assets/items/ing-coldMilk.png',
+    iceCream: './assets/items/ing-iceCream.png',
+    whippedCream: './assets/items/ing-whippedCream.png',
+  } as Partial<Record<string, string>>,
 } as const;

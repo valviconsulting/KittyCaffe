@@ -2156,4 +2156,41 @@ if (wave4RoundTrip.ok) {
   assert.equal(wave4RoundTrip.state.customFriend?.accessory, 'crown');
 }
 
+// 27. Wave 5 Studio Voice Routing (Zero browser SpeechSynthesis fallback for any riddle/gift/story!)
+assert.equal(VOICE_CLIP_MANIFEST.length, 164);
+for (const guestId of ['puh', 'miya', 'luna', 'persyk', 'marsel', 'sofiya'] as const) {
+  const riddleClips = buildOrderVoiceClips({
+    id: 500,
+    guestId,
+    drinkId: 'cocoa_marshmallow',
+    isCombo: false,
+    weatherAtArrival: 'sunny',
+    serviceMode: 'dine-in',
+    isMoodRiddle: true,
+  });
+  assert.deepEqual(riddleClips, [`riddle_${guestId}`]);
+  assert.ok(VOICE_CLIP_TEXT[riddleClips[0]], `Missing riddle text for ${guestId}`);
+}
+for (const momentId of [
+  'persyk_to_sofiya',
+  'miya_to_puh',
+  'luna_to_marsel',
+  'sofiya_to_miya',
+] as const) {
+  for (const role of ['send', 'receive'] as const) {
+    const giftClips = buildOrderVoiceClips({
+      id: 501,
+      guestId: 'puh',
+      drinkId: 'babyccino',
+      isCombo: false,
+      weatherAtArrival: 'sunny',
+      serviceMode: 'dine-in',
+      friendGiftMomentId: momentId,
+      friendGiftRole: role,
+    });
+    assert.deepEqual(giftClips, [`gift_${momentId}_${role}`]);
+    assert.ok(VOICE_CLIP_TEXT[giftClips[0]], `Missing gift text for ${momentId}/${role}`);
+  }
+}
+
 console.log('ALL_DOMAIN_TESTS_PASSED');
