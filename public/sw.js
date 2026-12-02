@@ -1,7 +1,7 @@
 // KittyCaffe («Мур-Лате 2.0») — Offline-First PWA Service Worker
 // Works identically on root (/) and GitHub Pages subpath (/KittyCaffe/).
 
-const CACHE_NAME = 'mur-late-pwa-v2';
+const CACHE_NAME = 'mur-late-pwa-v3';
 
 const CORE_PRECACHE_URLS = [
   './',
