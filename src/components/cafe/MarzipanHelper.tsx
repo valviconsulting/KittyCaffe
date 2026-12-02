@@ -16,6 +16,8 @@ interface MarzipanHelperProps {
   equippedAccessories?: MarzipanEquipped;
   /** Larger scale on portrait mobile when workbench is collapsed */
   largeMobile?: boolean;
+  /** Larger cozy presence on desktop when workbench is collapsed */
+  largeDesktop?: boolean;
   onPet: () => void;
   onOpenCare?: () => void;
 }
@@ -34,6 +36,7 @@ export const MarzipanHelper: React.FC<MarzipanHelperProps> = ({
   isWarmLampMode = false,
   equippedAccessories = EMPTY_EQUIPPED,
   largeMobile = false,
+  largeDesktop = false,
   onPet,
   onOpenCare,
 }) => {
@@ -173,7 +176,11 @@ export const MarzipanHelper: React.FC<MarzipanHelperProps> = ({
             largeMobile
               ? 'h-[84px] [@media(min-height:760px)]:h-[96px]'
               : 'h-[64px]'
-          } sm:h-[78px] md:h-[88px] lg:h-[104px] xl:h-[118px] transition-[height] duration-200 ${
+          } ${
+            largeDesktop
+              ? 'sm:h-[96px] md:h-[112px] lg:h-[138px] xl:h-[158px]'
+              : 'sm:h-[84px] md:h-[96px] lg:h-[116px] xl:h-[132px]'
+          } transition-[height] duration-200 ${
             isPurring
               ? 'animate-marzipan-stretch'
               : guestHappy

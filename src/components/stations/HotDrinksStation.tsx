@@ -18,6 +18,7 @@ import {
 } from '../../utils/milkPour';
 import { HotCupSvg } from '../svg/DrinkVisualSvg';
 import { BaristaCoasterSvg, IngredientIconSvg } from '../svg/UiIconsSvg';
+import { GuidedHintPointer } from '../common/GuidedHintPointer';
 import type { GuidedHintState } from '../../utils/guidedHints';
 
 interface HotDrinksStationProps {
@@ -561,21 +562,18 @@ export const HotDrinksStation: React.FC<HotDrinksStationProps> = ({
                 onPutOnTray();
               }}
               disabled={!hasAny}
-              className={`min-h-[40px] sm:min-h-[36px] flex-1 rounded-2xl border-2 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap ${
+              className={`relative min-h-[40px] sm:min-h-[36px] flex-1 rounded-2xl border-2 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap ${
                 hasAny
                   ? guidedHint?.highlightPutOnTray
-                    ? 'border-[#3E7A56] border-b-4 bg-gradient-to-b from-[#94D3AA] to-[#6CB889] text-[#143D24] shadow-[0_4px_14px_rgba(78,150,104,0.48)] ring-2 ring-[#F2BA49] ring-offset-1 ring-offset-[#FAF0DC] hover:brightness-105 active:translate-y-[2px] active:border-b-2'
+                    ? 'border-[#3E7A56] border-b-4 bg-gradient-to-b from-[#94D3AA] to-[#6CB889] text-[#143D24] guided-hint-glow hover:brightness-105 active:translate-y-[2px] active:border-b-2'
                     : 'border-[#3E7A56] border-b-4 bg-gradient-to-b from-[#94D3AA] to-[#6CB889] text-[#143D24] shadow-[0_4px_14px_rgba(78,150,104,0.38)] hover:brightness-105 active:translate-y-[2px] active:border-b-2'
                   : 'border-[#CBB49B] border-b-[3px] bg-[#ECE0CF] text-[#9E8772] cursor-not-allowed'
               }`}
             >
-              {guidedHint?.highlightPutOnTray && hasAny
-                ? isTakeawayOrder
-                  ? '👆 🏃 Із собою →'
-                  : '👆 ✓ На тацю'
-                : isTakeawayOrder && hasAny
-                  ? '🏃 Із собою →'
-                  : '✓ На тацю'}
+              {guidedHint?.highlightPutOnTray && hasAny && (
+                <GuidedHintPointer position="top" compact />
+              )}
+              {isTakeawayOrder && hasAny ? '🏃 Із собою →' : '✓ На тацю'}
             </button>
             <button
               type="button"
@@ -585,14 +583,17 @@ export const HotDrinksStation: React.FC<HotDrinksStationProps> = ({
               }}
               disabled={!hasAny && !isPouringMilk}
               title="Вилити (почати спочатку)"
-              className={`min-h-[40px] sm:min-h-[36px] rounded-2xl border-2 px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap ${
+              className={`relative min-h-[40px] sm:min-h-[36px] rounded-2xl border-2 px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap ${
                 hasAny || isPouringMilk
                   ? guidedHint?.highlightClear
-                    ? 'border-[#B64865] border-b-[3px] bg-gradient-to-b from-[#FCEEF2] to-[#F4D3DD] text-[#83344A] ring-2 ring-[#E89B2D] shadow-xs active:translate-y-[2px] active:border-b-2'
+                    ? 'border-[#B64865] border-b-[3px] bg-gradient-to-b from-[#FCEEF2] to-[#F4D3DD] text-[#83344A] guided-hint-glow active:translate-y-[2px] active:border-b-2'
                     : 'border-[#A85F73] border-b-[3px] bg-gradient-to-b from-[#FCEEF2] to-[#F4D3DD] text-[#83344A] shadow-xs hover:brightness-[0.98] active:translate-y-[2px] active:border-b-2'
                   : 'border-[#D1BFA9] border-b-[3px] bg-[#EFE5D7] text-[#B09B86] cursor-not-allowed'
               }`}
             >
+              {guidedHint?.highlightClear && (hasAny || isPouringMilk) && (
+                <GuidedHintPointer position="top" compact />
+              )}
               Вилити
             </button>
           </div>
@@ -652,7 +653,7 @@ export const HotDrinksStation: React.FC<HotDrinksStationProps> = ({
                       isPouringMilk
                         ? 'ring-2 ring-[#D69B46]/80'
                         : isHinted
-                          ? 'ring-2 ring-[#E89B2D] shadow-[0_0_10px_rgba(232,155,45,0.45)]'
+                          ? 'z-10 guided-hint-glow'
                           : ''
                     }`}
                     style={{
@@ -665,12 +666,7 @@ export const HotDrinksStation: React.FC<HotDrinksStationProps> = ({
                     }}
                   >
                     {isHinted && !isPouringMilk && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute left-1 top-0.5 z-10 text-[9.5px] leading-none"
-                      >
-                        ✨
-                      </span>
+                      <GuidedHintPointer position="top-left" compact />
                     )}
                     {/* Live creamy tactile pour progress gauge behind label */}
                     <span
@@ -741,9 +737,7 @@ export const HotDrinksStation: React.FC<HotDrinksStationProps> = ({
                   data-hinted-tile={isHinted ? 'true' : undefined}
                   onClick={() => onAddIngredient(item.id)}
                   className={`barista-tile group relative flex h-full min-h-0 flex-col items-center justify-center gap-0.5 rounded-xl sm:rounded-2xl px-1 sm:px-2 py-1 sm:py-1.5 text-center ${
-                    isHinted
-                      ? 'ring-2 ring-[#E89B2D] shadow-[0_0_10px_rgba(232,155,45,0.45)]'
-                      : ''
+                    isHinted ? 'z-10 guided-hint-glow' : ''
                   }`}
                   style={{
                     backgroundImage: item.buttonGradient,
@@ -754,14 +748,7 @@ export const HotDrinksStation: React.FC<HotDrinksStationProps> = ({
                         : item.buttonBorder,
                   }}
                 >
-                  {isHinted && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-1 top-0.5 text-[9.5px] leading-none"
-                    >
-                      ✨
-                    </span>
-                  )}
+                  {isHinted && <GuidedHintPointer position="top-left" compact />}
                   {count > 0 && (
                     <span className="absolute right-1 top-0.5 sm:right-1.5 sm:top-1 rounded-full border border-[#4B8B63]/40 bg-[#A7DCB8] px-1 sm:px-1.5 py-0.2 text-[8.5px] sm:text-[9.5px] font-bold text-[#174A2C]">
                       {max > 1 ? `×${count}` : '✓'}

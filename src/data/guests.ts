@@ -2,6 +2,18 @@ import {
   BIRTHDAY_THEMES,
   resolveBirthdayPastry,
 } from './birthdayStory.ts';
+import {
+  GUEST_GREETING_POOLS,
+  GUEST_PRAISE_POOLS,
+  LATTE_ART_MILK_SUFFIXES,
+  LATTE_ART_SUFFIXES,
+  PIZZA_ORDER_TEMPLATES,
+  TAKEAWAY_COMBO_TEMPLATES,
+  TAKEAWAY_SINGLE_TEMPLATES,
+  WAFFLE_ORDER_TEMPLATES,
+  WEATHER_MOOD_OPENERS,
+  pickVariedLine,
+} from './dialogues.ts';
 import { FRIENDSHIP_MOMENTS } from './livingFriendship.ts';
 import {
   getMysteryGreeting,
@@ -651,6 +663,60 @@ export function isBestFriend(
   return (friendship[guestId] ?? 0) >= BEST_FRIEND_THRESHOLD;
 }
 
+export interface OrderVarietyMemory {
+  recentDrinks: DrinkRecipeId[];
+  recentPastries: PastryRecipeId[];
+  recentGuests: GuestId[];
+  lastDrinkByGuest: Partial<Record<GuestId, DrinkRecipeId>>;
+  lastPastryByGuest: Partial<Record<GuestId, PastryRecipeId>>;
+  recentDialogueLines: string[];
+}
+
+export function createEmptyVarietyMemory(): OrderVarietyMemory {
+  return {
+    recentDrinks: [],
+    recentPastries: [],
+    recentGuests: [],
+    lastDrinkByGuest: {},
+    lastPastryByGuest: {},
+    recentDialogueLines: [],
+  };
+}
+
+export function recordOrderInVarietyMemory(
+  memory: OrderVarietyMemory,
+  order: Order,
+  spokenLine?: string
+): OrderVarietyMemory {
+  const nextDrinks =
+    order.drinkId !== 'secret_daily' && order.drinkId !== 'traveler_any'
+      ? [...memory.recentDrinks, order.drinkId].slice(-8)
+      : memory.recentDrinks;
+  const nextPastries = order.pastryId
+    ? [...memory.recentPastries, order.pastryId].slice(-7)
+    : memory.recentPastries;
+  const nextGuests = [...memory.recentGuests, order.guestId].slice(-4);
+  const nextLastDrinkByGuest =
+    order.drinkId !== 'secret_daily' && order.drinkId !== 'traveler_any'
+      ? { ...memory.lastDrinkByGuest, [order.guestId]: order.drinkId }
+      : memory.lastDrinkByGuest;
+  const nextLastPastryByGuest = order.pastryId
+    ? { ...memory.lastPastryByGuest, [order.guestId]: order.pastryId }
+    : memory.lastPastryByGuest;
+  const nextLines = spokenLine
+    ? [...memory.recentDialogueLines, spokenLine].slice(-14)
+    : memory.recentDialogueLines;
+
+  return {
+    recentDrinks: nextDrinks,
+    recentPastries: nextPastries,
+    recentGuests: nextGuests,
+    lastDrinkByGuest: nextLastDrinkByGuest,
+    lastPastryByGuest: nextLastPastryByGuest,
+    recentDialogueLines: nextLines,
+  };
+}
+
 export interface GenerateOrderOptions {
   secretDrink?: SecretDrinkRecipe | null;
   forceSecretDrink?: boolean;
@@ -661,6 +727,8 @@ export interface GenerateOrderOptions {
   forceUnlockedRecipe?: UnlockableRecipeId | null;
   previousDrinkId?: DrinkRecipeId | 'secret_daily' | 'traveler_any';
   previousPastryId?: PastryRecipeId;
+  /** Anti-repeat shuffle-bag memory so every guest orders genuinely fresh variety */
+  varietyMemory?: OrderVarietyMemory;
   birthdayStory?: {
     role: 'prep_day1' | 'prep_day2' | 'finale_party';
     theme: BirthdayThemeId;
@@ -706,6 +774,7 @@ export function generateOrder(
     forceUnlockedRecipe,
     previousDrinkId,
     previousPastryId,
+    varietyMemory,
     birthdayStory,
     mysteryStory,
     starlightStory,
@@ -1090,29 +1159,43 @@ export function generateOrder(
     const guest = GUESTS[gId];
     const allEligible = buildEligibleDrinks(gId);
     const favPool = guest.favoriteDrinks.filter((d) => allEligible.includes(d));
-    // 32% signature favorite, 68% true random across the ENTIRE eligible café menu!
-    const useFullMenu = favPool.length === 0 || Math.random() < 0.68;
+    // True random variety: 85% full eligible menu, only 15% signature favorite!
+    const useFullMenu = favPool.length === 0 || Math.random() < 0.85;
     const basePool = useFullMenu ? allEligible : favPool;
 
     const coldPool = basePool.filter((d) => COLD_DRINK_IDS.has(d));
     const hotPool = basePool.filter((d) => !COLD_DRINK_IDS.has(d));
 
+    // Gentle 35% weather nudge instead of 60% lock-in so sunny days explore hot drinks too!
     let chosenPool = basePool;
-    if (weather === 'sunny' && coldPool.length > 0 && Math.random() < 0.56) {
+    if (weather === 'sunny' && coldPool.length > 0 && Math.random() < 0.35) {
       chosenPool = coldPool;
-    } else if (weather !== 'sunny' && hotPool.length > 0 && Math.random() < 0.64) {
+    } else if (weather !== 'sunny' && hotPool.length > 0 && Math.random() < 0.4) {
       chosenPool = hotPool;
     }
+
     const prevDrinkExclude =
       previousDrinkId &&
       previousDrinkId !== 'secret_daily' &&
       previousDrinkId !== 'traveler_any'
         ? previousDrinkId
         : undefined;
-    const withoutPrev = prevDrinkExclude
-      ? chosenPool.filter((d) => d !== prevDrinkExclude)
-      : chosenPool;
-    if (withoutPrev.length > 0) return pickRandom(withoutPrev);
+    const guestLastDrink = varietyMemory?.lastDrinkByGuest[gId];
+    const recentDrinkSet = new Set<DrinkRecipeId>(varietyMemory?.recentDrinks ?? []);
+    if (prevDrinkExclude) recentDrinkSet.add(prevDrinkExclude);
+    if (guestLastDrink) recentDrinkSet.add(guestLastDrink);
+
+    // Tier 1: Avoid all recent drinks (up to 8) + this guest's last drink
+    const freshInChosen = chosenPool.filter((d) => !recentDrinkSet.has(d));
+    if (freshInChosen.length > 0) return pickRandom(freshInChosen);
+    const freshInAll = allEligible.filter((d) => !recentDrinkSet.has(d));
+    if (freshInAll.length > 0) return pickRandom(freshInAll);
+
+    // Tier 2: At minimum never repeat this guest's last drink or the immediately previous drink
+    const nonImmediate = allEligible.filter(
+      (d) => d !== prevDrinkExclude && d !== guestLastDrink
+    );
+    if (nonImmediate.length > 0) return pickRandom(nonImmediate);
     return pickRandomExcluding(allEligible, prevDrinkExclude);
   };
 
@@ -1120,12 +1203,23 @@ export function generateOrder(
     const guest = GUESTS[gId];
     const allPastries = buildEligiblePastries();
     const favPool = guest.favoritePastries.filter((p) => allPastries.includes(p));
-    // 32% guest favorite, 68% true random across all pastries, waffles, caramel donuts & 5 pizzas!
-    const pool = favPool.length === 0 || Math.random() < 0.68 ? allPastries : favPool;
-    const withoutPrev = previousPastryId
-      ? pool.filter((p) => p !== previousPastryId)
-      : pool;
-    if (withoutPrev.length > 0) return pickRandom(withoutPrev);
+    // 85% full pastry/waffle/donut/pizza variety, 15% guest favorite
+    const pool = favPool.length === 0 || Math.random() < 0.85 ? allPastries : favPool;
+
+    const guestLastPastry = varietyMemory?.lastPastryByGuest[gId];
+    const recentPastrySet = new Set<PastryRecipeId>(varietyMemory?.recentPastries ?? []);
+    if (previousPastryId) recentPastrySet.add(previousPastryId);
+    if (guestLastPastry) recentPastrySet.add(guestLastPastry);
+
+    const freshInPool = pool.filter((p) => !recentPastrySet.has(p));
+    if (freshInPool.length > 0) return pickRandom(freshInPool);
+    const freshInAll = allPastries.filter((p) => !recentPastrySet.has(p));
+    if (freshInAll.length > 0) return pickRandom(freshInAll);
+
+    const nonImmediate = allPastries.filter(
+      (p) => p !== previousPastryId && p !== guestLastPastry
+    );
+    if (nonImmediate.length > 0) return pickRandom(nonImmediate);
     return pickRandomExcluding(allPastries, previousPastryId);
   };
 
@@ -1162,7 +1256,7 @@ export function generateOrder(
     };
   }
 
-  // Orders 7+: Rich true random menu variety across all 9 animal friends, 23 drinks & 18 pastries/pizzas!
+  // Orders 3+: Rich true random menu variety across all 9 animal friends, 23 drinks & 18 pastries/pizzas!
   const isCombo = orderNumber % 2 === 1 || Math.random() < 0.25;
 
   // ~20% chance to request the player's Secret Drink of the Day (if created)
@@ -1199,8 +1293,14 @@ export function generateOrder(
     };
   }
 
-  // Fair random selection across ALL 9 animal friends (never repeating the same guest twice in a row!)
-  const guestPool = REGULAR_GUEST_IDS.filter((id) => id !== previousGuestId);
+  // Fair shuffle-bag selection across ALL 9 animal friends (avoiding recent 4 guests when possible!)
+  const recentGuestSet = new Set<GuestId>(varietyMemory?.recentGuests ?? []);
+  if (previousGuestId) recentGuestSet.add(previousGuestId);
+  const freshGuests = REGULAR_GUEST_IDS.filter((id) => !recentGuestSet.has(id));
+  const guestPool =
+    freshGuests.length > 0
+      ? freshGuests
+      : REGULAR_GUEST_IDS.filter((id) => id !== previousGuestId);
   const guestId = pickRandom(guestPool);
   const drinkId = pickVariedDrink(guestId);
   const pastryId = isCombo ? pickVariedPastry(guestId) : undefined;
@@ -1233,8 +1333,10 @@ export function buildOrderGreeting(
     starlightDay2Choice?: StarlightDay2ChoiceId | null;
     expeditionDay2Choice?: ExpeditionDay2ChoiceId | null;
     expeditionTravelWish?: string | null;
+    recentLines?: readonly string[];
   }
 ): string {
+  const recentLines = mysteryContext?.recentLines;
   // Chapter 4: Traveler's Roads scripted dialogues
   if (order.expeditionRole && order.expeditionRoute) {
     return getExpeditionGreeting(
@@ -1299,31 +1401,49 @@ export function buildOrderGreeting(
         : order.travelerWishCategory === 'pastry'
           ? 'смаколиком'
           : 'теплим напоєм';
-    return `Я йду здалеку й трохи ${feeling}… Чи не пригостиш мене будь-яким ${wishText} просто так?`;
+    const pool = [
+      `Я йду здалеку й трохи ${feeling}… Чи не пригостиш мене будь-яким ${wishText} просто так?`,
+      `Мої лапки пройшли довгу лісову дорогу… Пригостиш мене будь-яким ${wishText} просто так, від щирого серця?`,
+      `Я побачив тепле світло вікон «Мур-Лате»! Пригостиш мандрівника будь-яким ${wishText} просто так?`,
+    ];
+    return pickVariedLine(pool, recentLines, order.id);
   }
+
+  const pickLatteArtSuffix = () =>
+    order.drinkId === 'latte' || order.drinkId === 'cinnamon_latte'
+      ? pickVariedLine(LATTE_ART_MILK_SUFFIXES, recentLines, order.id)
+      : pickVariedLine(LATTE_ART_SUFFIXES, recentLines, order.id);
 
   // Secret drink greeting
   if (order.drinkId === 'secret_daily' && order.secretDrink) {
     if (order.serviceMode === 'takeaway') {
       return `Ой, поспішаю, але вже знаю про ваш секретний «${drinkName}»! Зроби, будь ласка, із собою та зі стікером!`;
     }
-    return `Я вже знаю про ваш секретний «${drinkName}»! Приготуєш мені його?`;
+    const secretPool = [
+      `Я вже знаю про ваш секретний «${drinkName}»! Приготуєш мені його?`,
+      `Усе містечко шепочеться про ваш фірмовий «${drinkName}»! Можна скуштувати?`,
+      `Мрію спробувати ваш авторський «${drinkName}»! Зробиш мені чашечку?`,
+    ];
+    return pickVariedLine(secretPool, recentLines, order.id);
   }
 
-  // Take-away greeting (mentions combo pastry/pizza when present!)
+  // Take-away greeting (5+ rich templates, mentions combo pastry/pizza when present!)
   if (order.serviceMode === 'takeaway') {
     if (order.pastryId) {
-      return `Ой, дуже поспішаю! Зроби, будь ласка, мені «${drinkName}» із собою (зі стікером!) та «${PASTRY_RECIPES[order.pastryId].name}»!`;
+      const pastryName = PASTRY_RECIPES[order.pastryId].name;
+      const pool = TAKEAWAY_COMBO_TEMPLATES.map((fn) => fn(drinkName, pastryName));
+      return pickVariedLine(pool, recentLines, order.id);
     }
-    return `Ой, дуже поспішаю! Зроби, будь ласка, мені «${drinkName}» із собою — і наклей гарний стікер на стаканчик!`;
+    const pool = TAKEAWAY_SINGLE_TEMPLATES.map((fn) => fn(drinkName));
+    return pickVariedLine(pool, recentLines, order.id);
   }
 
-  // Newly unlocked Matcha-Latte, Golden Cocoa, Traveler Mocha, Starlight Cocktail, or Carrot Cake dedicated greetings so text ALWAYS matches order pill!
+  // Newly unlocked / legendary drinks dedicated greetings
   if (order.drinkId === 'traveler_mocha') {
     const baseMocha =
       'Кажуть, Котик-мандрівник привіз легендарне «Мокко мандрівника»! Приготуєш мені чашку цієї смакоти?';
     return order.wantsLatteArt
-      ? `${baseMocha} І намалюй, будь ласка, щось гарненьке на пінці!`
+      ? `${baseMocha} ${pickLatteArtSuffix()}`
       : baseMocha;
   }
   if (order.drinkId === 'starlight_cocktail') {
@@ -1333,69 +1453,84 @@ export function buildOrderGreeting(
     const baseGolden =
       'Усі в містечку говорять про розгадане «Золоте какао «Мур-Лате»»! Приготуєш мені чашечку цієї легенди?';
     return order.wantsLatteArt
-      ? `${baseGolden} І намалюй, будь ласка, щось чарівне на пінці!`
+      ? `${baseGolden} ${pickLatteArtSuffix()}`
       : baseGolden;
   }
   if (order.drinkId === 'matcha_latte') {
     const baseMatcha =
       'Ой, у вас у меню з’явився ніжний «Матча-Лате»! Приготуєш мені його?';
     return order.wantsLatteArt
-      ? `${baseMatcha} І намалюй, будь ласка, щось гарненьке на пінці!`
+      ? `${baseMatcha} ${pickLatteArtSuffix()}`
       : baseMatcha;
   }
   if (order.pastryId === 'carrot_cake') {
     const baseCarrot = `Ммм, так пахне свіжим «Морквяним кексом»! Зробиш мені «${drinkName}» і кекс?`;
     return order.wantsLatteArt
-      ? `${baseCarrot} І гарний малюнок на пінці!`
+      ? `${baseCarrot} ${pickLatteArtSuffix()}`
       : baseCarrot;
   }
   if (order.pastryId && isPizzaRecipeId(order.pastryId)) {
     const pizzaName = PASTRY_RECIPES[order.pastryId].name;
-    const basePizza =
+    const pool =
       order.guestId === 'sisters'
-        ? `Ми завітали вдвох! Приготуєш нам «${drinkName}» та гарячу «${pizzaName}»?`
-        : `Ммм, із пічки так пахне гарячим сиром! Приготуєш мені «${drinkName}» та «${pizzaName}»?`;
+        ? [
+            `Ми завітали вдвох! Приготуєш нам «${drinkName}» та гарячу «${pizzaName}»?`,
+            `Хі-хі, влаштовуємо сестринську піца-вечірку! Зроби нам «${pizzaName}» і «${drinkName}»!`,
+            `Як смачно пахне з пічки! Хочемо вдвох «${drinkName}» та «${pizzaName}»!`,
+          ]
+        : PIZZA_ORDER_TEMPLATES.map((fn) => fn(drinkName, pizzaName));
+    const basePizza = pickVariedLine(pool, recentLines, order.id);
     return order.wantsLatteArt
-      ? `${basePizza} І щось миле на пінці!`
+      ? `${basePizza} ${pickLatteArtSuffix()}`
       : basePizza;
   }
   if (order.pastryId && order.pastryId.startsWith('waffle_')) {
     const waffleName = PASTRY_RECIPES[order.pastryId].name;
-    const baseWaffle =
+    const pool =
       order.guestId === 'sisters'
-        ? `Ми так любимо хрумкі вафлі вдвох! Зроби нам, будь ласка, «${drinkName}» і «${waffleName}»!`
-        : `Ой, як пахне свіжими бельгійськими вафлями! Приготуєш мені «${drinkName}» та «${waffleName}»?`;
+        ? [
+            `Ми так любимо хрумкі вафлі вдвох! Зроби нам, будь ласка, «${drinkName}» і «${waffleName}»!`,
+            `Ура, сестринський десерт! Хочемо «${waffleName}» разом із «${drinkName}»!`,
+          ]
+        : WAFFLE_ORDER_TEMPLATES.map((fn) => fn(drinkName, waffleName));
+    const baseWaffle = pickVariedLine(pool, recentLines, order.id);
     return order.wantsLatteArt
-      ? `${baseWaffle} І гарний малюнок на пінці!`
+      ? `${baseWaffle} ${pickLatteArtSuffix()}`
       : baseWaffle;
   }
 
-  // Regular / Honorary / Weather greeting — if guest randomly picked a drink outside their favorite signature, name it warmly!
+  // Rich non-repeating character & weather greetings (×5 variety across all 12 guests!)
   const guest = GUESTS[order.guestId];
-  const isSignatureDrink =
-    order.drinkId === 'secret_daily' ||
-    order.drinkId === 'traveler_any' ||
-    guest.favoriteDrinks.includes(order.drinkId);
+  const charPool = GUEST_GREETING_POOLS[order.guestId] ?? guest.greetings;
+  const weatherPool = [
+    guest.weatherGreetings[weather],
+    ...WEATHER_MOOD_OPENERS[weather],
+  ];
+  const introPool =
+    order.id >= 3 && order.id % 3 === 0 ? [...weatherPool, ...charPool] : charPool;
+  const intro = pickVariedLine(introPool, recentLines, order.id);
 
   let base: string;
-  if (!isSignatureDrink && order.id >= 3) {
-    const intro = guest.greetings[order.id % guest.greetings.length];
-    base = order.pastryId
-      ? `${intro} Сьогодні хочу спробувати «${drinkName}» та «${PASTRY_RECIPES[order.pastryId].name}»!`
-      : `${intro} Сьогодні хочу спробувати «${drinkName}»!`;
+  if (order.id >= 3) {
+    const pastryName = order.pastryId ? PASTRY_RECIPES[order.pastryId].name : null;
+    const requestVariations = pastryName
+      ? [
+          `${intro} Сьогодні хочу «${drinkName}» та «${pastryName}»!`,
+          `${intro} Приготуєш мені «${drinkName}» і ще «${pastryName}»?`,
+          `${intro} Мрію про дует: «${drinkName}» і «${pastryName}»!`,
+        ]
+      : [
+          `${intro} Сьогодні хочу скуштувати «${drinkName}»!`,
+          `${intro} Приготуєш мені «${drinkName}», будь ласка?`,
+          `${intro} Дуже хочеться саме «${drinkName}»!`,
+        ];
+    base = pickVariedLine(requestVariations, recentLines, order.id);
   } else {
-    base =
-      order.id >= 3 || weather !== 'sunny'
-        ? order.id % 2 === 1 || weather !== 'sunny'
-          ? guest.weatherGreetings[weather]
-          : guest.greetings[order.id % guest.greetings.length]
-        : guest.greetings[order.id % guest.greetings.length];
+    base = intro;
   }
 
   if (order.wantsLatteArt) {
-    return order.drinkId === 'latte' || order.drinkId === 'cinnamon_latte'
-      ? `${base} І намалюй, будь ласка, щось гарненьке на молочній шапочці!`
-      : `${base} І намалюй, будь ласка, щось гарненьке на пінці!`;
+    return `${base} ${pickLatteArtSuffix()}`;
   }
   return base;
 }
@@ -1412,6 +1547,7 @@ export function buildOrderPraise(
     travelerAllCollected?: boolean;
     mysteryDay2Choice?: MysteryDay2ChoiceId | null;
     starlightDay2Choice?: StarlightDay2ChoiceId | null;
+    recentLines?: readonly string[];
   }
 ): string {
   if (order.expeditionRole && order.expeditionRoute) {
@@ -1457,7 +1593,8 @@ export function buildOrderPraise(
   }
 
   const guest = GUESTS[order.guestId];
-  const base = guest.praises[order.id % guest.praises.length];
+  const praisePool = GUEST_PRAISE_POOLS[order.guestId] ?? guest.praises;
+  const base = pickVariedLine(praisePool, options.recentLines, order.id);
   const friendNote = options.isBestFriendBonus ? ' (+5 🐟 від найкращого друга 💖)' : '';
 
   if (options.isSecretDrink) {
@@ -1474,12 +1611,25 @@ export function buildOrderPraise(
   }
   if (options.hasTakeawayDecor) {
     const wishNote = options.wishText ? ` І дякую за «${options.wishText}»!` : '';
-    return `Який милий стаканчик зі стікером!${wishNote} Ти чудо-бариста!${friendNote}`;
+    const takeawayPraises = [
+      `Який милий стаканчик зі стікером!${wishNote} Ти чудо-бариста!${friendNote}`,
+      `Ух ти, такий красивий стаканчик у дорогу!${wishNote} Дякую від щирого серця!${friendNote}`,
+      `Обожнюю ваші стікери на стаканчиках!${wishNote} Смакота неймовірна!${friendNote}`,
+    ];
+    return pickVariedLine(takeawayPraises, options.recentLines, order.id);
   }
   if (options.hasLatteArt) {
-    return order.wantsLatteArt
-      ? `Ой, який чарівний малюнок на пінці! Аж шкода пити — тримай бонус!${friendNote}`
-      : `Ого, ти ще й малюнок на пінці зробила! Я в захваті — тримай чайові!${friendNote}`;
+    const artPraises = order.wantsLatteArt
+      ? [
+          `Ой, який чарівний малюнок на пінці! Аж шкода пити — тримай бонус!${friendNote}`,
+          `Вау, справжній шедевр на пінці! Спершу сфотографую на згадку!${friendNote}`,
+          `Яка краса на пінці! У тебе справжній талант художниці-бариста!${friendNote}`,
+        ]
+      : [
+          `Ого, ти ще й малюнок на пінці зробила! Я в захваті — тримай чайові!${friendNote}`,
+          `Який приємний сюрприз на пінці! Це наймиліша чашка дня!${friendNote}`,
+        ];
+    return pickVariedLine(artPraises, options.recentLines, order.id);
   }
   return `${base}${friendNote}`;
 }

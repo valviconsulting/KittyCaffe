@@ -22,8 +22,11 @@ import {
   REGULAR_GUEST_IDS,
   buildOrderGreeting,
   buildOrderPraise,
+  createEmptyVarietyMemory,
   generateOrder,
   isBestFriend,
+  recordOrderInVarietyMemory,
+  type OrderVarietyMemory,
 } from './data/guests';
 import {
   HOT_INGREDIENTS,
@@ -540,6 +543,9 @@ export function App() {
     saveState.livingFriendship
   );
   const kidsModeRef = useRef<boolean>(saveState.kidsMode);
+  const varietyMemoryRef = useRef<OrderVarietyMemory>(
+    recordOrderInVarietyMemory(createEmptyVarietyMemory(), order, speechText)
+  );
   const forceNextSecretRef = useRef<boolean>(false);
   const forceNextRecipeRef = useRef<UnlockableRecipeId | null>(null);
   const isFirstSaveEffectRef = useRef<boolean>(true);
@@ -743,6 +749,7 @@ export function App() {
         forceUnlockedRecipe: forceRecipe,
         previousDrinkId: prevOrder.drinkId,
         previousPastryId: prevOrder.pastryId,
+        varietyMemory: varietyMemoryRef.current,
         birthdayStory: buildBirthdayOrderOpt(
           puhBirthdayRef.current,
           dayProgressRef.current
@@ -782,7 +789,13 @@ export function App() {
         starlightDay2Choice: lunaStarlightRef.current.day2Choice,
         expeditionDay2Choice: travelerExpeditionRef.current.day2Choice,
         expeditionTravelWish: travelerExpeditionRef.current.travelWishText,
+        recentLines: varietyMemoryRef.current.recentDialogueLines,
       }
+    );
+    varietyMemoryRef.current = recordOrderInVarietyMemory(
+      varietyMemoryRef.current,
+      next,
+      nextGreeting
     );
     setOrder(next);
     setSpeechText(nextGreeting);
@@ -1040,6 +1053,7 @@ export function App() {
         unlockedRecipes: unlockedRecipesRef.current,
         previousDrinkId: orderRef.current.drinkId,
         previousPastryId: orderRef.current.pastryId,
+        varietyMemory: varietyMemoryRef.current,
         birthdayStory: buildBirthdayOrderOpt(nextStory, nextDay),
         mysteryStory: buildMysteryOrderOpt(nextMystery, nextDay),
         starlightStory: buildStarlightOrderOpt(nextStarlight, nextDay),
@@ -1052,26 +1066,31 @@ export function App() {
     );
     orderRef.current = freshOrder;
     servedOrderIdRef.current = null;
+    const freshGreeting = buildOrderGreeting(
+      freshOrder,
+      getOrderDrinkName(freshOrder),
+      suggestedWeather,
+      {
+        day1Choice: nextMystery.day1Choice,
+        day2Choice: nextMystery.day2Choice,
+        starlightDay1Choice: nextStarlight.day1Choice,
+        starlightDay2Choice: nextStarlight.day2Choice,
+        expeditionDay2Choice: nextExpedition.day2Choice,
+        expeditionTravelWish: nextExpedition.travelWishText,
+        recentLines: varietyMemoryRef.current.recentDialogueLines,
+      }
+    );
+    varietyMemoryRef.current = recordOrderInVarietyMemory(
+      varietyMemoryRef.current,
+      freshOrder,
+      freshGreeting
+    );
     setOrder(freshOrder);
     setEmotion('waiting');
     setLastReward(null);
     setTrayDrink(null);
     setTrayPastry(null);
-    setSpeechText(
-      buildOrderGreeting(
-        freshOrder,
-        getOrderDrinkName(freshOrder),
-        suggestedWeather,
-        {
-          day1Choice: nextMystery.day1Choice,
-          day2Choice: nextMystery.day2Choice,
-          starlightDay1Choice: nextStarlight.day1Choice,
-          starlightDay2Choice: nextStarlight.day2Choice,
-          expeditionDay2Choice: nextExpedition.day2Choice,
-          expeditionTravelWish: nextExpedition.travelWishText,
-        }
-      )
-    );
+    setSpeechText(freshGreeting);
     setSaveState((prev) => ({
       ...prev,
       weather: suggestedWeather,
@@ -2343,17 +2362,24 @@ export function App() {
     livingFriendshipRef.current = nextLivingFriendship;
 
     setEmotion('happy');
-    setSpeechText(
-      buildOrderPraise(order, {
-        hasLatteArt,
-        hasTakeawayDecor,
-        wishText: trayDrink?.takeaway?.wishText,
-        isSecretDrink,
-        isBestFriendBonus: alreadyBestFriend,
-        mysteryDay2Choice: recipeMysteryRef.current.day2Choice,
-        starlightDay2Choice: lunaStarlightRef.current.day2Choice,
-      })
-    );
+    const praiseLine = buildOrderPraise(order, {
+      hasLatteArt,
+      hasTakeawayDecor,
+      wishText: trayDrink?.takeaway?.wishText,
+      isSecretDrink,
+      isBestFriendBonus: alreadyBestFriend,
+      mysteryDay2Choice: recipeMysteryRef.current.day2Choice,
+      starlightDay2Choice: lunaStarlightRef.current.day2Choice,
+      recentLines: varietyMemoryRef.current.recentDialogueLines,
+    });
+    varietyMemoryRef.current = {
+      ...varietyMemoryRef.current,
+      recentDialogueLines: [
+        ...varietyMemoryRef.current.recentDialogueLines,
+        praiseLine,
+      ].slice(-14),
+    };
+    setSpeechText(praiseLine);
     setLastReward(totalReward);
 
     const regularDayPayload = {

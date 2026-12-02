@@ -9,6 +9,7 @@ import {
 import type { PreparedDrink, PreparedPastry } from '../../types/game';
 import { DrinkPreviewSvg } from '../svg/DrinkVisualSvg';
 import { PastrySvg } from '../svg/PastryVisualSvg';
+import { GuidedHintPointer } from '../common/GuidedHintPointer';
 
 interface ServingTrayProps {
   trayDrink: PreparedDrink | null;
@@ -59,26 +60,23 @@ export const ServingTray: React.FC<ServingTrayProps> = ({
               disabled={isHappy}
               whileHover={isHappy ? undefined : { scale: 1.04, y: -1 }}
               whileTap={isHappy ? undefined : { scale: 0.94 }}
-              className={`min-h-[38px] sm:min-h-[40px] rounded-full border-2 border-b-[3px] px-3 sm:px-4 py-1 text-[11px] sm:text-xs font-bold shadow-[0_6px_16px_rgba(92,40,56,0.28)] transition-all whitespace-nowrap ${
+              className={`relative min-h-[38px] sm:min-h-[42px] rounded-full border-2 border-b-[3px] px-3.5 sm:px-4.5 py-1 text-[11px] sm:text-xs font-bold shadow-[0_6px_16px_rgba(92,40,56,0.28)] transition-all whitespace-nowrap ${
                 isHappy
                   ? 'border-[#7DB58F] bg-[#E2F4E7] text-[#28613E] cursor-default'
                   : highlightServe
-                    ? 'border-[#B65370] bg-gradient-to-b from-[#F5A1B8] to-[#E67797] text-white ring-3 ring-[#F4C452] ring-offset-1 ring-offset-[#FFF7E6] animate-pulse hover:brightness-105'
+                    ? 'border-[#B65370] bg-gradient-to-b from-[#F5A1B8] to-[#E67797] text-white guided-hint-glow hover:brightness-105'
                     : 'border-[#B65370] bg-gradient-to-b from-[#F5A1B8] to-[#E67797] text-white hover:brightness-105'
               }`}
             >
+              {!isHappy && highlightServe && (
+                <GuidedHintPointer position="top" label="ПОДАТИ!" />
+              )}
               {isHappy ? (
                 '✓ Подано!'
               ) : (
                 <>
-                  <span className="sm:hidden">
-                    {highlightServe ? '👆 🛎️ Подати!' : '🛎️ Подати!'}
-                  </span>
-                  <span className="hidden sm:inline">
-                    {highlightServe
-                      ? '👆 🛎️ Подати замовлення!'
-                      : '🛎️ Подати замовлення!'}
-                  </span>
+                  <span className="sm:hidden">🛎️ Подати!</span>
+                  <span className="hidden sm:inline">🛎️ Подати замовлення!</span>
                 </>
               )}
             </motion.button>

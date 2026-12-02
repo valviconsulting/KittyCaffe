@@ -15,6 +15,8 @@ interface GuestCardProps {
   isBestFriend?: boolean;
   /** Larger portrait on portrait mobile when workbench is collapsed so guests feel warm & prominent */
   largeMobile?: boolean;
+  /** Larger hero presence on desktop/laptop when workbench is collapsed */
+  largeDesktop?: boolean;
 }
 
 export const GuestCard: React.FC<GuestCardProps> = ({
@@ -24,6 +26,7 @@ export const GuestCard: React.FC<GuestCardProps> = ({
   lastReward,
   isBestFriend = false,
   largeMobile = false,
+  largeDesktop = false,
 }) => {
   const guest = GUESTS[guestId];
   const isHappy = emotion === 'happy';
@@ -156,8 +159,12 @@ export const GuestCard: React.FC<GuestCardProps> = ({
                   : 'h-[122px] w-[110px]'
             } ${
               isSistersDuo
-                ? 'sm:h-[148px] sm:w-[190px] md:h-[172px] md:w-[220px] lg:h-[196px] lg:w-[250px] xl:h-[228px] xl:w-[288px]'
-                : 'sm:h-[148px] sm:w-[138px] md:h-[172px] md:w-[162px] lg:h-[196px] lg:w-[190px] xl:h-[234px] xl:w-[224px]'
+                ? largeDesktop
+                  ? 'sm:h-[192px] sm:w-[242px] md:h-[224px] md:w-[282px] lg:h-[268px] lg:w-[336px] xl:h-[304px] xl:w-[378px]'
+                  : 'sm:h-[158px] sm:w-[202px] md:h-[186px] md:w-[236px] lg:h-[218px] lg:w-[276px] xl:h-[246px] xl:w-[310px]'
+                : largeDesktop
+                  ? 'sm:h-[192px] sm:w-[180px] md:h-[226px] md:w-[214px] lg:h-[272px] lg:w-[258px] xl:h-[310px] xl:w-[294px]'
+                  : 'sm:h-[158px] sm:w-[148px] md:h-[188px] md:w-[178px] lg:h-[220px] lg:w-[210px] xl:h-[250px] xl:w-[238px]'
             } sm:drop-shadow-[0_10px_14px_rgba(90,48,18,0.34)] transition-[width,height] duration-200`}
             imgClassName="h-full w-full object-contain object-bottom sm:saturate-[1.03] sm:contrast-[1.01]"
             fallback={

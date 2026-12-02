@@ -826,12 +826,12 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
       }`}
       aria-label="Зала кав’ярні та вікно з погодою"
     >
-      {/* Background + Window Weather locked in ONE container so portrait phones show the FULL cozy interior (chalkboard, pastry display, window, lamps & shelves) AND aligned rain/snow! */}
+      {/* Background + Window Weather locked in ONE container so portrait phones show the FULL cozy interior AND tablets/desktop fill inset-0 cleanly! */}
       <div
         data-cafe-backdrop="true"
         className={`pointer-events-none absolute inset-x-0 overflow-hidden transition-all duration-300 sm:inset-0 sm:h-auto ${
           isMobileOpenCafe
-            ? 'bottom-[74px] h-[320px] [@media(min-height:760px)]:bottom-[152px] [@media(min-height:760px)]:h-[396px]'
+            ? 'max-sm:bottom-[74px] max-sm:h-[320px] max-sm:[@media(min-height:760px)]:bottom-[152px] max-sm:[@media(min-height:760px)]:h-[396px]'
             : 'inset-y-0'
         }`}
       >
@@ -1323,6 +1323,7 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
             isWarmLampMode={isLateAfternoon || isDayComplete}
             equippedAccessories={equippedAccessories}
             largeMobile={isMobileOpenCafe}
+            largeDesktop={!isWorkbenchOpen}
             onPet={onPetMarzipan}
             onOpenCare={onOpenMarzipanCare}
           />
@@ -1343,6 +1344,7 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
                 emotion={emotion}
                 lastReward={lastReward}
                 isBestFriend={guestIsBestFriend}
+                largeDesktop={!isWorkbenchOpen}
               />
             </div>
             <div

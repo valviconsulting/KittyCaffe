@@ -147,40 +147,46 @@ export const PictureRecipeStrip: React.FC<PictureRecipeStripProps> = ({
           ✓ Напій на таці!
         </span>
       ) : (
-        <div className="flex flex-wrap items-center gap-1">
-          {drinkItems.map((item, idx) => (
-            <React.Fragment key={item.key}>
-              {idx > 0 && (
-                <span className="text-[10px] font-bold text-[#B38B67]" aria-hidden="true">
-                  +
-                </span>
-              )}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSpeakClip?.(item.clip);
-                }}
-                title="Натисни, щоб почути назву!"
-                className={`relative flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl border-2 transition-transform hover:scale-105 active:scale-95 ${
-                  item.done
-                    ? 'border-[#5CA174] bg-[#E2F5E8]'
-                    : 'border-[#DFBE94] bg-[#FFFDF8]'
-                }`}
-              >
-                {item.iconType ? (
-                  <IngredientIconSvg type={item.iconType} className="h-5 w-5 sm:h-6 sm:w-6" />
-                ) : (
-                  <span className="text-sm sm:text-base leading-none">{item.emoji}</span>
-                )}
-                {item.done && (
-                  <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#4B9B67] text-[8px] font-bold text-white">
-                    ✓
+        <div className="flex flex-wrap items-center gap-1.5">
+          {drinkItems.map((item, idx) => {
+            const firstIncompleteIdx = drinkItems.findIndex((d) => !d.done);
+            const isNextStep = idx === firstIncompleteIdx;
+            return (
+              <React.Fragment key={item.key}>
+                {idx > 0 && (
+                  <span className="text-xs font-bold text-[#B38B67]" aria-hidden="true">
+                    +
                   </span>
                 )}
-              </button>
-            </React.Fragment>
-          ))}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSpeakClip?.(item.clip);
+                  }}
+                  title="Натисни, щоб почути назву!"
+                  className={`relative flex h-8 w-8 sm:h-10 sm:w-10 lg:h-11 lg:w-11 items-center justify-center rounded-xl border-2 transition-transform hover:scale-105 active:scale-95 ${
+                    item.done
+                      ? 'border-[#5CA174] bg-[#E2F5E8]'
+                      : isNextStep
+                        ? 'border-[#D4871C] bg-[#FFF8DB] ring-2 ring-[#F5B438] scale-105 shadow-xs'
+                        : 'border-[#DFBE94] bg-[#FFFDF8]'
+                  }`}
+                >
+                  {item.iconType ? (
+                    <IngredientIconSvg type={item.iconType} className="h-6 w-6 sm:h-7 sm:w-7 lg:h-8 lg:w-8" />
+                  ) : (
+                    <span className="text-base sm:text-xl leading-none">{item.emoji}</span>
+                  )}
+                  {item.done && (
+                    <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#4B9B67] text-[9px] font-bold text-white shadow-xs">
+                      ✓
+                    </span>
+                  )}
+                </button>
+              </React.Fragment>
+            );
+          })}
           {order.serviceMode === 'takeaway' && (
             <>
               <span className="text-[10px] font-bold text-[#B38B67]">→</span>

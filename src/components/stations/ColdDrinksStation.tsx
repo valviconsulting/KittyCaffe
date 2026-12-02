@@ -12,6 +12,7 @@ import type {
 } from '../../types/game';
 import { BlenderSvg, TallGlassSvg } from '../svg/DrinkVisualSvg';
 import { BaristaCoasterSvg, IngredientIconSvg } from '../svg/UiIconsSvg';
+import { GuidedHintPointer } from '../common/GuidedHintPointer';
 import type { GuidedHintState } from '../../utils/guidedHints';
 
 interface ColdDrinksStationProps {
@@ -153,21 +154,18 @@ export const ColdDrinksStation: React.FC<ColdDrinksStationProps> = ({
               type="button"
               onClick={onPutOnTray}
               disabled={!glassReady || isBlending}
-              className={`min-h-[40px] lg:min-h-[36px] flex-1 rounded-2xl border-2 px-2 py-1 text-xs font-bold transition-all whitespace-nowrap ${
+              className={`relative min-h-[40px] lg:min-h-[36px] flex-1 rounded-2xl border-2 px-2 py-1 text-xs font-bold transition-all whitespace-nowrap ${
                 glassReady && !isBlending
                   ? guidedHint?.highlightPutOnTray
-                    ? 'border-[#3E7A56] border-b-4 bg-gradient-to-b from-[#94D3AA] to-[#6CB889] text-[#143D24] shadow-[0_4px_14px_rgba(78,150,104,0.48)] ring-2 ring-[#F2BA49] hover:brightness-105 active:translate-y-[2px] active:border-b-2'
+                    ? 'border-[#3E7A56] border-b-4 bg-gradient-to-b from-[#94D3AA] to-[#6CB889] text-[#143D24] guided-hint-glow hover:brightness-105 active:translate-y-[2px] active:border-b-2'
                     : 'border-[#3E7A56] border-b-4 bg-gradient-to-b from-[#94D3AA] to-[#6CB889] text-[#143D24] shadow-[0_4px_14px_rgba(78,150,104,0.38)] hover:brightness-105 active:translate-y-[2px] active:border-b-2'
                   : 'border-[#C4D3C7] border-b-[3px] bg-[#E8EFE9] text-[#8FA596] cursor-not-allowed'
               }`}
             >
-              {guidedHint?.highlightPutOnTray && glassReady
-                ? isTakeawayOrder
-                  ? '👆 🏃 Із собою →'
-                  : '👆 ✓ На тацю'
-                : isTakeawayOrder && glassReady
-                  ? '🏃 Із собою →'
-                  : '✓ На тацю'}
+              {guidedHint?.highlightPutOnTray && glassReady && !isBlending && (
+                <GuidedHintPointer position="top" compact />
+              )}
+              {isTakeawayOrder && glassReady ? '🏃 Із собою →' : '✓ На тацю'}
             </button>
             <button
               type="button"
@@ -219,9 +217,7 @@ export const ColdDrinksStation: React.FC<ColdDrinksStationProps> = ({
                     disabled={isBlending}
                     onClick={() => onAddCocktailIngredient(item.id)}
                     className={`barista-tile relative flex h-full min-h-[36px] sm:min-h-0 items-center justify-center gap-1.5 sm:gap-2 rounded-2xl px-2 sm:px-2.5 py-1 sm:py-1.5 text-left disabled:opacity-60 ${
-                      isHinted
-                        ? 'ring-2 ring-[#E89B2D] shadow-[0_0_10px_rgba(232,155,45,0.45)]'
-                        : ''
+                      isHinted ? 'z-10 guided-hint-glow' : ''
                     }`}
                     style={{
                       backgroundImage: item.buttonGradient,
@@ -232,6 +228,7 @@ export const ColdDrinksStation: React.FC<ColdDrinksStationProps> = ({
                           : item.buttonBorder,
                     }}
                   >
+                    {isHinted && <GuidedHintPointer position="top-left" compact />}
                     <IngredientIconSvg
                       type={item.id}
                       className="h-5 w-5 shrink-0 drop-shadow-[0_1px_1px_rgba(90,62,50,0.16)]"
@@ -324,10 +321,8 @@ export const ColdDrinksStation: React.FC<ColdDrinksStationProps> = ({
                     type="button"
                     disabled={isBlending}
                     onClick={() => onAddBlenderIngredient(item.id)}
-                    className={`barista-tile flex flex-1 min-h-[34px] lg:min-h-0 items-center justify-between gap-1.5 rounded-xl px-2.5 py-1 text-left disabled:opacity-60 ${
-                      isHinted
-                        ? 'ring-2 ring-[#E89B2D] shadow-[0_0_10px_rgba(232,155,45,0.45)]'
-                        : ''
+                    className={`barista-tile relative flex flex-1 min-h-[34px] lg:min-h-0 items-center justify-between gap-1.5 rounded-xl px-2.5 py-1 text-left disabled:opacity-60 ${
+                      isHinted ? 'z-10 guided-hint-glow' : ''
                     }`}
                     style={{
                       backgroundImage: item.buttonGradient,
@@ -338,6 +333,7 @@ export const ColdDrinksStation: React.FC<ColdDrinksStationProps> = ({
                           : item.buttonBorder,
                     }}
                   >
+                    {isHinted && <GuidedHintPointer position="top-right" compact />}
                     <span className="flex items-center gap-1.5 min-w-0">
                       <IngredientIconSvg type={item.id} className="h-5 w-5 shrink-0" />
                       <span className="truncate text-xs sm:text-[13px] font-bold text-[#4D3224]">
@@ -358,14 +354,17 @@ export const ColdDrinksStation: React.FC<ColdDrinksStationProps> = ({
                   type="button"
                   disabled={!blenderHasItems || isBlending}
                   onClick={onBlend}
-                  className={`flex-1 rounded-xl border-2 px-2 py-1.5 text-[11px] font-bold transition-all whitespace-nowrap ${
+                  className={`relative flex-1 rounded-xl border-2 px-2 py-1.5 text-[11px] font-bold transition-all whitespace-nowrap ${
                     blenderHasItems && !isBlending
                       ? guidedHint?.highlightBlendButton
-                        ? 'border-[#A34561] border-b-4 bg-gradient-to-b from-[#F49AB3] to-[#DF6E8E] text-white ring-2 ring-[#F2BA49] shadow-[0_4px_12px_rgba(204,96,128,0.42)] hover:brightness-105 active:translate-y-[2px] active:border-b-2'
+                        ? 'border-[#A34561] border-b-4 bg-gradient-to-b from-[#F49AB3] to-[#DF6E8E] text-white guided-hint-glow hover:brightness-105 active:translate-y-[2px] active:border-b-2'
                         : 'border-[#A34561] border-b-4 bg-gradient-to-b from-[#F49AB3] to-[#DF6E8E] text-white shadow-[0_4px_12px_rgba(204,96,128,0.34)] hover:brightness-105 active:translate-y-[2px] active:border-b-2'
                       : 'border-[#D5BCC4] border-b-[3px] bg-[#EFE3E7] text-[#A88B94] cursor-not-allowed'
                   }`}
                 >
+                  {guidedHint?.highlightBlendButton && blenderHasItems && !isBlending && (
+                    <GuidedHintPointer position="top" compact />
+                  )}
                   {isBlending ? '🌀 Збиваємо...' : '🌀 Збити!'}
                 </button>
 
@@ -373,12 +372,12 @@ export const ColdDrinksStation: React.FC<ColdDrinksStationProps> = ({
                   type="button"
                   disabled={glassMode !== 'milkshake' || isBlending}
                   onClick={onToggleWhippedCream}
-                  className={`flex items-center justify-center gap-1 rounded-xl border-2 px-2 py-1.5 text-[11px] font-bold transition-all whitespace-nowrap ${
+                  className={`relative flex items-center justify-center gap-1 rounded-xl border-2 px-2 py-1.5 text-[11px] font-bold transition-all whitespace-nowrap ${
                     glassMode === 'milkshake' && !isBlending
                       ? whippedCream
                         ? 'border-[#4B8B63] border-b-4 bg-gradient-to-b from-[#E3F5E8] to-[#C2E6CE] text-[#1A4E2F] active:translate-y-[2px] active:border-b-2'
                         : guidedHint?.highlightWhippedCream
-                          ? 'border-[#C27D2C] border-b-4 bg-gradient-to-b from-[#FFF9E8] to-[#F4DFAF] text-[#6B4316] ring-2 ring-[#E89B2D] shadow-xs hover:brightness-105 active:translate-y-[2px] active:border-b-2'
+                          ? 'border-[#C27D2C] border-b-4 bg-gradient-to-b from-[#FFF9E8] to-[#F4DFAF] text-[#6B4316] guided-hint-glow hover:brightness-105 active:translate-y-[2px] active:border-b-2'
                           : 'border-[#A9793E] border-b-4 bg-gradient-to-b from-[#FFF9E8] to-[#F4DFAF] text-[#6B4316] shadow-xs hover:brightness-105 active:translate-y-[2px] active:border-b-2'
                       : 'border-[#D4C4B2] border-b-[3px] bg-[#EFE6DA] text-[#AD9B89] cursor-not-allowed'
                   }`}
@@ -388,6 +387,10 @@ export const ColdDrinksStation: React.FC<ColdDrinksStationProps> = ({
                       : 'Спочатку збий мілкшейк у блендері!'
                   }
                 >
+                  {guidedHint?.highlightWhippedCream &&
+                    glassMode === 'milkshake' &&
+                    !isBlending &&
+                    !whippedCream && <GuidedHintPointer position="top" compact />}
                   <IngredientIconSvg type="whippedCream" className="h-4 w-4 shrink-0" />
                   <span>{whippedCream ? '✓ Вершки' : 'Збиті вершки'}</span>
                 </button>

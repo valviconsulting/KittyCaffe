@@ -9,6 +9,7 @@ import type {
   WaffleTopping,
 } from '../../types/game';
 import { MiniOvenSvg, PastrySvg } from '../svg/PastryVisualSvg';
+import { GuidedHintPointer } from '../common/GuidedHintPointer';
 import type { GuidedHintState } from '../../utils/guidedHints';
 
 interface PastryStationProps {
@@ -195,17 +196,18 @@ export const PastryStation: React.FC<PastryStationProps> = ({
               type="button"
               onClick={onPutOnTray}
               disabled={!selectedPastry || isOvenWarming}
-              className={`min-h-[40px] sm:min-h-[36px] flex-1 rounded-2xl border-2 px-2.5 py-1 text-xs font-bold transition-all whitespace-nowrap ${
+              className={`relative min-h-[40px] sm:min-h-[36px] flex-1 rounded-2xl border-2 px-2.5 py-1 text-xs font-bold transition-all whitespace-nowrap ${
                 selectedPastry && !isOvenWarming
                   ? guidedHint?.highlightPutOnTray
-                    ? 'border-[#3E7A56] border-b-4 bg-gradient-to-b from-[#94D3AA] to-[#6CB889] text-[#143D24] ring-2 ring-[#F2BA49] shadow-[0_4px_14px_rgba(78,150,104,0.48)] hover:brightness-105 active:translate-y-[2px] active:border-b-2'
+                    ? 'border-[#3E7A56] border-b-4 bg-gradient-to-b from-[#94D3AA] to-[#6CB889] text-[#143D24] guided-hint-glow hover:brightness-105 active:translate-y-[2px] active:border-b-2'
                     : 'border-[#3E7A56] border-b-4 bg-gradient-to-b from-[#94D3AA] to-[#6CB889] text-[#143D24] shadow-[0_4px_14px_rgba(78,150,104,0.38)] hover:brightness-105 active:translate-y-[2px] active:border-b-2'
                   : 'border-[#CBB49B] border-b-[3px] bg-[#ECE0CF] text-[#9E8772] cursor-not-allowed'
               }`}
             >
-              {guidedHint?.highlightPutOnTray && selectedPastry
-                ? '👆 ✓ На тацю'
-                : '✓ На тацю'}
+              {guidedHint?.highlightPutOnTray && selectedPastry && !isOvenWarming && (
+                <GuidedHintPointer position="top" compact />
+              )}
+              ✓ На тацю
             </button>
             <button
               type="button"
@@ -265,9 +267,9 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                 data-pastry-base={card.type}
                 disabled={isOvenWarming}
                 onClick={() => onSelectBase(card.type)}
-                className={`barista-tile flex flex-col items-center justify-center rounded-2xl px-1 py-1 sm:py-1.5 disabled:opacity-60 ${
+                className={`barista-tile relative flex flex-col items-center justify-center rounded-2xl px-1 py-1 sm:py-1.5 disabled:opacity-60 ${
                   isHinted
-                    ? 'ring-2 ring-[#E89B2D] shadow-[0_0_10px_rgba(232,155,45,0.45)]'
+                    ? 'z-10 guided-hint-glow'
                     : active
                       ? 'ring-2 ring-[#C96B84] ring-offset-1 ring-offset-[#F4E6D0]'
                       : ''
@@ -281,6 +283,7 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                       : '#7A523B',
                 }}
               >
+                {isHinted && <GuidedHintPointer position="top-left" compact />}
                 <PastrySvg
                   pastry={card.sample}
                   showPlate={false}
@@ -328,14 +331,17 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                       type="button"
                       disabled={isOvenWarming}
                       onClick={onWarmCroissant}
-                      className={`min-h-[34px] w-full rounded-xl border-2 px-3 py-1 text-xs font-bold transition-all ${
+                      className={`relative min-h-[34px] w-full rounded-xl border-2 px-3 py-1 text-xs font-bold transition-all ${
                         isOvenWarming
                           ? 'border-[#C9854B] border-b-[3px] bg-[#FBE0BE] text-[#834618]'
                           : guidedHint?.highlightWarmCroissant
-                            ? 'border-[#9E5621] border-b-4 bg-gradient-to-b from-[#F4B465] to-[#DF8238] text-white ring-2 ring-[#F2BA49] shadow-[0_4px_12px_rgba(186,104,38,0.44)] hover:brightness-105 active:translate-y-[2px] active:border-b-2'
+                            ? 'border-[#9E5621] border-b-4 bg-gradient-to-b from-[#F4B465] to-[#DF8238] text-white guided-hint-glow hover:brightness-105 active:translate-y-[2px] active:border-b-2'
                             : 'border-[#9E5621] border-b-4 bg-gradient-to-b from-[#F4B465] to-[#DF8238] text-white shadow-[0_4px_12px_rgba(186,104,38,0.34)] hover:brightness-105 active:translate-y-[2px] active:border-b-2'
                       }`}
                     >
+                      {guidedHint?.highlightWarmCroissant && !isOvenWarming && (
+                        <GuidedHintPointer position="top" compact />
+                      )}
                       {isOvenWarming
                         ? '🔥 Підігріваємо в пічці...'
                         : '🔥 Підігріти в пічці (2 сек)'}
@@ -401,9 +407,9 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                 <button
                   type="button"
                   onClick={() => onSetDonutGlaze('pink')}
-                  className={`barista-tile flex min-h-[34px] items-center justify-center gap-1 rounded-xl px-1.5 py-1 text-[10.5px] font-bold text-[#73263E] ${
+                  className={`barista-tile relative flex min-h-[34px] items-center justify-center gap-1 rounded-xl px-1.5 py-1 text-[10.5px] font-bold text-[#73263E] ${
                     guidedHint?.highlightDonutGlaze === 'pink'
-                      ? 'ring-2 ring-[#E89B2D]'
+                      ? 'z-10 guided-hint-glow'
                       : ''
                   }`}
                   style={{
@@ -419,6 +425,9 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                           : '#B6778B',
                   }}
                 >
+                  {guidedHint?.highlightDonutGlaze === 'pink' && (
+                    <GuidedHintPointer position="top" compact />
+                  )}
                   <span className="h-3 w-3 shrink-0 rounded-full bg-[#F59DB6] border border-[#9E4563]" />
                   <span>Рожева</span>
                 </button>
@@ -426,9 +435,9 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                 <button
                   type="button"
                   onClick={() => onSetDonutGlaze('chocolate')}
-                  className={`barista-tile flex min-h-[34px] items-center justify-center gap-1 rounded-xl px-1.5 py-1 text-[10.5px] font-bold text-[#482612] ${
+                  className={`barista-tile relative flex min-h-[34px] items-center justify-center gap-1 rounded-xl px-1.5 py-1 text-[10.5px] font-bold text-[#482612] ${
                     guidedHint?.highlightDonutGlaze === 'chocolate'
-                      ? 'ring-2 ring-[#E89B2D]'
+                      ? 'z-10 guided-hint-glow'
                       : ''
                   }`}
                   style={{
@@ -444,6 +453,9 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                           : '#8C6347',
                   }}
                 >
+                  {guidedHint?.highlightDonutGlaze === 'chocolate' && (
+                    <GuidedHintPointer position="top" compact />
+                  )}
                   <span className="h-3 w-3 shrink-0 rounded-full bg-[#6F3D22] border border-[#3E1F0D]" />
                   <span>Шоколадна</span>
                 </button>
@@ -452,9 +464,9 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                   type="button"
                   data-donut-glaze="caramel"
                   onClick={() => onSetDonutGlaze('caramel')}
-                  className={`barista-tile flex min-h-[34px] items-center justify-center gap-1 rounded-xl px-1.5 py-1 text-[10.5px] font-bold text-[#61340B] ${
+                  className={`barista-tile relative flex min-h-[34px] items-center justify-center gap-1 rounded-xl px-1.5 py-1 text-[10.5px] font-bold text-[#61340B] ${
                     guidedHint?.highlightDonutGlaze === 'caramel'
-                      ? 'ring-2 ring-[#E89B2D]'
+                      ? 'z-10 guided-hint-glow'
                       : ''
                   }`}
                   style={{
@@ -470,6 +482,9 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                           : '#B57B36',
                   }}
                 >
+                  {guidedHint?.highlightDonutGlaze === 'caramel' && (
+                    <GuidedHintPointer position="top" compact />
+                  )}
                   <span className="h-3 w-3 shrink-0 rounded-full bg-[#DF9336] border border-[#8A4A10]" />
                   <span>Карамельна</span>
                 </button>
@@ -477,9 +492,9 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                 <button
                   type="button"
                   onClick={onToggleDonutSprinkles}
-                  className={`barista-tile flex min-h-[34px] items-center justify-center gap-1 rounded-xl px-1.5 py-1 text-[10.5px] font-bold text-[#4D3418] ${
+                  className={`barista-tile relative flex min-h-[34px] items-center justify-center gap-1 rounded-xl px-1.5 py-1 text-[10.5px] font-bold text-[#4D3418] ${
                     guidedHint?.highlightDonutSprinkles
-                      ? 'ring-2 ring-[#E89B2D]'
+                      ? 'z-10 guided-hint-glow'
                       : ''
                   }`}
                   style={{
@@ -493,6 +508,9 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                         : '#A98444',
                   }}
                 >
+                  {guidedHint?.highlightDonutSprinkles && (
+                    <GuidedHintPointer position="top" compact />
+                  )}
                   <span aria-hidden="true">✨</span>
                   <span>
                     {selectedPastry.sprinkles ? '✓ Посипка' : 'Посипка'}
@@ -556,9 +574,9 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                       type="button"
                       data-waffle-topping={item.id}
                       onClick={() => onSetWaffleTopping(item.id)}
-                      className={`barista-tile flex min-h-[36px] items-center justify-center gap-1 rounded-xl px-1.5 py-1 text-[10.5px] sm:text-[11px] font-bold ${
+                      className={`barista-tile relative flex min-h-[36px] items-center justify-center gap-1 rounded-xl px-1.5 py-1 text-[10.5px] sm:text-[11px] font-bold ${
                         isHinted
-                          ? 'ring-2 ring-[#E89B2D]'
+                          ? 'z-10 guided-hint-glow'
                           : active
                             ? 'ring-2 ring-[#6CA67C]/80'
                             : ''
@@ -569,6 +587,7 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                         color: item.text,
                       }}
                     >
+                      {isHinted && <GuidedHintPointer position="top" compact />}
                       <span aria-hidden="true">{item.emoji}</span>
                       <span className="truncate">
                         {active ? `✓ ${item.label}` : item.label}
@@ -612,14 +631,17 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                       data-pizza-bake="true"
                       disabled={isOvenWarming}
                       onClick={onBakePizza}
-                      className={`min-h-[30px] rounded-xl border-2 px-2.5 py-0.5 text-[11px] font-bold transition-all whitespace-nowrap ${
+                      className={`relative min-h-[30px] rounded-xl border-2 px-2.5 py-0.5 text-[11px] font-bold transition-all whitespace-nowrap ${
                         isOvenWarming
                           ? 'border-[#C9854B] border-b-[3px] bg-[#FBE0BE] text-[#834618]'
                           : guidedHint?.highlightBakePizza
-                            ? 'border-[#9E5621] border-b-[3px] bg-gradient-to-b from-[#F4B465] to-[#DF8238] text-white ring-2 ring-[#F2BA49] shadow-[0_3px_10px_rgba(186,104,38,0.44)] hover:brightness-105 active:translate-y-[1px]'
+                            ? 'border-[#9E5621] border-b-[3px] bg-gradient-to-b from-[#F4B465] to-[#DF8238] text-white guided-hint-glow hover:brightness-105 active:translate-y-[1px]'
                             : 'border-[#9E5621] border-b-[3px] bg-gradient-to-b from-[#F4B465] to-[#DF8238] text-white shadow-xs hover:brightness-105 active:translate-y-[1px]'
                       }`}
                     >
+                      {guidedHint?.highlightBakePizza && !isOvenWarming && (
+                        <GuidedHintPointer position="top" compact />
+                      )}
                       {isOvenWarming
                         ? '🔥 Печеться...'
                         : '🔥 Спекти в пічці (2 сек)'}
@@ -641,9 +663,9 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                       data-pizza-topping={topping.id}
                       disabled={isOvenWarming}
                       onClick={() => onTogglePizzaTopping(topping.id)}
-                      className={`barista-tile flex min-h-[34px] sm:min-h-[42px] flex-row sm:flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] sm:text-[10.5px] font-bold leading-none transition-all disabled:opacity-60 ${
+                      className={`barista-tile relative flex min-h-[34px] sm:min-h-[42px] flex-row sm:flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] sm:text-[10.5px] font-bold leading-none transition-all disabled:opacity-60 ${
                         isHinted
-                          ? 'ring-2 ring-[#E89B2D] shadow-[0_0_8px_rgba(232,155,45,0.45)]'
+                          ? 'z-10 guided-hint-glow'
                           : active
                             ? 'ring-2 ring-[#6CA67C]/70'
                             : ''
@@ -660,6 +682,7 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                         color: topping.textColor,
                       }}
                     >
+                      {isHinted && <GuidedHintPointer position="top-left" compact />}
                       <span className="text-xs sm:text-sm leading-none" aria-hidden="true">
                         {topping.emoji}
                       </span>

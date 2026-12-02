@@ -24,9 +24,16 @@ import {
   HONORARY_GUEST_IDS,
   REGULAR_GUEST_IDS,
   buildOrderGreeting,
+  buildOrderPraise,
+  createEmptyVarietyMemory,
   generateOrder,
   isBestFriend,
+  recordOrderInVarietyMemory,
 } from '../src/data/guests.ts';
+import {
+  GUEST_GREETING_POOLS,
+  GUEST_PRAISE_POOLS,
+} from '../src/data/dialogues.ts';
 import { DEFAULT_CAFE_LETTERS } from '../src/data/letters.ts';
 import {
   DRINK_RECIPES,
@@ -1793,5 +1800,109 @@ if (kidsSaveRoundTrip.ok) {
   assert.equal(kidsSaveRoundTrip.state.kidsMode, true);
   assert.equal(kidsSaveRoundTrip.state.coins, 77);
 }
+
+// 23. Concept 2.0 Wave 1: Shuffle-Bag Anti-Repeat Order Variety & ×5 Living Dialogue Pools
+let mem = createEmptyVarietyMemory();
+const wave1Drinks = new Set<string>();
+const wave1Pastries = new Set<string>();
+const wave1Guests = new Set<string>();
+let prevWaveGuest: (typeof REGULAR_GUEST_IDS)[number] | undefined;
+let prevWaveDrink: keyof typeof DRINK_RECIPES | undefined;
+let prevWavePastry: keyof typeof PASTRY_RECIPES | undefined;
+let sameGuestDrinkRepeatCount = 0;
+
+for (let i = 15; i < 65; i++) {
+  const o = generateOrder(i, 'sunny', prevWaveGuest, {
+    previousDrinkId: prevWaveDrink,
+    previousPastryId: prevWavePastry,
+    varietyMemory: mem,
+  });
+  if (
+    !o.isTravelerGuest &&
+    o.drinkId !== 'traveler_any' &&
+    o.drinkId !== 'secret_daily'
+  ) {
+    if (mem.lastDrinkByGuest[o.guestId] === o.drinkId) {
+      sameGuestDrinkRepeatCount += 1;
+    }
+    wave1Drinks.add(o.drinkId);
+    prevWaveDrink = o.drinkId;
+  }
+  if (o.pastryId) {
+    wave1Pastries.add(o.pastryId);
+    prevWavePastry = o.pastryId;
+  }
+  wave1Guests.add(o.guestId);
+  const greet = buildOrderGreeting(
+    o,
+    o.drinkId !== 'secret_daily' && o.drinkId !== 'traveler_any'
+      ? DRINK_RECIPES[o.drinkId].name
+      : 'Напій',
+    'sunny',
+    { recentLines: mem.recentDialogueLines }
+  );
+  mem = recordOrderInVarietyMemory(mem, o, greet);
+  if (REGULAR_GUEST_IDS.includes(o.guestId as (typeof REGULAR_GUEST_IDS)[number])) {
+    prevWaveGuest = o.guestId as (typeof REGULAR_GUEST_IDS)[number];
+  }
+}
+assert.equal(
+  sameGuestDrinkRepeatCount,
+  0,
+  `Expected 0 same-guest drink repeats with shuffle-bag memory, got ${sameGuestDrinkRepeatCount}`
+);
+assert.ok(wave1Drinks.size >= 14, `Expected >=14 distinct drinks in 50 orders, got ${wave1Drinks.size}`);
+assert.ok(wave1Pastries.size >= 10, `Expected >=10 distinct pastries in 50 orders, got ${wave1Pastries.size}`);
+assert.ok(wave1Guests.size >= 8, `Expected >=8 distinct guests in 50 orders, got ${wave1Guests.size}`);
+
+// Every regular and honorary guest has >= 5 rich greetings and >= 5 rich praises!
+for (const gid of [...REGULAR_GUEST_IDS, ...HONORARY_GUEST_IDS]) {
+  assert.ok(
+    GUEST_GREETING_POOLS[gid].length >= 5,
+    `Expected >=5 greetings for ${gid}, got ${GUEST_GREETING_POOLS[gid].length}`
+  );
+  assert.ok(
+    GUEST_PRAISE_POOLS[gid].length >= 5,
+    `Expected >=5 praises for ${gid}, got ${GUEST_PRAISE_POOLS[gid].length}`
+  );
+}
+
+// Repeated calls with recentLines never repeat the same pizza/takeaway greeting or praise!
+const recentTestLines: string[] = [];
+const uniquePizzaGreetings = new Set<string>();
+const uniquePraises = new Set<string>();
+for (let k = 0; k < 5; k++) {
+  const samplePizzaOrder = {
+    id: 500 + k,
+    guestId: 'raccoon' as const,
+    drinkId: 'hot_chocolate' as const,
+    pastryId: 'pizza_margherita' as const,
+    isCombo: true,
+    weatherAtArrival: 'snowy' as const,
+    serviceMode: 'dine-in' as const,
+  };
+  const g = buildOrderGreeting(samplePizzaOrder, 'Гарячий шоколад', 'snowy', {
+    recentLines: recentTestLines,
+  });
+  uniquePizzaGreetings.add(g);
+  recentTestLines.push(g);
+
+  const p = buildOrderPraise(samplePizzaOrder, {
+    hasLatteArt: false,
+    hasTakeawayDecor: false,
+    isSecretDrink: false,
+    recentLines: recentTestLines,
+  });
+  uniquePraises.add(p);
+  recentTestLines.push(p);
+}
+assert.ok(
+  uniquePizzaGreetings.size >= 4,
+  `Expected >=4 distinct pizza greetings, got ${uniquePizzaGreetings.size}`
+);
+assert.ok(
+  uniquePraises.size >= 4,
+  `Expected >=4 distinct praises, got ${uniquePraises.size}`
+);
 
 console.log('ALL_DOMAIN_TESTS_PASSED');

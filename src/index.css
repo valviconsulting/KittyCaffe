@@ -246,36 +246,121 @@
 
 @keyframes rain-fall {
   0% {
-    transform: translate(6px, -24px);
+    transform: translate(8px, -22px);
     opacity: 0;
   }
-  20% {
-    opacity: 0.72;
+  16% {
+    opacity: 0.78;
   }
-  85% {
-    opacity: 0.6;
+  84% {
+    opacity: 0.66;
   }
   100% {
-    transform: translate(-18px, 185px);
+    transform: translate(-18px, 68px);
     opacity: 0;
   }
 }
 
-@keyframes snow-drift {
+@keyframes rain-trickle {
   0% {
-    transform: translate(0px, -16px) rotate(0deg);
+    transform: translateY(0px);
     opacity: 0;
   }
   15% {
-    opacity: 0.92;
+    opacity: 0.75;
   }
-  50% {
-    transform: translate(12px, 85px) rotate(120deg);
-    opacity: 0.9;
+  80% {
+    opacity: 0.68;
   }
   100% {
-    transform: translate(-8px, 195px) rotate(260deg);
+    transform: translateY(22px);
     opacity: 0;
+  }
+}
+
+@keyframes snow-far {
+  0% {
+    transform: translate(0px, -10px);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.58;
+  }
+  50% {
+    transform: translate(5px, 28px);
+    opacity: 0.56;
+  }
+  88% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate(-3px, 64px);
+    opacity: 0;
+  }
+}
+
+@keyframes snow-mid {
+  0% {
+    transform: translate(0px, -12px) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.92;
+  }
+  38% {
+    transform: translate(7px, 18px) rotate(95deg);
+    opacity: 0.94;
+  }
+  72% {
+    transform: translate(-5px, 44px) rotate(210deg);
+    opacity: 0.88;
+  }
+  100% {
+    transform: translate(3px, 66px) rotate(310deg);
+    opacity: 0;
+  }
+}
+
+@keyframes snow-near {
+  0% {
+    transform: translate(0px, -14px) scale(0.88);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.96;
+  }
+  45% {
+    transform: translate(-8px, 24px) scale(1.06);
+    opacity: 0.95;
+  }
+  80% {
+    transform: translate(6px, 50px) scale(0.96);
+    opacity: 0.84;
+  }
+  100% {
+    transform: translate(-2px, 68px) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@keyframes hint-bob {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  45% {
+    transform: translateY(-6px) scale(1.09);
+  }
+  70% {
+    transform: translateY(1px) scale(0.97);
+  }
+}
+
+@keyframes hint-glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.92), 0 0 14px 2px rgba(245, 178, 52, 0.58);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(255, 206, 84, 0.98), 0 0 22px 5px rgba(245, 166, 35, 0.78);
   }
 }
 
@@ -320,8 +405,18 @@
 .animate-oven-glow { animation: oven-glow 0.7s ease-in-out infinite; }
 .animate-zzz-1 { animation: zzz-drift 2.6s ease-out infinite; }
 .animate-zzz-2 { animation: zzz-drift 2.6s ease-out 1.3s infinite; }
-.animate-rain { animation: rain-fall 1.35s linear infinite; }
-.animate-snow { animation: snow-drift 4.2s ease-in-out infinite; }
+.animate-rain { animation: rain-fall 1.25s linear infinite; }
+.animate-rain-trickle { animation: rain-trickle 4.8s ease-in infinite; }
+.animate-snow-far { animation: snow-far 8.2s ease-in-out infinite; }
+.animate-snow-mid { animation: snow-mid 5.6s ease-in-out infinite; }
+.animate-snow-near { animation: snow-near 4.1s ease-in-out infinite; }
+.animate-hint-bob {
+  animation: hint-bob 1.15s ease-in-out infinite;
+  will-change: transform;
+}
+.guided-hint-glow {
+  animation: hint-glow-pulse 1.35s ease-in-out infinite;
+}
 .animate-sun-shimmer { animation: sun-shimmer 3.8s ease-in-out infinite; }
 .animate-clock-pendulum { animation: clock-pendulum 2.4s ease-in-out infinite; }
 .animate-mote { animation: mote-drift 5.5s ease-in-out infinite; }
@@ -474,7 +569,12 @@
   .animate-sun-shimmer,
   .animate-mote,
   .animate-rain,
-  .animate-snow,
+  .animate-rain-trickle,
+  .animate-snow-far,
+  .animate-snow-mid,
+  .animate-snow-near,
+  .animate-hint-bob,
+  .guided-hint-glow,
   .animate-twinkle,
   .animate-clock-pendulum {
     animation: none !important;
