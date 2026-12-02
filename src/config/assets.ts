@@ -15,6 +15,8 @@ export const MARZIPAN_UPRIGHT_POSES_READY = true;
  */
 export const CAFE_ASSETS = {
   background: './assets/bg-cafe.png',
+  terrace: './assets/bg-terrace.png',
+  garden: './assets/bg-garden.png',
   marzipan: './assets/cat-marzipan.png',
   marzipanPoses: {
     sleeping: './assets/cat-marzipan.png',

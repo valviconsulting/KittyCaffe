@@ -867,11 +867,88 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
         }`}
       >
         {cafeArea === 'terrace' ? (
-          <TerraceBackdropSvg
-            weather={weather}
-            isEvening={isLateAfternoon || isDayComplete}
-            className="absolute inset-0 h-full w-full pointer-events-none"
-          />
+          <>
+            <AssetIllustration
+              src={CAFE_ASSETS.terrace}
+              alt="Реалістична Літня тераса кав’ярні Мур-Лате з квітучими гліциніями"
+              className="absolute inset-0 h-full w-full pointer-events-none"
+              imgClassName="h-full w-full object-cover object-center saturate-[1.04] contrast-[1.01] transition-all duration-300"
+              fallback={
+                <TerraceBackdropSvg
+                  weather={weather}
+                  isEvening={isLateAfternoon || isDayComplete}
+                  className="h-full w-full"
+                />
+              }
+            />
+            {/* Live Atmospheric Weather & Evening Glow Overlay across the Realistic Wisteria Terrace */}
+            <svg
+              viewBox="0 0 1200 660"
+              preserveAspectRatio="xMidYMid slice"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full"
+            >
+              {/* Soft warm evening / weather mood wash */}
+              {(isLateAfternoon || isDayComplete) && (
+                <rect
+                  x="0"
+                  y="0"
+                  width="1200"
+                  height="660"
+                  fill="rgba(255, 174, 96, 0.14)"
+                />
+              )}
+              {weather === 'rainy' && (
+                <>
+                  <rect x="0" y="0" width="1200" height="660" fill="rgba(148, 178, 206, 0.16)" />
+                  <g stroke="#D8EEFC" strokeWidth="2.1" strokeLinecap="round" opacity="0.65">
+                    {[140, 230, 320, 410, 500, 590, 680, 770, 860, 950, 1040, 1120].map((rx, i) => (
+                      <line
+                        key={i}
+                        x1={rx}
+                        y1={80 + (i % 4) * 65}
+                        x2={rx - 22}
+                        y2={140 + (i % 4) * 65}
+                        className="animate-rain"
+                        style={{ animationDelay: `${-(i * 0.19)}s` }}
+                      />
+                    ))}
+                  </g>
+                </>
+              )}
+              {weather === 'snowy' && (
+                <>
+                  <rect x="0" y="0" width="1200" height="660" fill="rgba(218, 234, 248, 0.16)" />
+                  <g fill="#FFFFFF" opacity="0.92">
+                    {[120, 210, 300, 390, 480, 570, 660, 750, 840, 930, 1020, 1100].map((sx, i) => (
+                      <circle
+                        key={i}
+                        cx={sx}
+                        cy={70 + (i % 5) * 62}
+                        r={3.5 + (i % 3) * 2}
+                        className={i % 2 === 0 ? 'animate-snow-mid' : 'animate-snow-near'}
+                        style={{ animationDelay: `${-(i * 0.58)}s` }}
+                      />
+                    ))}
+                  </g>
+                </>
+              )}
+              {weather === 'sunny' && (
+                <g fill="#FFF9D4" opacity="0.72">
+                  {[260, 430, 560, 690, 820, 940].map((mx, i) => (
+                    <circle
+                      key={i}
+                      cx={mx}
+                      cy={180 + (i % 3) * 75}
+                      r={2.8 + (i % 2) * 1.6}
+                      className="animate-mote"
+                      style={{ animationDelay: `${-(i * 0.9)}s` }}
+                    />
+                  ))}
+                </g>
+              )}
+            </svg>
+          </>
         ) : (
           <>
             <AssetIllustration

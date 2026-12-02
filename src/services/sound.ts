@@ -841,6 +841,78 @@ class SoundEngine {
       osc.stop(t + 0.38);
     });
   }
+
+  /** Cozy tactile wooden rolling-pin swoosh + gentle flour puff pop */
+  playDoughRoll(step = 0) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Soft filtered noise swoosh like wooden rolling pin gliding over flour
+    const dur = 0.24;
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const env = Math.sin((i / len) * Math.PI);
+      data[i] = (Math.random() * 2 - 1) * env * 0.55;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(520 + (step % 3) * 140, now);
+    filter.frequency.exponentialRampToValueAtTime(980 + (step % 3) * 160, now + dur);
+    filter.Q.setValueAtTime(1.2, now);
+
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.0001, now);
+    nGain.gain.linearRampToValueAtTime(0.08, now + 0.05);
+    nGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    noise.connect(filter);
+    filter.connect(nGain);
+    nGain.connect(ctx.destination);
+    noise.start(now);
+    noise.stop(now + dur + 0.02);
+
+    // Warm soft wooden thud + rising marimba pop
+    const freqs = [392.0, 440.0, 523.25]; // G4, A4, C5
+    const popOsc = ctx.createOscillator();
+    const popGain = ctx.createGain();
+    popOsc.type = 'triangle';
+    const f = freqs[Math.min(2, Math.max(0, step))];
+    popOsc.frequency.setValueAtTime(f * 0.85, now + 0.04);
+    popOsc.frequency.exponentialRampToValueAtTime(f, now + 0.14);
+
+    popGain.gain.setValueAtTime(0.0001, now + 0.04);
+    popGain.gain.exponentialRampToValueAtTime(0.07, now + 0.07);
+    popGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+    popOsc.connect(popGain);
+    popGain.connect(ctx.destination);
+    popOsc.start(now + 0.04);
+    popOsc.stop(now + 0.3);
+
+    // Celebratory flour sparkle chime on the 3rd knead
+    if (step >= 2) {
+      [659.25, 783.99, 1046.5].forEach((sparkFreq, idx) => {
+        const sOsc = ctx.createOscillator();
+        const sGain = ctx.createGain();
+        const t = now + 0.14 + idx * 0.055;
+        sOsc.type = 'sine';
+        sOsc.frequency.setValueAtTime(sparkFreq, t);
+        sGain.gain.setValueAtTime(0.0001, t);
+        sGain.gain.exponentialRampToValueAtTime(0.055, t + 0.015);
+        sGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+        sOsc.connect(sGain);
+        sGain.connect(ctx.destination);
+        sOsc.start(t);
+        sOsc.stop(t + 0.32);
+      });
+    }
+  }
 }
 
 export const sound = new SoundEngine();

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { CAFE_ASSETS } from '../../config/assets';
 import { sound } from '../../services/sound';
 import type {
   GardenGrowthStage,
@@ -13,6 +14,7 @@ import {
   GARDEN_PLANT_ORDER,
   GARDEN_STAGE_LABELS,
 } from '../../utils/garden';
+import { AssetIllustration } from '../common/AssetIllustration';
 
 interface WindowsillGardenModalProps {
   isOpen: boolean;
@@ -34,10 +36,14 @@ const PlantPotSvg: React.FC<{
   const meta = GARDEN_PLANTS[plantId];
 
   return (
-    <svg viewBox="0 0 110 118" className="h-24 w-24 sm:h-28 sm:w-28" aria-hidden="true">
+    <svg
+      viewBox="0 0 110 118"
+      className="h-20 w-20 sm:h-24 sm:w-24 drop-shadow-[0_6px_8px_rgba(68,36,16,0.36)]"
+      aria-hidden="true"
+    >
       <defs>
         <linearGradient id={`gp-pot-${uid}`} x1="0" y1="0" x2="1" y2="0.3">
-          <stop offset="0%" stopColor="#ECA87D" />
+          <stop offset="0%" stopColor="#F0AE84" />
           <stop offset="52%" stopColor={meta.potTint} />
           <stop offset="100%" stopColor={meta.potBorder} />
         </linearGradient>
@@ -46,18 +52,18 @@ const PlantPotSvg: React.FC<{
       {/* Watering droplets when freshly watered */}
       {isWatering && (
         <g fill="#5EB7E8">
-          <ellipse cx="42" cy="20" rx="2.5" ry="4.5" className="animate-rain" />
-          <ellipse cx="55" cy="14" rx="2.8" ry="5" className="animate-rain" />
-          <ellipse cx="68" cy="22" rx="2.5" ry="4.5" className="animate-rain" />
+          <ellipse cx="42" cy="20" rx="2.6" ry="4.8" className="animate-rain" />
+          <ellipse cx="55" cy="14" rx="2.9" ry="5.2" className="animate-rain" />
+          <ellipse cx="68" cy="22" rx="2.6" ry="4.8" className="animate-rain" />
         </g>
       )}
 
       {/* Soft sunlight aura when ripe! */}
       {stage >= 3 && (
-        <circle cx="55" cy="46" r="34" fill="#FFE88A" opacity="0.34" className="animate-twinkle" />
+        <circle cx="55" cy="46" r="34" fill="#FFE88A" opacity="0.42" className="animate-twinkle" />
       )}
 
-      {/* Plant Growth Stage 0: Cute little seed mound */}
+      {/* Plant Growth Stage 0: Seed mound */}
       {stage === 0 && (
         <g>
           <ellipse cx="55" cy="70" rx="14" ry="5" fill="#7D5031" />
@@ -65,7 +71,7 @@ const PlantPotSvg: React.FC<{
         </g>
       )}
 
-      {/* Stage 1: Fresh baby sprout */}
+      {/* Stage 1+: Baby sprout */}
       {stage >= 1 && (
         <g>
           <path
@@ -98,7 +104,7 @@ const PlantPotSvg: React.FC<{
         </g>
       )}
 
-      {/* Stage 2+: Fuller bushy stems + baby buds */}
+      {/* Stage 2+: Bushy stems + buds */}
       {stage >= 2 && (
         <g>
           <path d="M55 62 Q40 48 36 38 M55 62 Q70 48 74 38" fill="none" stroke="#3C844E" strokeWidth="2.6" strokeLinecap="round" />
@@ -183,8 +189,8 @@ const PlantPotSvg: React.FC<{
         </g>
       )}
 
-      {/* Terracotta Pot with warm rim & soil */}
-      <ellipse cx="55" cy="109" rx="28" ry="5" fill="#5A3316" opacity="0.22" />
+      {/* Terracotta Pot with warm rim & sunlit highlight */}
+      <ellipse cx="55" cy="110" rx="29" ry="5.5" fill="#4A2710" opacity="0.34" />
       <ellipse cx="55" cy="72" rx="28" ry="6.5" fill="#7D4F30" stroke="#5A3E32" strokeWidth="1.6" />
       <path
         d="M27 72 L83 72 L76 105 Q75 109 68 109 L42 109 Q35 109 34 105 Z"
@@ -203,7 +209,7 @@ const PlantPotSvg: React.FC<{
         stroke="#634333"
         strokeWidth="1.9"
       />
-      <path d="M35 80 L40 102" stroke="#FFF2E2" strokeWidth="2.4" strokeLinecap="round" opacity="0.45" />
+      <path d="M35 80 L40 102" stroke="#FFF2E2" strokeWidth="2.4" strokeLinecap="round" opacity="0.52" />
     </svg>
   );
 };
@@ -216,7 +222,7 @@ export const WindowsillGardenModal: React.FC<WindowsillGardenModalProps> = ({
   onClose,
 }) => {
   const [statusMessage, setStatusMessage] = useState<string>(
-    'Поливай горщики лієчкою, а коли рослинка дозріє — збирай «Свіжий урожай» за +5 🐟! 🌿'
+    'Натискай на горщики на квітучому підвіконні, щоб полити лієчкою та зібрати «Свіжий урожай +5 🐟»! 🌸'
   );
   const [wateringId, setWateringId] = useState<GardenPlantId | null>(null);
   const [harvestBurstId, setHarvestBurstId] = useState<GardenPlantId | null>(null);
@@ -290,23 +296,23 @@ export const WindowsillGardenModal: React.FC<WindowsillGardenModalProps> = ({
             aria-modal="true"
             aria-label="Затишний садок на підвіконні"
             data-garden-modal="true"
-            className="watercolor-card relative flex max-h-[92dvh] w-full max-w-[620px] flex-col overflow-hidden rounded-3xl border-[3px] border-[#78AD80] bg-[#FAF4E8] shadow-[0_22px_52px_rgba(38,54,28,0.38)]"
+            className="watercolor-card relative flex max-h-[92dvh] w-full max-w-[680px] flex-col overflow-hidden rounded-3xl border-[3px] border-[#8A7BB5] bg-[#FAF4E8] shadow-[0_22px_52px_rgba(44,32,62,0.42)]"
           >
             {/* Header */}
-            <div className="flex shrink-0 items-center justify-between gap-2 border-b-2 border-[#CFE2CC] bg-gradient-to-r from-[#ECF8EE] via-[#FBF5E4] to-[#FDF0F4] px-4 py-3 sm:px-5">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b-2 border-[#DDD0EA] bg-gradient-to-r from-[#F3ECFB] via-[#FFF6EB] to-[#EDF8F0] px-4 py-2.5 sm:px-5 sm:py-3">
               <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#3F7B4E]">
-                  Сонячне підвіконня «Мур-Лате» • Без в’янення
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#6D4D92]">
+                  Квітуче підвіконня з гліциніями • Без в’янення
                 </p>
-                <h2 className="font-handwriting text-2xl sm:text-3xl leading-tight font-bold text-[#3D593F]">
-                  🌿 Затишний садок на підвіконні
+                <h2 className="font-handwriting text-2xl sm:text-3xl leading-tight font-bold text-[#4C345F]">
+                  🌸 Затишний садок на підвіконні
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Закрити садок на підвіконні"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[#B3CFAF] bg-[#FFFDF8] text-sm font-bold text-[#3D5E44] hover:bg-[#E7F4E8]"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[#C7B4DC] bg-[#FFFDF8] text-sm font-bold text-[#5A3E6E] hover:bg-[#F3ECFB]"
               >
                 ✕
               </button>
@@ -315,7 +321,7 @@ export const WindowsillGardenModal: React.FC<WindowsillGardenModalProps> = ({
             {/* Body */}
             <div className="cozy-scroll flex-1 overflow-y-auto px-3.5 py-3 sm:px-5 space-y-3">
               {/* Fresh Harvest Status Strip */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#C2DEC5] bg-[#F2FAF3] px-3 py-2 text-xs font-bold text-[#275A36]">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#D4C4E6] bg-[#F7F1FC] px-3 py-1.5 text-xs font-bold text-[#4D326B]">
                 <span>
                   🧺 Зібрано врожаїв: <strong>{garden.harvestCount}</strong>
                 </span>
@@ -328,61 +334,107 @@ export const WindowsillGardenModal: React.FC<WindowsillGardenModalProps> = ({
                 </span>
               </div>
 
-              {/* 4 Sunny Windowsill Terracotta Pots */}
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+              {/* REALISTIC PANORAMIC WISTERIA WINDOWSILL STAGE with the 4 Interactive Pots sitting on the sunlit oak ledge! */}
+              <div
+                data-garden-wisteria-stage="true"
+                className="relative h-[225px] sm:h-[268px] w-full overflow-hidden rounded-3xl border-2 border-[#BFA2C8] shadow-md"
+              >
+                <AssetIllustration
+                  src={CAFE_ASSETS.garden}
+                  alt="Реалістичне квітуче підвіконня з гліциніями та садом"
+                  className="absolute inset-0 h-full w-full pointer-events-none"
+                  imgClassName="h-full w-full object-cover object-center saturate-[1.05]"
+                  fallback={
+                    <div className="h-full w-full bg-gradient-to-b from-[#DCEEFB] via-[#E8F4E5] to-[#D4A16D]" />
+                  }
+                />
+
+                {/* Soft sunlit warmth vignette on bottom ledge so pots feel grounded on the wood */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#5A3214]/28 to-transparent"
+                />
+
+                {/* 4 Living Interactive Terracotta Pots lined along the real sunlit wooden windowsill! */}
+                <div className="absolute inset-x-2 sm:inset-x-6 bottom-1.5 sm:bottom-2 z-20 grid grid-cols-4 gap-1 sm:gap-2 items-end">
+                  {GARDEN_PLANT_ORDER.map((plantId) => {
+                    const meta = GARDEN_PLANTS[plantId];
+                    const stage = garden.slots[plantId] ?? 0;
+                    const isRipe = stage >= 3;
+                    const isWatering = wateringId === plantId;
+                    const isHarvesting = harvestBurstId === plantId;
+
+                    return (
+                      <motion.button
+                        key={plantId}
+                        type="button"
+                        data-garden-pot={plantId}
+                        whileHover={{ scale: 1.07, y: -3 }}
+                        whileTap={{ scale: 0.94 }}
+                        onClick={() => handlePotAction(plantId)}
+                        title={`${meta.name}: ${GARDEN_STAGE_LABELS[stage]} (${stage}/3)`}
+                        className="relative flex flex-col items-center focus:outline-none cursor-pointer"
+                      >
+                        <AnimatePresence>
+                          {isHarvesting && (
+                            <motion.span
+                              initial={{ opacity: 1, y: 0, scale: 0.8 }}
+                              animate={{ opacity: 0, y: -28, scale: 1.25 }}
+                              exit={{ opacity: 0 }}
+                              className="pointer-events-none absolute -top-5 z-30 rounded-full border border-[#D99B2B] bg-[#FFF4C2] px-2 py-0.5 text-[11px] font-extrabold text-[#6E4008] shadow-sm whitespace-nowrap"
+                            >
+                              +{GARDEN_HARVEST_COINS} 🐟 ✨
+                            </motion.span>
+                          )}
+                        </AnimatePresence>
+
+                        <PlantPotSvg
+                          plantId={plantId}
+                          stage={stage}
+                          isWatering={isWatering}
+                        />
+
+                        <span
+                          className={`-mt-1 rounded-full border px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10.5px] font-extrabold shadow-xs whitespace-nowrap ${
+                            isRipe
+                              ? 'border-[#C4831D] bg-gradient-to-b from-[#FFF3BA] to-[#F7CA57] text-[#543006]'
+                              : 'border-[#D5B595] bg-[#FFFDF8]/95 text-[#5A3E32]'
+                          }`}
+                        >
+                          {meta.emoji} {isRipe ? 'Зібрати!' : `${stage}/3`}
+                        </span>
+                      </motion.button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 4 Tactile Action Cards right under the sunny windowsill */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {GARDEN_PLANT_ORDER.map((plantId) => {
                   const meta = GARDEN_PLANTS[plantId];
                   const stage = garden.slots[plantId] ?? 0;
                   const isRipe = stage >= 3;
-                  const isWatering = wateringId === plantId;
-                  const isHarvesting = harvestBurstId === plantId;
 
                   return (
-                    <motion.button
+                    <button
                       key={plantId}
                       type="button"
-                      data-garden-pot={plantId}
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.96 }}
                       onClick={() => handlePotAction(plantId)}
-                      className={`relative flex flex-col items-center rounded-3xl border-2 p-2.5 sm:p-3 text-center shadow-xs transition-all ${
+                      className={`flex flex-col items-center justify-between gap-1 rounded-2xl border-2 px-2 py-2 text-center transition-all active:scale-96 ${
                         isRipe
-                          ? 'border-[#D99B2B] bg-gradient-to-b from-[#FFFBE4] to-[#FCEBB6] ring-2 ring-[#F2C24F]/60'
-                          : 'border-[#D6C09F] bg-[#FFFDF8] hover:border-[#8AB892]'
+                          ? 'border-[#D99B2B] bg-gradient-to-b from-[#FFFBE4] to-[#FCEBB6]'
+                          : 'border-[#D9C4AA] bg-[#FFFDF8] hover:border-[#9E88C4]'
                       }`}
                     >
-                      <AnimatePresence>
-                        {isHarvesting && (
-                          <motion.span
-                            initial={{ opacity: 1, y: 0, scale: 0.8 }}
-                            animate={{ opacity: 0, y: -26, scale: 1.25 }}
-                            exit={{ opacity: 0 }}
-                            className="pointer-events-none absolute top-2 right-2 rounded-full border border-[#D99B2B] bg-[#FFF4C2] px-2 py-0.5 text-xs font-extrabold text-[#6E4008]"
-                          >
-                            +{GARDEN_HARVEST_COINS} 🐟 ✨
-                          </motion.span>
-                        )}
-                      </AnimatePresence>
-
-                      <PlantPotSvg
-                        plantId={plantId}
-                        stage={stage}
-                        isWatering={isWatering}
-                      />
-
-                      <h3 className="font-handwriting text-xl leading-none font-bold text-[#5A3E32]">
+                      <span className="text-[11px] font-extrabold leading-tight text-[#5A3E32]">
                         {meta.emoji} {meta.name}
-                      </h3>
-                      <p className="mt-0.5 text-[10px] font-bold text-[#7F5E45]">
-                        {GARDEN_STAGE_LABELS[stage]} ({stage}/3)
-                      </p>
-
-                      {/* 3 Growth pips */}
-                      <div className="mt-1.5 flex items-center gap-1">
+                      </span>
+                      <div className="flex items-center gap-1">
                         {[1, 2, 3].map((step) => (
                           <span
                             key={step}
-                            className={`h-2 w-5 rounded-full border ${
+                            className={`h-2 w-4 rounded-full border ${
                               stage >= step
                                 ? isRipe
                                   ? 'border-[#C4831D] bg-[#F5BE42]'
@@ -392,26 +444,23 @@ export const WindowsillGardenModal: React.FC<WindowsillGardenModalProps> = ({
                           />
                         ))}
                       </div>
-
                       <span
-                        className={`mt-2 inline-flex w-full items-center justify-center gap-1 rounded-xl border-2 border-b-[3px] px-2.5 py-1 text-[11px] font-extrabold ${
+                        className={`mt-0.5 inline-flex w-full items-center justify-center rounded-xl border border-b-[3px] px-1.5 py-0.5 text-[10px] font-extrabold ${
                           isRipe
                             ? 'border-[#B67A1A] bg-gradient-to-b from-[#FFE699] to-[#F2BE48] text-[#543006]'
                             : 'border-[#5594B8] bg-gradient-to-b from-[#EBF7FD] to-[#C8E6F7] text-[#1E4F6E]'
                         }`}
                       >
-                        {isRipe
-                          ? `🧺 Зібрати (+${GARDEN_HARVEST_COINS} 🐟)`
-                          : '💧 Полити лієчкою'}
+                        {isRipe ? `🧺 +${GARDEN_HARVEST_COINS} 🐟` : '💧 Полити'}
                       </span>
-                    </motion.button>
+                    </button>
                   );
                 })}
               </div>
 
               {/* Warm Reaction Strip */}
-              <div className="rounded-2xl border border-[#D8C5A8] bg-[#FFFDF8] px-3 py-2 text-center text-xs font-bold text-[#5A3E32]">
-                🌱 {statusMessage}
+              <div className="rounded-2xl border border-[#D8C5E2] bg-[#FFFDF8] px-3 py-2 text-center text-xs font-bold text-[#5A3E32]">
+                🌸 {statusMessage}
               </div>
             </div>
           </motion.div>

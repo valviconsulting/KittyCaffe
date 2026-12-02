@@ -1,5 +1,5 @@
-import { motion } from 'framer-motion';
-import React from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
 import { PIZZA_TOPPINGS, describePreparedPastry } from '../../data/recipes';
 import type {
   DonutGlaze,
@@ -11,6 +11,7 @@ import type {
 import { MiniOvenSvg, PastrySvg } from '../svg/PastryVisualSvg';
 import { GuidedHintPointer } from '../common/GuidedHintPointer';
 import type { GuidedHintState } from '../../utils/guidedHints';
+import { sound } from '../../services/sound';
 
 interface PastryStationProps {
   selectedPastry: PreparedPastry | null;
@@ -103,6 +104,65 @@ export const PastryStation: React.FC<PastryStationProps> = ({
       : selectedPastry.type === 'waffle'
         ? `waffle-${selectedPastry.topping}`
         : `${selectedPastry.type}-${'warmed' in selectedPastry ? selectedPastry.warmed : ''}-${'glaze' in selectedPastry ? selectedPastry.glaze : ''}-${'sprinkles' in selectedPastry ? selectedPastry.sprinkles : ''}`;
+
+  // Tactile mini-bakery dough rolling state (pure visual/sensory joy — non-breaking)
+  const doughTypeKey =
+    selectedPastry &&
+    (selectedPastry.type === 'pizza' ||
+      selectedPastry.type === 'cookie' ||
+      selectedPastry.type === 'croissant')
+      ? selectedPastry.type
+      : null;
+
+  const canRollDough = Boolean(
+    doughTypeKey &&
+      !isOvenWarming &&
+      !(selectedPastry?.type === 'pizza' && selectedPastry.baked) &&
+      !(selectedPastry?.type === 'croissant' && selectedPastry.warmed)
+  );
+
+  const [rollState, setRollState] = useState<{
+    pastryKey: string | null;
+    count: number;
+    tick: number;
+  }>({ pastryKey: null, count: 0, tick: 0 });
+  const [isRollingPinActive, setIsRollingPinActive] = useState(false);
+  const rollTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (rollTimerRef.current !== null) {
+        window.clearTimeout(rollTimerRef.current);
+      }
+    };
+  }, []);
+
+  const doughRollCount =
+    doughTypeKey && rollState.pastryKey === doughTypeKey ? rollState.count : 0;
+  const doughFluffy = doughRollCount >= 3;
+
+  const handleRollDough = () => {
+    if (!canRollDough || !doughTypeKey) return;
+    const nextCount =
+      rollState.pastryKey === doughTypeKey
+        ? Math.min(3, rollState.count + 1)
+        : 1;
+    sound.playDoughRoll(nextCount - 1);
+    setRollState((prev) => ({
+      pastryKey: doughTypeKey,
+      count: nextCount,
+      tick: prev.tick + 1,
+    }));
+    setIsRollingPinActive(true);
+    if (rollTimerRef.current !== null) {
+      window.clearTimeout(rollTimerRef.current);
+    }
+    rollTimerRef.current = window.setTimeout(() => {
+      setIsRollingPinActive(false);
+      rollTimerRef.current = null;
+    }, 620);
+  };
+
   return (
     <div className="flex h-full min-h-0 flex-col sm:grid sm:grid-cols-12 gap-2 sm:gap-2.5 lg:gap-3">
       {/* Left: Cozy Linen Mat for Pastry Plate (unified plate+napkin composition, zero hanging oval) */}
@@ -120,15 +180,30 @@ export const PastryStation: React.FC<PastryStationProps> = ({
           </span>
         </div>
 
-        {/* Tier 2: Harmonious Unified Plate + Napkin + Label below */}
+        {/* Tier 2: Harmonious Unified Plate + Napkin + Tactile Rolling Pin Overlay + Label below */}
         <div className="flex shrink-0 sm:flex-1 sm:min-h-0 flex-col items-center justify-center gap-1 overflow-hidden">
-          <div className="relative flex shrink-0 items-center justify-center">
+          <div
+            className={`relative flex shrink-0 items-center justify-center ${
+              canRollDough ? 'cursor-pointer' : ''
+            }`}
+            onClick={canRollDough ? handleRollDough : undefined}
+            title={
+              canRollDough
+                ? 'Натисни, щоб розкачати тісто качалкою!'
+                : undefined
+            }
+          >
             {selectedPastry ? (
               <motion.div
-                key={pastryAnimKey}
-                initial={{ scale: 0.9, opacity: 0.6 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ type: 'spring', stiffness: 280, damping: 18 }}
+                key={`${pastryAnimKey}-roll-${rollState.tick}`}
+                initial={{
+                  scale: 0.92,
+                  scaleX: rollState.tick > 0 ? 1.12 : 1,
+                  scaleY: rollState.tick > 0 ? 0.88 : 1,
+                  opacity: 0.75,
+                }}
+                animate={{ scale: 1, scaleX: 1, scaleY: 1, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 16 }}
                 className="relative z-10"
               >
                 <PastrySvg
@@ -168,13 +243,80 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                 <ellipse cx="75" cy="51" rx="38" ry="9.5" fill="#F5E8D5" />
               </svg>
             )}
+
+            {/* Animated Wooden Rolling Pin + Flour Puffs when kneading dough */}
+            <AnimatePresence>
+              {isRollingPinActive && selectedPastry && (
+                <motion.div
+                  key={`pin-${rollState.tick}`}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.16 }}
+                  data-dough-rolling-anim="true"
+                  className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
+                >
+                  {/* Soft flour puff clouds */}
+                  <motion.span
+                    initial={{ opacity: 0.95, scale: 0.4, x: -16, y: 6 }}
+                    animate={{ opacity: 0, scale: 1.3, x: -30, y: -16 }}
+                    transition={{ duration: 0.55 }}
+                    className="absolute text-sm select-none"
+                    aria-hidden="true"
+                  >
+                    ☁️
+                  </motion.span>
+                  <motion.span
+                    initial={{ opacity: 0.95, scale: 0.4, x: 16, y: 4 }}
+                    animate={{ opacity: 0, scale: 1.25, x: 30, y: -14 }}
+                    transition={{ duration: 0.55 }}
+                    className="absolute text-sm select-none"
+                    aria-hidden="true"
+                  >
+                    ✨
+                  </motion.span>
+
+                  {/* Gliding Wooden Rolling Pin SVG */}
+                  <motion.svg
+                    viewBox="0 0 120 36"
+                    className="h-7 w-24 drop-shadow-[0_3px_4px_rgba(90,54,28,0.35)]"
+                    initial={{ y: -12, x: -8, rotate: -14 }}
+                    animate={{ y: [ -12, 8, -8, 2 ], x: [ -8, 6, -4, 0 ], rotate: [ -14, -8, -12, -10 ] }}
+                    transition={{ duration: 0.52, ease: 'easeInOut' }}
+                    aria-hidden="true"
+                  >
+                    {/* Left handle */}
+                    <rect x="4" y="13" width="18" height="10" rx="5" fill="#B77C48" stroke="#5A3E32" strokeWidth="2.2" />
+                    {/* Right handle */}
+                    <rect x="98" y="13" width="18" height="10" rx="5" fill="#B77C48" stroke="#5A3E32" strokeWidth="2.2" />
+                    {/* Rolling pin cylinder */}
+                    <rect x="20" y="8" width="80" height="20" rx="8" fill="#E6B87F" stroke="#5A3E32" strokeWidth="2.4" />
+                    {/* Warm wood highlight & flour dusting */}
+                    <path d="M 28 13 L 92 13" stroke="#FFF4DF" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
+                    <circle cx="48" cy="21" r="2.2" fill="#FFFDF8" opacity="0.85" />
+                    <circle cx="64" cy="18" r="2.8" fill="#FFFDF8" opacity="0.8" />
+                    <circle cx="76" cy="22" r="1.8" fill="#FFFDF8" opacity="0.75" />
+                  </motion.svg>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
-          <div className="hidden sm:flex shrink-0 min-h-[20px] items-center justify-center">
+          <div className="hidden sm:flex shrink-0 min-h-[20px] items-center justify-center gap-1">
             {selectedPastry ? (
-              <span className="rounded-full border border-[#D49FB0] bg-[#FFFDF8] px-3 py-0.5 text-[11px] font-bold text-[#7A384D] text-center shadow-2xs">
-                {describePreparedPastry(selectedPastry)}
-              </span>
+              <>
+                <span className="rounded-full border border-[#D49FB0] bg-[#FFFDF8] px-2.5 py-0.5 text-[11px] font-bold text-[#7A384D] text-center shadow-2xs">
+                  {describePreparedPastry(selectedPastry)}
+                </span>
+                {doughFluffy && (
+                  <span
+                    data-dough-fluffy-badge="true"
+                    className="rounded-full border border-[#D8A85B] bg-[#FFF5D6] px-2 py-0.5 text-[10px] font-bold text-[#7C4C0E]"
+                  >
+                    ✨ Пишне!
+                  </span>
+                )}
+              </>
             ) : (
               <span className="text-[11px] font-semibold text-[#946876]">
                 Обери десерт із вітрини →
@@ -317,10 +459,28 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                 isWarmed={selectedPastry.warmed}
                 className="h-16 w-22 sm:h-[68px] sm:w-24 shrink-0 drop-shadow-xs"
               />
-              <div className="flex flex-1 flex-col items-start gap-1 max-w-[310px] min-w-0">
-                <span className="font-handwriting text-lg sm:text-xl leading-none font-bold text-[#5A361C]">
-                  Міні-пічка для круасанів
-                </span>
+              <div className="flex flex-1 flex-col items-start gap-1 max-w-[330px] min-w-0">
+                <div className="flex w-full items-center justify-between gap-1.5">
+                  <span className="font-handwriting text-lg sm:text-xl leading-none font-bold text-[#5A361C] truncate">
+                    Міні-пічка для круасанів
+                  </span>
+                  {!selectedPastry.warmed && !isOvenWarming && (
+                    <button
+                      type="button"
+                      data-dough-roll-btn="true"
+                      onClick={handleRollDough}
+                      className={`shrink-0 rounded-xl border-2 px-2 py-0.5 text-[10.5px] font-bold transition-all active:scale-95 whitespace-nowrap ${
+                        doughFluffy
+                          ? 'border-[#6EA881] bg-[#E3F5E9] text-[#1D5A34]'
+                          : 'border-[#B6824B] border-b-[3px] bg-gradient-to-b from-[#FFF9EB] to-[#F3DBB3] text-[#5C3718] hover:brightness-105'
+                      }`}
+                    >
+                      {doughFluffy
+                        ? '✨ Пишне!'
+                        : `🪵 Помісити${doughRollCount > 0 ? ` ${doughRollCount}/3` : ''}`}
+                    </button>
+                  )}
+                </div>
                 {selectedPastry.warmed ? (
                   <div className="rounded-xl border-2 border-[#6EA881] bg-[#E2F3E7] px-3 py-1 text-[11px] font-bold text-[#1E5633]">
                     ✨ Дзінь! Круасан рум’яний, теплий і запашний!
@@ -361,18 +521,36 @@ export const PastryStation: React.FC<PastryStationProps> = ({
           )}
 
           {selectedPastry?.type === 'cookie' && (
-            <div className="flex items-center gap-3">
-              <span className="text-2xl sm:text-3xl" aria-hidden="true">
-                🍪
-              </span>
-              <div>
-                <p className="text-xs sm:text-sm font-bold text-[#4F3323]">
-                  Свіженьке печиво з шоколадом!
-                </p>
-                <p className="text-[10.5px] sm:text-[11px] font-semibold text-[#7F5A3E]">
-                  Вже хрумке й готове — просто натисни «✓ На тацю»!
-                </p>
+            <div className="flex w-full items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="text-2xl sm:text-3xl shrink-0" aria-hidden="true">
+                  🍪
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm font-bold text-[#4F3323] truncate">
+                    Свіженьке печиво з шоколадом!
+                  </p>
+                  <p className="text-[10.5px] sm:text-[11px] font-semibold text-[#7F5A3E]">
+                    {doughFluffy
+                      ? '✨ Тісто пухке й запашне — натисни «✓ На тацю»!'
+                      : 'Можна розкачати тісто або одразу на тацю!'}
+                  </p>
+                </div>
               </div>
+              <button
+                type="button"
+                data-dough-roll-btn="true"
+                onClick={handleRollDough}
+                className={`shrink-0 min-h-[34px] rounded-xl border-2 px-2.5 py-1 text-[11px] font-bold transition-all active:scale-95 whitespace-nowrap ${
+                  doughFluffy
+                    ? 'border-[#6EA881] bg-[#E3F5E9] text-[#1D5A34]'
+                    : 'border-[#B6824B] border-b-[3px] bg-gradient-to-b from-[#FFF9EB] to-[#F3DBB3] text-[#5C3718] shadow-2xs hover:brightness-105'
+                }`}
+              >
+                {doughFluffy
+                  ? '✨ Пишне тісто!'
+                  : `🪵 Розкачати${doughRollCount > 0 ? ` ${doughRollCount}/3` : ''}`}
+              </button>
             </div>
           )}
 
@@ -618,6 +796,31 @@ export const PastryStation: React.FC<PastryStationProps> = ({
                   </span>
                 ) : (
                   <div className="flex items-center gap-1.5">
+                    {!isOvenWarming && (
+                      <button
+                        type="button"
+                        data-dough-roll-btn="true"
+                        onClick={handleRollDough}
+                        className={`min-h-[30px] rounded-xl border-2 px-2 py-0.5 text-[10.5px] font-bold transition-all active:scale-95 whitespace-nowrap ${
+                          doughFluffy
+                            ? 'border-[#6EA881] bg-[#E3F5E9] text-[#1D5A34]'
+                            : 'border-[#B6824B] border-b-[3px] bg-gradient-to-b from-[#FFF9EB] to-[#F3DBB3] text-[#5C3718] hover:brightness-105'
+                        }`}
+                      >
+                        {doughFluffy ? (
+                          '✨ Пишне!'
+                        ) : (
+                          <>
+                            <span className="sm:hidden">
+                              🪵 Тісто{doughRollCount > 0 ? ` ${doughRollCount}/3` : ''}
+                            </span>
+                            <span className="hidden sm:inline">
+                              🪵 Розкачати{doughRollCount > 0 ? ` ${doughRollCount}/3` : ''}
+                            </span>
+                          </>
+                        )}
+                      </button>
+                    )}
                     {isOvenWarming && (
                       <div className="h-2 w-16 sm:w-20 overflow-hidden rounded-full border border-[#C9A47C] bg-[#FBF1E1]">
                         <div
