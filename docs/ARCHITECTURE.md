@@ -1,17 +1,19 @@
-# Архітектура проєкту «Мур-Лате» (`KittyCaffe`)
+# Архітектура проєкту «Мур-Лате 2.0» (`KittyCaffe`)
 
-> Документ описує поточну технічну архітектуру, доменні інваріанти, модель збереження даних, контракти верстки та процес мультиагентної розробки в **Google Antigravity**. Призначений як єдине джерело істини для Архітектора, Виконавців і зовнішніх аудиторів (зокрема **ChatGPT Sol 6.2**).
+> Документ описує актуальну технічну архітектуру **«Мур-Лате 2.0: Жива Сімейна Кав’ярня»**, доменні інваріанти, модель збереження даних, контракти верстки, офлайн PWA та процес мультиагентної розробки в **Google Antigravity**.
 
 ---
 
 ## 1. Продуктові інваріанти
 
-1. **Цільова аудиторія**: дитина 9 років; затишна гра без програшу, без таймера зворотного відліку й без різких звуків чи покарань.
-2. **Мова**: 100% українська в інтерфейсі, рецептах, діалогах, підказках і сповіщеннях.
-3. **Художня система («Акварельна казка» / Studio Ghibli)**:
-   - Теплий акварельний папір `#FAF4E8`, темно-коричневі контури `#5A3E32` (замість чорного `#000000`), пастельна шавлія `#BFD8C4`, медово-дерев’яна стільниця, рожевий `#F4C7D2`.
-   - Шрифти Google Fonts: `Comfortaa` (інтерфейс) + `Caveat` (рукописні заголовки й крейдяна дошка).
-4. **Автономність**: жодних зовнішніх бекендів чи зовнішніх медіа-URL; ілюстрації лежать локально в `public/assets/` із резервними inline-SVG, аудіо синтезується через Web Audio API.
+1. **Цільова аудиторія**: дві сестрички — **Марійка (~5–6 років, без читання, «Дитячий режим» із голосом і великими картинками-підказками)** та **Анютка (~9 років, власниця кав’ярні)** на ПК, планшеті та мобільному PWA.
+2. **Затишний ігролад без стресу**: жодних таймерів, штрафів чи стану програшу — лише теплі реакції, м’які підказки та щирі нагороди.
+3. **Мова**: 100% тепла природна українська мова в інтерфейсі, рецептах, діалогах, листах, підказках і озвучці.
+4. **Художня система («Затишна книжкова реалістичність» / Cozy Storybook Realism)**:
+   - Теплий папір `#FAF4E8`, темно-коричневі контури `#5A3E32` (ніколи не різкий `#000000`), медово-дерев’яна стійка, пастельна шавлія `#BFD8C4` і теплі золотисті акценти.
+   - Шрифти: `Comfortaa` (інтерфейс) + `Caveat` (рукописні заголовки й крейдяна дошка).
+   - Реалістичні локальні ілюстрації інтер’єру (`bg-cafe`), квітучої тераси з гліциніями (`bg-terrace`), садка на підвіконні з гліциніями (`bg-garden`), 5 поз Марципана (`sleeping`, `awake`, `wave`, `happy`, `oops`) та портретів гостей у форматах `.webp` + `.png` (із безшовним inline-SVG fallback).
+5. **Офлайн-автономність (PWA)**: жодних зовнішніх бекендів; усі ілюстрації в `public/assets/`, усі 128 модульних аудіокліпів озвучки в `public/audio/voice/`, усі SFX + музична скринька синтезуються локально через Web Audio API (`src/services/sound.ts`), а Service Worker (`public/sw.js`) кешує застосунок і ресурси для гри без інтернету.
 
 ---
 
@@ -20,12 +22,13 @@
 | Шар | Технологія | Призначення |
 | :--- | :--- | :--- |
 | UI Framework | React `19.3` + TypeScript `~7.0` | Компонентна архітектура, сувора типізація |
-| Build & Dev | Vite `8.3` (`@vitejs/plugin-react`) | Миттєвий HMR та production-збірка |
-| Styling | Tailwind CSS `4.3` (`@tailwindcss/vite`) + `src/index.css` | Адаптивна верстка, акварельні текстури, 3D-дерев’яна стійка |
-| Animation | Framer Motion `14.14` | Пружні натискання, дихання персонажів, плавні модалки (`MotionConfig reducedMotion="user"`) |
-| Audio | Web Audio API (`src/services/sound.ts`) | Усі SFX (дзвіночок, пар, блендер, пічка, пензлик, стікер, муркотіння) + фонова музична скринька |
-| Persistence | `localStorage` (`src/services/storage.ts`) | Ключ `mur_late_save_v1`, схема версії `3` зі зворотною сумісністю й санітизацією |
-| Quality | `oxlint` + `tsc -b` + `tests/domain.test.mts` | Статичний аналіз, перевірка типів, доменні тести |
+| Build & Dev | Vite `8.3` (`@vitejs/plugin-react`) | Миттєвий HMR, code-splitting модалок (`React.lazy`) і production-збірка |
+| Styling | Tailwind CSS `4.3` (`@tailwindcss/vite`) + `src/index.css` | Адаптивна верстка (`390px–1920px`), тактильна 3D-дерев’яна стійка |
+| Animation | Framer Motion `14.14` | Пружні натискання, дихання персонажів, анімація качалки тіста, `MotionConfig reducedMotion="user"` |
+| Audio & Voice | Web Audio API (`sound.ts`) + Hybrid Voice (`voice.ts`) | Усі SFX (дзвіночок, пар, молоко, блендер, пічка, розкатування тіста, хрумкіт, щіточка, муркотіння) + 128 модульних українських MP3-кліпів (`scripts/generate-voice.py`) |
+| Offline PWA | `public/sw.js` + `public/manifest.webmanifest` | Network-first для навігації (`index.html`), stale-while-revalidate для асетів, голосу та шрифтів (сумісний із `/` і `/KittyCaffe/`) |
+| Persistence | `localStorage` (`src/services/storage.ts`) | Ключ `mur_late_save_v1` із безпечною міграцією й allowlist-санітизацією старих збережень (`v1`–`v4+`) |
+| Quality | `oxlint` + `tsc -b` + `tests/domain.test.mts` | Статичний аналіз (0 попереджень/помилок), перевірка типів, доменні тести |
 
 ---
 
@@ -33,22 +36,27 @@
 
 ```mermaid
 flowchart TD
-  App["src/App.tsx (Root State & Orchestration)"]
-  Storage["src/services/storage.ts (localStorage v3)"]
-  Sound["src/services/sound.ts (Web Audio Engine)"]
-  Domain["src/data/* (recipes, guests, shop, stickers, weather)"]
+  Main["src/main.tsx (+ Production SW registration)"] --> App["src/App.tsx (Root State & Orchestration)"]
+  Storage["src/services/storage.ts (localStorage)"]
+  Sound["src/services/sound.ts (Web Audio SFX + Music Box)"]
+  Voice["src/services/voice.ts (128 Modular MP3s + Web Speech Fallback)"]
+  Domain["src/data/* (recipes, guests, dialogues, livingFriendship, shop, customFriend, stickers, weather)"]
+  Utils["src/utils/* (guidedHints, garden, marzipanLife, orderRandomizer)"]
   Types["src/types/game.ts (Shared Domain Contracts)"]
 
   TopBar["components/cafe/TopBar.tsx"]
-  Hall["components/cafe/CafeHallScene.tsx"]
-  Stations["components/stations/* (Hot, Cold, Pastry, Tabs)"]
-  Modals["components/modals/* (6 Modal Flows)"]
-  Svgs["components/svg/* (Drinks, Pastries, Wardrobe, Decor, Stickers)"]
+  Hall["components/cafe/CafeHallScene.tsx (Hall + Wisteria Terrace)"]
+  Stations["components/stations/* (Hot, Cold, Tactile Pastry/Pizza, Tabs)"]
+  Modals["components/modals/* (Lazy-loaded Modals: Garden, Marzipan Room, Vanity Fitting Room, Custom Friend, Stories, etc.)"]
+  Svgs["components/svg/* (Drinks, Pastries, Wardrobe, Decor, Weather, Custom Friend Avatar)"]
 
   App <--> Storage
   App --> Sound
+  App --> Voice
   App --> Domain
+  App --> Utils
   Domain --> Types
+  Utils --> Types
   App --> TopBar
   App --> Hall
   App --> Stations
@@ -58,109 +66,63 @@ flowchart TD
   Modals --> Svgs
 ```
 
-### Структура директорій (`src/` та `public/`)
+### Ключові підсистеми «Мур-Лате 2.0»
 
-```text
-KittyCaffe/
-├── AGENTS.md                           # Завжди активні правила для агентів
-├── docs/
-│   ├── ARCHITECTURE.md                 # Цей документ
-│   └── AUDITS.md                       # Журнал зовнішніх аудитів і тріажу
-├── .agents/
-│   └── skills/                         # Навички ролей (Architect, Executor, Audit, Visual QA)
-├── .github/workflows/ci.yml            # CI: lint + build + test
-├── tests/domain.test.mts               # Доменні модульні тести
-├── public/assets/                      # Прозорі акварельні PNG (bg-cafe, marzipan, 7 guests)
-└── src/
-    ├── App.tsx                         # Кореневий стан, обробники, життєвий цикл замовлень
-    ├── index.css                       # Тема, акварельні текстури, keyframes, landscape-правила
-    ├── types/game.ts                   # Усі TypeScript-типи та схема збереження
-    ├── config/assets.ts                # Маніфест шляхів до локальних ілюстрацій
-    ├── data/
-    │   ├── recipes.ts                  # Інгредієнти, рецепти, валідація (порядок не важливий)
-    │   ├── guests.ts                   # Профілі 6 гостей + Котик-мандрівник, генератор замовлень
-    │   ├── shop.ts                     # Каталоги гардероба, декору й відкривних рецептів
-    │   ├── stickers.ts                 # 7 базових + 5 рідкісних золотих стікерів, побажання
-    │   └── weather.ts                  # Конфіг погоди (сонячно / дощ / сніг)
-    ├── services/
-    │   ├── storage.ts                  # Завантаження, міграція, санітизація й запис localStorage
-    │   └── sound.ts                    # Синтез SFX і циклу музичної скриньки (Web Audio API)
-    └── components/
-        ├── common/AssetIllustration.tsx # Відображення PNG із безшовним SVG-fallback
-        ├── cafe/                       # TopBar, CafeHallScene, GuestCard, MarzipanHelper, ServingTray, WindowWeatherOverlay
-        ├── stations/                   # StationTabs, HotDrinksStation, ColdDrinksStation, PastryStation
-        ├── modals/                     # RecipeBookModal, LatteArtModal, TakeawayCupModal, SecretDrinkModal, ShopModal, FriendshipAlbumModal
-        └── svg/                        # DrinkVisualSvg, PastryVisualSvg, TakeawayCupSvg, MarzipanAccessoriesSvg, CafeDecorAndSouvenirsSvg, UiIconsSvg та ін.
-```
+- **Живий Марципан і «Куточок Марципана»**:
+  - 5 ілюстрованих поз (`sleeping`, `awake`, `wave`, `happy`, `oops`) із єдиним вирівнюванням по вушках (`640×560`, `aspect-[8/7]`) та позо-залежними якорями `POSE_ANCHORS` у `MarzipanAccessoriesSvg.tsx`.
+  - Інтерактивний сонячний метелик на стійці (`+1 🐟`) і кімнатка-тамагочі (`MarzipanCareModal.tsx`) із 3 шкалами радості (`Ситість`, `Веселощі`, `Ніжність` → подарунок `+10 🐟`), годуванням із мисочки та 3 картинковими міні-іграми (`Клубочок`, `Промінчик`, `Щіточка`).
+- **Реалістична Літня Тераса та Садок із гліциніями**:
+  - Перемикач зони `cafeArea: 'hall' | 'terrace'` у `CafeHallScene.tsx` із реалістичною перголою з гліциніями (`bg-terrace.webp`), живим шаром погоди поверх тераси й автоматичним приховуванням кімнатного настінного декору надворі.
+  - «Затишний садок на підвіконні» (`WindowsillGardenModal.tsx`, `src/utils/garden.ts`) із реалістичним вікном у сад гліциній (`bg-garden.webp`), 4 теракотовими горщиками (`м’ята`, `суничка`, `ромашка`, `томати чері`) без в’янення та бонусом `+5 🐟` («Свіжий урожай»).
+- **Тактильна міні-пекарня з тістом**:
+  - У `PastryStation.tsx` для піци, печива й круасана додано тактильне розкатування тіста (кнопка `🪵 Розкачати` / тап по тарілочці) з анімованою дерев’яною качалкою, хмарками борошна `☁️✨`, відзнакою `✨ Пишне!` та Web Audio звуком `playDoughRoll()`.
+- **Майстерня «Створи свого друга»**:
+  - `CustomFriendModal.tsx` + `CustomFriendAvatarSvg.tsx` + `src/data/customFriend.ts` дозволяють дитині створити власного пухнастого гостя (вид, колір шерсті, очі, аксесуар, ім’я), який гарантовано завітає наступним гостем у кав’ярню (з 0% кофеїну для безпеки).
+- **Примірочна з дзеркалом і розширений Магазин**:
+  - `ShopModal.tsx` із голлівудським дзеркалом, перемикачем поз Марципана (`👀 Сидить`, `👋 Махає`, `😻 Радіє`), 9 аксесуарами гардероба та 6 декорами кав’ярні.
+- **Розумний рандом і багаті діалоги**:
+  - Shuffle-bag анти-повтор (`src/data/guests.ts`) виключає останніх гостей, напої й десерти, поєднуючись із ×5 розширеною базою живих українських реплік (`src/data/dialogues.ts`) і компліментів інтер’єру (`src/data/livingFriendship.ts`).
 
 ---
 
 ## 4. Архітектура стану та збереження
 
-### Постійний стан (`CafeSaveState`, `version: 3`)
-Зберігається під ключем `mur_late_save_v1` автоматично через `useEffect` у `App.tsx`:
-- **Прогрес**: `coins`, `servedCount`, `weather`, `muted`, `travelerVisits`.
-- **Дружба**: `friendship: Partial<Record<GuestId, number>>` (`>= 3` для постійного гостя відкриває статус «Найкращий друг», сувенір на поличці й постійні `+5 🐟` чайові).
-- **Творчі механіки**: `secretDrink: SecretDrinkRecipe | null`, `unlockedRareStickers: RareStickerId[]`.
-- **Магазин**: `ownedAccessories`, `equippedAccessories` (`head`, `eyes`, `neck`), `ownedDecor`, `enabledDecor`, `unlockedRecipes` (`matcha_latte`, `carrot_cake`), `musicBoxPlaying`.
-- **Гарантії `storage.ts`**: будь-які пошкоджені або застарілі (`v1`/`v2`) JSON-дані безпечно очищуються через allowlist-валідацію (`sanitizeStringArray`, `sanitizeEquipped`, `sanitizeSecretDrink`), не скидаючи сумісні поля.
-
-### Тимчасовий стан сесії
-- Активне замовлення (`order` + `orderRef` для StrictMode-безпеки), емоція й текст репліки (`emotion`, `speechText`), вміст таці (`trayDrink`, `trayPastry`), робочий стан 3 станцій, активні модальні вікна та короткочасні тости (`celebration`).
+### Постійний стан (`CafeSaveState`, `localStorage` ключ `mur_late_save_v1`)
+Автоматично зберігається через `useEffect` у `App.tsx`:
+- **Прогрес і налаштування**: `coins`, `servedCount`, `weather`, `cafeArea`, `muted`, `kidsMode`, `musicBoxPlaying`, `travelerVisits`.
+- **Дружба й історії**: `friendship`, `completedStories`, `mailboxReadIds`, `wallArtGallery`, `dayJournal`.
+- **Марципан і Магазин**: `marzipanMood` / `careProgress`, `ownedAccessories` (до 9), `equippedAccessories` (`head`, `eyes`, `neck`), `ownedDecor` (до 6), `enabledDecor`, `unlockedRecipes` (`matcha_latte`, `carrot_cake`).
+- **Садок і Власний друг**: `gardenState` (4 рослини + `harvestStock` + `totalHarvested`), `customFriend` (`species`, `furColor`, `eyeStyle`, `accessory`, `name`).
+- **Творчі механіки**: `secretDrink`, `unlockedRareStickers`.
+- **Гарантії `storage.ts`**: будь-які пошкоджені або застарілі (`v1`/`v2`/`v3`) JSON-дані безпечно мігруються та проходять allowlist-санітизацію без втрати монет, колекцій чи рецептів.
 
 ---
 
 ## 5. Ключові технічні інваріанти (не порушувати!)
 
 1. **StrictMode-безпечна генерація замовлень**:
-   - `generateOrder()` містить `Math.random()`. Його **заборонено** викликати всередині функціонального апдейтера `setOrder((prev) => ...)` разом із побічним `setSpeechText(...)`. Нове замовлення обчислюється один раз через `orderRef.current`, після чого оновлюються `order` і `speechText` синхронно.
-2. **Правило Кошеняти Пуха**:
-   - Пух ніколи не замовляє «Секретний напій дня», якщо там є `espresso`; якщо гравець усе ж подасть йому еспресо, валідатор повертає спеціальну реакцію (`isPuhCoffeeReject: true`).
+   - `generateOrder()` ніколи не викликається всередині функціонального апдейтера `setOrder((prev) => ...)` — переходи обчислюються один раз через ref-и, після чого синхронно комітяться `order` і `speechText`.
+2. **Безкофеїнове правило**:
+   - `Кошеня Пух`, `Марійка`, `Анютка`, `Сестрички` та `Власний друг` ніколи не замовляють еспресо (включаючи Секретний напій дня з еспресо); подача еспресо Пуху запускає м’яку реакцію `isPuhCoffeeReject`.
 3. **Незалежність від порядку інгредієнтів**:
-   - Валідація гарячих напоїв, коктейлів, мілкшейків і секретних напоїв порівнює мультимножини/множини інгредієнтів незалежно від порядку додавання.
+   - Валідація гарячих напоїв, коктейлів, мілкшейків і секретних напоїв не залежить від порядку додавання інгредієнтів.
 4. **Контракт верстки без накладань і обрізань**:
-   - Кореневий контейнер: `flex flex-col h-[100dvh] overflow-hidden` із `env(safe-area-inset-*)`.
-   - `TopBar` (`shrink-0`) завжди фізично **над** сценою кав’ярні й тримається в **1 рядок** від `390px` до `1920px`.
-   - На десктопі/ноутбуці (`lg:` ≥ 1024px): сцена `lg:flex-1 min-h-[240px]`, нижня робоча зона `lg:shrink-0 lg:h-[265px]`.
-   - На планшеті/телефоні (`< lg`): нижня зона еластична (`flex-1 min-h-0`), без `overflow-hidden` на картках коктейлів/блендера.
-   - Усередині всіх карток станцій: **заборонено `content-center` на сітках кнопок**; структура строго `flex flex-col gap-2 h-full` -> заголовок (`shrink-0 z-10`) + сітка (`flex-1 min-h-0`).
-   - Усі перевірки `getBoundingClientRect()` на `1366×720`, `1536×740`, `768×1024`, `390×844` повинні гарантувати `button.top >= header.bottom` і `element.bottom <= card.bottom - 4`.
+   - `TopBar` завжди фізично **над** сценою і тримається в **1 рядок** від `390px` до `1920px`.
+   - Усередині всіх карток станцій: **заборонено `content-center` на сітках кнопок**; структура строго `flex flex-col` -> заголовок (`shrink-0 z-10`) + сітка (`flex-1 min-h-0`).
+   - На `1366×720`, `1536×740`, `768×1024`, `390×844`: `0` горизонтального скролу, `button.top >= header.bottom`, `element.bottom <= card.bottom - 4`.
 5. **Точна прив’язка гардероба Марципана**:
-   - `cat-marzipan.png` має нативні пропорції `640×560` (`aspect-[8/7]`). Контейнер у `MarzipanHelper.tsx` та `ShopModal.tsx` зобов’язаний фіксувати `aspect-[8/7]` спільно для PNG та `<MarzipanAccessoriesOverlaySvg viewBox="0 0 640 560" />`, щоб аксесуари ніколи не з’їжджали.
-6. **Правило Fast Refresh (`oxlint`)**:
-   - Не експортувати константи/каталоги з `.tsx`-файлів компонентів (`react/only-export-components`) — тримати каталоги в `src/data/*.ts`.
+   - Усі 5 поз Марципана мають пропорції `640×560` (`aspect-[8/7]`) із вирівняними вушками; контейнер спільно тримає спрайт і `<MarzipanAccessoriesOverlaySvg viewBox="0 0 640 560" />`.
+6. **Безпека секретів та гігієна Fast Refresh**:
+   - API-ключі (`ELEVENLABS_API_KEY`) ніколи не комітяться в git (`KEY_LEAKS=0`).
+   - Жодних експортів не-компонентів із `.tsx`-файлів (`oxlint` `react/only-export-components`).
 
 ---
 
 ## 6. Мультиагентна модель оркестрації (Google Antigravity)
 
-```mermaid
-flowchart LR
-  User["Власник проєкту"] --> Arch["Оркестратор / Архітектор\n(Gemini 4 Neon xHigh або Gemini 4 Carbon)"]
-  Audit["Незалежний аудит\n(ChatGPT Sol 6.2)"] --> Arch
-  Arch -->|"/teamwork + share workspace\nчіткі контракти файлів"| Exec1["Виконавець A\n(Gemini 4 Carbon)\nЛогіка / Рефакторинг / Стан"]
-  Arch -->|"/teamwork + share workspace\nізольовані UI/тест-слайси"| Exec2["Виконавець B\n(Gemini 4 Hydrogen)\nUI / SVG / Тести / Доки"]
-  Exec1 --> Verify["Гейт перевірки\nlint + build + test + Browser QA"]
-  Exec2 --> Verify
-  Verify --> Arch
-  Arch --> Repo["GitHub: valviconsulting/KittyCaffe"]
-```
-
 | Роль | Рекомендована модель | Зона відповідальності |
 | :--- | :--- | :--- |
-| **Оркестратор / Архітектор** | `Gemini 4 Neon xHigh` або `Gemini 4 Carbon` | Системний дизайн, тріаж зовнішнього аудиту, декомпозиція задач на незалежні слайси, призначення файлів без конфліктів, інтеграційне рев’ю, фінальний приймальний гейт |
-| **Виконавець (Complex / Core)** | `Gemini 4 Carbon` | Рефакторинг стану, бізнес-логіка, міграції `storage.ts`, Web Audio, типізація, оптимізація бандлу |
-| **Виконавець (Scoped / UI / QA)** | `Gemini 4 Hydrogen` | Ізольовані UI-правки, компоненти, стилі, локалізація, написання тестів, оновлення документації |
-| **Незалежний аудитор** | `ChatGPT Sol 6.2` | Зовнішня незалежна оцінка коду, архітектури, доступності, продуктивності та безпеки (результати фіксуються в `docs/AUDITS.md`) |
-
----
-
-## 7. Відомий техборг і зони фокусу для зовнішнього аудиту
-
-Цей список чесно фіксує поточні архітектурні компроміси перед незалежним аудитом **ChatGPT Sol 6.2**:
-
-1. **Декомпозиція `src/App.tsx`** (~990 рядків): зараз `App.tsx` поєднує стан збереження, 3 станції, таймери та обробники подачі. Кандидат на виділення доменних хуків (`useCafeProgress`, `useOrderLifecycle`, `useHotStation`, `useColdStation`, `usePastryStation`) або `useReducer`.
-2. **Code-splitting production-бандлу**: `dist/assets/index-*.js` зараз ~`663 kB` (~`187 kB` gzip) через єдиний бандл із 6 модальними вікнами та `framer-motion`. Ліниве завантаження модалок (`React.lazy` + `Suspense`) і `manualChunks` у `vite.config.ts` суттєво зменшать початковий бандл.
-3. **Тестове покриття**: є доменні тести (`tests/domain.test.mts`), проте немає компонентних тестів (Vitest + React Testing Library) та автоматизованого Playwright E2E у CI.
-4. **Доступність (a11y)**: додавання focus-trap і повернення фокусу після закриття модалок, `aria-live="polite"` для реплік гостей і святкових банерів, повна навігація клавіатурою у `LatteArtModal` / `TakeawayCupModal`.
-5. **Оптимізація асетів**: `public/assets/*.png` можна додатково конвертувати у WebP з fallback для ще швидшого завантаження на мобільних мережах.
+| **Оркестратор / Архітектор** | `Gemini 4 Neon xHigh` або `Gemini 4 Carbon` | Системний дизайн, тріаж зовнішнього аудиту, декомпозиція задач, інтеграційне рев’ю, фінальний приймальний гейт |
+| **Виконавець (Complex / Core)** | `Gemini 4 Carbon` | Рефакторинг стану, бізнес-логіка, міграції `storage.ts`, Web Audio, типізація, PWA |
+| **Виконавець (Scoped / UI / QA)** | `Gemini 4 Hydrogen` | Ізольовані UI-правки, SVG, локалізація, тести, документація |
+| **Незалежний аудитор** | `ChatGPT Sol 6.2` | Зовнішня незалежна оцінка коду й архітектури (`docs/AUDITS.md`) |
