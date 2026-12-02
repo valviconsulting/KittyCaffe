@@ -86,9 +86,11 @@ import type {
   CafeDecorId,
   CafeLetter,
   CafeSaveState,
+  CustomFriendProfile,
   DayProgressState,
   DonutGlaze,
   ExpeditionDay2ChoiceId,
+  GardenPlantId,
   GuestEmotion,
   HotIngredientId,
   LivingFriendshipState,
@@ -144,6 +146,14 @@ import {
   recordSentFriendGift,
   recordSolvedMoodRiddle,
 } from './utils/livingFriendship';
+import {
+  FRESH_HARVEST_SERVE_BONUS,
+  countRipeGardenPlants,
+  createInitialGardenState,
+  harvestGardenPlant,
+  nurtureGardenOnServe,
+  waterGardenPlant,
+} from './utils/garden';
 import {
   MARZIPAN_IDLE_SLEEP_MS,
   MARZIPAN_SUNBEAM_COINS,
@@ -278,6 +288,16 @@ const StarlightStoryModal = lazy(() =>
 const TravelerExpeditionModal = lazy(() =>
   import('./components/modals/TravelerExpeditionModal').then((m) => ({
     default: m.TravelerExpeditionModal,
+  }))
+);
+const WindowsillGardenModal = lazy(() =>
+  import('./components/modals/WindowsillGardenModal').then((m) => ({
+    default: m.WindowsillGardenModal,
+  }))
+);
+const CustomFriendModal = lazy(() =>
+  import('./components/modals/CustomFriendModal').then((m) => ({
+    default: m.CustomFriendModal,
   }))
 );
 
@@ -477,6 +497,8 @@ export function App() {
     useState<TravelerRouteId | null>(null);
   const [isWallArtOpen, setIsWallArtOpen] = useState<boolean>(false);
   const [isMarzipanCareOpen, setIsMarzipanCareOpen] = useState<boolean>(false);
+  const [isGardenOpen, setIsGardenOpen] = useState<boolean>(false);
+  const [isCustomFriendOpen, setIsCustomFriendOpen] = useState<boolean>(false);
   const [isHowToPlayOpen, setIsHowToPlayOpen] = useState<boolean>(
     () => initialLoad.state.servedCount === 0 && !hasSeenIntroFlag()
   );
@@ -561,11 +583,15 @@ export function App() {
     saveState.livingFriendship
   );
   const kidsModeRef = useRef<boolean>(saveState.kidsMode);
+  const customFriendRef = useRef<CustomFriendProfile | null>(
+    saveState.customFriend
+  );
   const varietyMemoryRef = useRef<OrderVarietyMemory>(
     recordOrderInVarietyMemory(createEmptyVarietyMemory(), order, speechText)
   );
   const forceNextSecretRef = useRef<boolean>(false);
   const forceNextRecipeRef = useRef<UnlockableRecipeId | null>(null);
+  const forceNextCustomFriendRef = useRef<boolean>(false);
   const isFirstSaveEffectRef = useRef<boolean>(true);
 
   useEffect(() => {
@@ -583,6 +609,7 @@ export function App() {
     travelerExpeditionRef.current = saveState.travelerExpedition;
     livingFriendshipRef.current = saveState.livingFriendship;
     kidsModeRef.current = saveState.kidsMode;
+    customFriendRef.current = saveState.customFriend;
   }, [
     saveState.weather,
     saveState.secretDrink,
@@ -594,6 +621,7 @@ export function App() {
     saveState.travelerExpedition,
     saveState.livingFriendship,
     saveState.kidsMode,
+    saveState.customFriend,
   ]);
 
   // Persist saveState cleanly whenever progress changes (never clobbering unreadable saves on mount!)
@@ -724,6 +752,8 @@ export function App() {
     expeditionModalMode !== null ||
     isWallArtOpen ||
     isMarzipanCareOpen ||
+    isGardenOpen ||
+    isCustomFriendOpen ||
     Boolean(pendingTakeawayDrink);
 
   // Advance to next guest OR settle the Evening Memory Diary when all 5 guests of the day are served
@@ -791,6 +821,8 @@ export function App() {
     forceNextSecretRef.current = false;
     const forceRecipe = forceNextRecipeRef.current;
     forceNextRecipeRef.current = null;
+    const forceCustom =
+      forceNextCustomFriendRef.current && Boolean(customFriendRef.current?.enabled);
 
     const next = generateOrder(
       prevOrder.id + 1,
@@ -828,8 +860,13 @@ export function App() {
           travelerExpeditionRef.current
         ),
         livingFriendship: livingFriendshipRef.current,
+        customFriend: customFriendRef.current,
+        forceCustomFriend: forceCustom,
       }
     );
+    if (next.guestId === 'custom_friend') {
+      forceNextCustomFriendRef.current = false;
+    }
     orderRef.current = next;
     servedOrderIdRef.current = null;
     const nextGreeting = buildOrderGreeting(
@@ -844,6 +881,7 @@ export function App() {
         expeditionDay2Choice: travelerExpeditionRef.current.day2Choice,
         expeditionTravelWish: travelerExpeditionRef.current.travelWishText,
         recentLines: varietyMemoryRef.current.recentDialogueLines,
+        customFriendName: customFriendRef.current?.name ?? null,
       }
     );
     varietyMemoryRef.current = recordOrderInVarietyMemory(
@@ -1136,6 +1174,101 @@ export function App() {
       };
     });
     return previewJoy.giftBoxTriggered;
+  };
+
+  // --- Wave 4 (Stage 5+): Summer Terrace, Windowsill Garden & Create-Your-Own-Friend ---
+  const handleToggleCafeArea = () => {
+    sound.playPop();
+    canAutoSaveRef.current = true;
+    setSaveState((prev) => ({
+      ...prev,
+      cafeArea: prev.cafeArea === 'terrace' ? 'hall' : 'terrace',
+    }));
+  };
+
+  const handleWaterGardenPlant = (
+    plantId: GardenPlantId
+  ): { grew: boolean; nowRipe: boolean } => {
+    const preview = waterGardenPlant(saveState.windowsillGarden, plantId);
+    if (!preview.grew) return { grew: false, nowRipe: preview.nowRipe };
+    canAutoSaveRef.current = true;
+    setSaveState((prev) => ({
+      ...prev,
+      windowsillGarden: waterGardenPlant(prev.windowsillGarden, plantId).nextState,
+    }));
+    return { grew: preview.grew, nowRipe: preview.nowRipe };
+  };
+
+  const handleHarvestGardenPlant = (
+    plantId: GardenPlantId
+  ): { harvested: boolean; coinsEarned: number } => {
+    const preview = harvestGardenPlant(saveState.windowsillGarden, plantId);
+    if (!preview.harvested) return { harvested: false, coinsEarned: 0 };
+    canAutoSaveRef.current = true;
+    setSaveState((prev) => {
+      const res = harvestGardenPlant(prev.windowsillGarden, plantId);
+      if (!res.harvested) return prev;
+      return {
+        ...prev,
+        coins: prev.coins + res.coinsEarned,
+        windowsillGarden: res.nextState,
+      };
+    });
+    return { harvested: true, coinsEarned: preview.coinsEarned };
+  };
+
+  const handleSaveCustomFriend = (profile: CustomFriendProfile) => {
+    canAutoSaveRef.current = true;
+    customFriendRef.current = profile;
+    forceNextCustomFriendRef.current = true;
+    setSaveState((prev) => ({
+      ...prev,
+      customFriend: profile,
+    }));
+    setIsCustomFriendOpen(false);
+    setIsFriendshipAlbumOpen(false);
+    showCelebration({
+      icon: '🎨',
+      title: `Знайомся: ${profile.name} уже йде в «Мур-Лате»!`,
+      subtitle: 'Твій створений друг завітає за своїм улюбленим частуванням! 💖',
+      tone: 'friend',
+    });
+
+    // If waiting on a normal non-story guest, invite the brand-new custom friend right away!
+    const cur = orderRef.current;
+    const isStoryOrder = Boolean(
+      cur.birthdayStoryRole ||
+        cur.mysteryRole ||
+        cur.starlightRole ||
+        cur.expeditionRole ||
+        cur.friendGiftRole ||
+        cur.isMoodRiddle
+    );
+    if (
+      emotion === 'waiting' &&
+      !isStoryOrder &&
+      saveState.dayProgress.phase === 'open' &&
+      !isDayTargetReached(saveState.dayProgress)
+    ) {
+      forceNextCustomFriendRef.current = false;
+      const customOrder = generateOrder(cur.id + 1, weatherRef.current, undefined, {
+        customFriend: profile,
+        forceCustomFriend: true,
+        unlockedRecipes: unlockedRecipesRef.current,
+      });
+      const greeting = buildOrderGreeting(
+        customOrder,
+        getOrderDrinkName(customOrder),
+        weatherRef.current,
+        { customFriendName: profile.name }
+      );
+      orderRef.current = customOrder;
+      servedOrderIdRef.current = null;
+      setOrder(customOrder);
+      setMarzipanWavingOrderId(customOrder.id);
+      setSpeechText(greeting);
+      sound.playGuestBell();
+    }
   };
 
   const handleSaveSecretDrink = (recipe: SecretDrinkRecipe) => {
@@ -1689,6 +1822,7 @@ export function App() {
     lunaStarlightRef.current = imported.lunaStarlight;
     travelerExpeditionRef.current = imported.travelerExpedition;
     livingFriendshipRef.current = imported.livingFriendship;
+    customFriendRef.current = imported.customFriend;
     setSaveState(imported);
     saveCafeProgress(imported);
 
@@ -1764,6 +1898,9 @@ export function App() {
       readLetterIds: [],
       wallArt: { ...DEFAULT_WALL_ART },
       marzipanCare: { ...DEFAULT_MARZIPAN_CARE },
+      cafeArea: 'hall',
+      windowsillGarden: createInitialGardenState(),
+      customFriend: null,
     });
   };
 
@@ -2607,11 +2744,22 @@ export function App() {
       } else if (order.isMoodRiddle) {
         prevLiving = recordSolvedMoodRiddle(prevLiving);
       }
+      const hasFreshCharge = prev.windowsillGarden.freshHarvestCharges > 0;
+      let nextGarden = hasFreshCharge
+        ? {
+            ...prev.windowsillGarden,
+            freshHarvestCharges: prev.windowsillGarden.freshHarvestCharges - 1,
+          }
+        : prev.windowsillGarden;
+      if ((prev.servedCount + 1) % 2 === 0) {
+        nextGarden = nurtureGardenOnServe(nextGarden);
+      }
       return {
         ...prev,
         coins:
           prev.coins +
           reward +
+          (hasFreshCharge ? FRESH_HARVEST_SERVE_BONUS : 0) +
           (nextMysteryRes?.finaleBonusCoins ?? 0) +
           (nextStarlightRes?.finaleBonusCoins ?? 0) +
           (nextExpeditionRes?.finaleBonusCoins ?? 0),
@@ -2635,6 +2783,7 @@ export function App() {
           ? nextExpeditionRes.nextStory
           : prev.travelerExpedition,
         livingFriendship: prevLiving,
+        windowsillGarden: nextGarden,
       };
     });
 
@@ -2764,6 +2913,7 @@ export function App() {
     order.guestId !== 'mariyka' &&
     order.guestId !== 'anyutka' &&
     order.guestId !== 'sisters' &&
+    order.guestId !== 'custom_friend' &&
     !order.isHonoraryGuest &&
     !order.birthdayStoryRole &&
     !order.mysteryRole &&
@@ -2978,6 +3128,10 @@ export function App() {
               saveState.recipeMystery.status !== 'active'
             }
             wallArt={saveState.wallArt}
+            cafeArea={saveState.cafeArea}
+            gardenRipeCount={countRipeGardenPlants(saveState.windowsillGarden)}
+            freshHarvestCharges={saveState.windowsillGarden.freshHarvestCharges}
+            customFriend={saveState.customFriend}
             guidedHint={activeGuidedHint}
             hintsActive={hintsActive}
             kidsMode={saveState.kidsMode}
@@ -2988,6 +3142,11 @@ export function App() {
             whippedCream={whippedCream}
             selectedPastry={selectedPastry}
             onToggleKidsMode={handleToggleKidsMode}
+            onToggleCafeArea={handleToggleCafeArea}
+            onOpenGarden={() => {
+              sound.playPop();
+              setIsGardenOpen(true);
+            }}
             onReplayVoice={handleReplayVoice}
             onSpeakGuidedHint={handleSpeakGuidedHint}
             onSpeakClip={handleSpeakClip}
@@ -3259,6 +3418,12 @@ export function App() {
                 unlockedRareStickers={saveState.unlockedRareStickers}
                 travelerVisits={saveState.travelerVisits}
                 livingFriendship={saveState.livingFriendship}
+                customFriend={saveState.customFriend}
+                onOpenCustomFriend={() => {
+                  sound.playPop();
+                  setIsFriendshipAlbumOpen(false);
+                  setIsCustomFriendOpen(true);
+                }}
                 onClose={() => {
                   sound.playPop();
                   setIsFriendshipAlbumOpen(false);
@@ -3446,6 +3611,31 @@ export function App() {
                 onClose={() => {
                   sound.playPop();
                   setIsMarzipanCareOpen(false);
+                }}
+              />
+            )}
+
+            {isGardenOpen && (
+              <WindowsillGardenModal
+                isOpen={isGardenOpen}
+                garden={saveState.windowsillGarden}
+                onWaterPlant={handleWaterGardenPlant}
+                onHarvestPlant={handleHarvestGardenPlant}
+                onClose={() => {
+                  sound.playPop();
+                  setIsGardenOpen(false);
+                }}
+              />
+            )}
+
+            {isCustomFriendOpen && (
+              <CustomFriendModal
+                isOpen={isCustomFriendOpen}
+                existingFriend={saveState.customFriend}
+                onSave={handleSaveCustomFriend}
+                onClose={() => {
+                  sound.playPop();
+                  setIsCustomFriendOpen(false);
                 }}
               />
             )}

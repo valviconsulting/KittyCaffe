@@ -160,7 +160,55 @@ export type RegularGuestId =
 
 export type HonoraryGuestId = 'mariyka' | 'anyutka' | 'sisters';
 
-export type GuestId = RegularGuestId | HonoraryGuestId | 'mandrivnyk';
+export type GuestId =
+  | RegularGuestId
+  | HonoraryGuestId
+  | 'mandrivnyk'
+  | 'custom_friend';
+
+export type CafeAreaMode = 'hall' | 'terrace';
+
+export type GardenPlantId =
+  | 'mint'
+  | 'strawberry'
+  | 'chamomile'
+  | 'cherry_tomato';
+
+export type GardenGrowthStage = 0 | 1 | 2 | 3;
+
+export interface WindowsillGardenState {
+  slots: Record<GardenPlantId, GardenGrowthStage>;
+  harvestCount: number;
+  /** Ready-to-use «🌿 Свіжий урожай» bonus charges (+5 fish automatically on next served order!) */
+  freshHarvestCharges: number;
+}
+
+export type CustomFriendSpecies =
+  | 'bunny'
+  | 'kitty'
+  | 'puppy'
+  | 'bear'
+  | 'fox'
+  | 'panda';
+
+export type CustomFriendAccessory =
+  | 'none'
+  | 'bow'
+  | 'hat'
+  | 'glasses'
+  | 'scarf'
+  | 'crown';
+
+export interface CustomFriendProfile {
+  enabled: boolean;
+  name: string;
+  species: CustomFriendSpecies;
+  furColor: string;
+  earAccentColor: string;
+  accessory: CustomFriendAccessory;
+  favoriteDrinkId: DrinkRecipeId;
+  favoritePastryId: PastryRecipeId;
+}
 
 export type GuestEmotion = 'waiting' | 'happy' | 'surprised' | 'no_coffee';
 
@@ -533,4 +581,8 @@ export interface CafeSaveState {
   readLetterIds: string[];
   wallArt: WallArtState;
   marzipanCare: MarzipanCareState;
+  /** Wave 4 (Stage 5+): Summer Terrace toggle, Cozy Windowsill Garden & Create-Your-Own-Friend */
+  cafeArea: CafeAreaMode;
+  windowsillGarden: WindowsillGardenState;
+  customFriend: CustomFriendProfile | null;
 }

@@ -37,5 +37,6 @@ export const CAFE_ASSETS = {
     anyutka: './assets/guest-anyutka.png',
     sisters: './assets/guest-sisters.png',
     mandrivnyk: './assets/guest-mandrivnyk.png',
+    custom_friend: '',
   } satisfies Record<GuestId, string>,
 } as const;

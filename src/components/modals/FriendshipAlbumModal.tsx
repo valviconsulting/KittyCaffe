@@ -13,12 +13,14 @@ import {
 } from '../../data/livingFriendship';
 import { RARE_STICKER_CATALOG } from '../../data/stickers';
 import type {
+  CustomFriendProfile,
   GuestId,
   LivingFriendshipState,
   RareStickerId,
 } from '../../types/game';
 import { AssetIllustration } from '../common/AssetIllustration';
 import { SouvenirSvg } from '../svg/CafeDecorAndSouvenirsSvg';
+import { CustomFriendAvatarSvg } from '../svg/CustomFriendAvatarSvg';
 import { GuestCharacterSvg } from '../svg/GuestCharacterSvg';
 import { StickerIconSvg } from '../svg/TakeawayCupSvg';
 
@@ -28,6 +30,8 @@ interface FriendshipAlbumModalProps {
   unlockedRareStickers: RareStickerId[];
   travelerVisits: number;
   livingFriendship?: LivingFriendshipState;
+  customFriend?: CustomFriendProfile | null;
+  onOpenCustomFriend?: () => void;
   onClose: () => void;
 }
 
@@ -37,6 +41,8 @@ export const FriendshipAlbumModal: React.FC<FriendshipAlbumModalProps> = ({
   unlockedRareStickers,
   travelerVisits,
   livingFriendship,
+  customFriend = null,
+  onOpenCustomFriend,
   onClose,
 }) => {
   return (
@@ -47,6 +53,8 @@ export const FriendshipAlbumModal: React.FC<FriendshipAlbumModalProps> = ({
           unlockedRareStickers={unlockedRareStickers}
           travelerVisits={travelerVisits}
           livingFriendship={livingFriendship}
+          customFriend={customFriend}
+          onOpenCustomFriend={onOpenCustomFriend}
           onClose={onClose}
         />
       )}
@@ -59,12 +67,16 @@ const FriendshipAlbumInner: React.FC<{
   unlockedRareStickers: RareStickerId[];
   travelerVisits: number;
   livingFriendship?: LivingFriendshipState;
+  customFriend: CustomFriendProfile | null;
+  onOpenCustomFriend?: () => void;
   onClose: () => void;
 }> = ({
   friendship,
   unlockedRareStickers,
   travelerVisits,
   livingFriendship,
+  customFriend,
+  onOpenCustomFriend,
   onClose,
 }) => {
   useEffect(() => {
@@ -132,6 +144,48 @@ const FriendshipAlbumInner: React.FC<{
 
         {/* Polaroid Album Pages */}
         <div className="cozy-scroll flex-1 overflow-y-auto p-3.5 sm:p-5">
+          {/* Wave 4 Workshop Banner: Create or Edit Your Own Custom Friend! */}
+          {onOpenCustomFriend && (
+            <div
+              data-custom-friend-banner="true"
+              className="mb-4 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-3xl border-2 border-[#D48EA9] bg-gradient-to-r from-[#FDF0F5] via-[#FFF7E8] to-[#EEF8F2] p-3.5 shadow-sm"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-[#E2B2C5] bg-[#FFFDF9] p-1">
+                  {customFriend?.enabled ? (
+                    <CustomFriendAvatarSvg
+                      profile={customFriend}
+                      emotion="happy"
+                      className="h-full w-full"
+                    />
+                  ) : (
+                    <span className="text-3xl" aria-hidden="true">🎨</span>
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-handwriting text-2xl leading-none font-bold text-[#6A2B46]">
+                    {customFriend?.enabled
+                      ? `🎨 Твій друг: ${customFriend.name}!`
+                      : '🎨 Майстерня: Створи свого друга!'}
+                  </h3>
+                  <p className="mt-1 text-[11px] font-semibold text-[#7C5343]">
+                    {customFriend?.enabled
+                      ? `Завітав у «Мур-Лате» разів: ${friendship.custom_friend ?? 0}. Можеш змінити колір, прикрасу або улюблений смаколик!`
+                      : 'Придумай власне пухнасте звірятко, обери колір, прикрасу й ім’я — і воно реально приходитиме в кав’ярню!'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                data-open-custom-friend-workshop="true"
+                onClick={onOpenCustomFriend}
+                className="min-h-[38px] shrink-0 rounded-2xl border-2 border-[#B85E82] border-b-[4px] bg-gradient-to-b from-[#FCE0EB] to-[#F2B8CE] px-4 py-1.5 text-xs font-extrabold text-[#6E1C3D] shadow-xs hover:brightness-103 active:translate-y-[1px]"
+              >
+                {customFriend?.enabled ? '✏️ Змінити друга' : '✨ Створити друга!'}
+              </button>
+            </div>
+          )}
+
           {/* Honorary VIP Family Section: Café Owner Anyutka, Little Sister Mariyka & Sisters Together */}
           <div
             data-honorary-guests-section="true"

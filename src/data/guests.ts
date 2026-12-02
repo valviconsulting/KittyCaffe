@@ -34,6 +34,7 @@ import {
 } from './travelerExpedition.ts';
 import type {
   BirthdayThemeId,
+  CustomFriendProfile,
   DrinkRecipeId,
   ExpeditionDay2ChoiceId,
   ExpeditionStoryRole,
@@ -600,6 +601,28 @@ export const GUESTS: Record<GuestId, GuestProfile> = {
     souvenirEmoji: '🌰',
     isTraveler: true,
   },
+  custom_friend: {
+    id: 'custom_friend',
+    name: 'Твій друг',
+    subtitle: 'Власноруч створений гість «Мур-Лате» 🎨',
+    accentBg: '#FDF0F6',
+    accentBorder: '#DC95B2',
+    greetings: [
+      'Привітик! Я прибіг до тебе в гості — приготуй, будь ласка, мій улюблений смаколик! 💖',
+    ],
+    weatherGreetings: {
+      sunny: 'Який сонячний день! Я прибіг саме до тебе в «Мур-Лате»!',
+      rainy: 'Дощик мені не завада — так хотілося завітати до тебе в гості!',
+      snowy: 'Крізь пухнастий сніжок я прибіг грітися в твоїй чудовій кав’ярні!',
+    },
+    praises: ['Ура!! Це просто найсмачніше у світі! Обіймаю тебе! 💖'],
+    favoriteDrinks: ['cocoa_marshmallow', 'strawberry_milkshake'],
+    favoritePastries: ['donut_pink_sprinkles', 'waffle_berry'],
+    secretFact: 'Цього чарівного друга ти придумала сама у Майстерні «Мур-Лате»!',
+    favoriteComboLabel: 'Улюблений дует твого друга',
+    souvenirName: 'Зірочка дружби',
+    souvenirEmoji: '🌟',
+  },
 };
 
 export const REGULAR_GUEST_IDS: RegularGuestId[] = [
@@ -625,6 +648,7 @@ const NO_CAFFEINE_GUESTS = new Set<GuestId>([
   'mariyka',
   'anyutka',
   'sisters',
+  'custom_friend',
 ]);
 
 const MATCHA_LOVING_GUESTS: RegularGuestId[] = [
@@ -656,7 +680,8 @@ export function isBestFriend(
     guestId === 'mandrivnyk' ||
     guestId === 'mariyka' ||
     guestId === 'anyutka' ||
-    guestId === 'sisters'
+    guestId === 'sisters' ||
+    guestId === 'custom_friend'
   ) {
     return false;
   }
@@ -748,6 +773,8 @@ export interface GenerateOrderOptions {
   starlightCocktailUnlocked?: boolean;
   travelerMochaUnlocked?: boolean;
   livingFriendship?: LivingFriendshipState | null;
+  customFriend?: CustomFriendProfile | null;
+  forceCustomFriend?: boolean;
 }
 
 /**
@@ -783,6 +810,8 @@ export function generateOrder(
     starlightCocktailUnlocked = false,
     travelerMochaUnlocked = false,
     livingFriendship = null,
+    customFriend = null,
+    forceCustomFriend = false,
   } = options;
 
   const hasMatcha = unlockedRecipes.includes('matcha_latte');
@@ -1034,6 +1063,24 @@ export function generateOrder(
     };
   }
 
+  // 2b. Wave 4 Forced Custom Friend: when player invites their created friend, they arrive immediately next!
+  if (customFriend?.enabled && forceCustomFriend) {
+    const cfDrink = customFriend.favoriteDrinkId;
+    const cfPastry = customFriend.favoritePastryId;
+    const cfLatteArt =
+      LATTE_ART_ELIGIBLE_DRINKS.has(cfDrink) && Math.random() < 0.45;
+    return {
+      id: orderNumber,
+      guestId: 'custom_friend',
+      drinkId: cfDrink,
+      pastryId: cfPastry,
+      isCombo: true,
+      weatherAtArrival: weather,
+      serviceMode: 'dine-in',
+      wantsLatteArt: cfLatteArt,
+    };
+  }
+
   // 3. Special Traveler Cat «Котик-мандрівник» (~every 6 guests: #8, #14, #20, #26... or forced)
   const isScheduledTraveler =
     orderNumber >= 8 && (orderNumber - 2) % 6 === 0 && previousGuestId !== 'mandrivnyk';
@@ -1256,6 +1303,40 @@ export function generateOrder(
     };
   }
 
+  // 3d. Wave 4 Custom Created Friend visits (~16% chance when enabled, OR immediately when forced right after creation!)
+  if (
+    customFriend?.enabled &&
+    (forceCustomFriend ||
+      (orderNumber >= 3 &&
+        previousGuestId !== 'custom_friend' &&
+        Math.random() < 0.16))
+  ) {
+    const cfCombo = forceCustomFriend || Math.random() < 0.65;
+    const cfDrink =
+      forceCustomFriend || Math.random() < 0.55
+        ? customFriend.favoriteDrinkId
+        : pickVariedDrink('custom_friend');
+    const cfPastry = cfCombo
+      ? forceCustomFriend || Math.random() < 0.55
+        ? customFriend.favoritePastryId
+        : pickVariedPastry('custom_friend')
+      : undefined;
+    const cfLatteArt =
+      serviceMode === 'dine-in' &&
+      LATTE_ART_ELIGIBLE_DRINKS.has(cfDrink) &&
+      Math.random() < 0.45;
+    return {
+      id: orderNumber,
+      guestId: 'custom_friend',
+      drinkId: cfDrink,
+      pastryId: cfPastry,
+      isCombo: cfCombo,
+      weatherAtArrival: weather,
+      serviceMode: forceCustomFriend ? 'dine-in' : serviceMode,
+      wantsLatteArt: cfLatteArt,
+    };
+  }
+
   // Orders 3+: Rich true random menu variety across all 9 animal friends, 23 drinks & 18 pastries/pizzas!
   const isCombo = orderNumber % 2 === 1 || Math.random() < 0.25;
 
@@ -1334,9 +1415,26 @@ export function buildOrderGreeting(
     expeditionDay2Choice?: ExpeditionDay2ChoiceId | null;
     expeditionTravelWish?: string | null;
     recentLines?: readonly string[];
+    customFriendName?: string | null;
   }
 ): string {
   const recentLines = mysteryContext?.recentLines;
+  // Wave 4 Custom Friend personalized greeting using their chosen name!
+  if (order.guestId === 'custom_friend' && mysteryContext?.customFriendName) {
+    const friendName = mysteryContext.customFriendName;
+    const pastryName = order.pastryId ? PASTRY_RECIPES[order.pastryId].name : null;
+    const customPool = pastryName
+      ? [
+          `Привітик! Це я, ${friendName}! Приготуєш мені «${drinkName}» та «${pastryName}», будь ласка? 💖`,
+          `Ура, я вже в «Мур-Лате»! Я — ${friendName}, і сьогодні мрію про «${drinkName}» та «${pastryName}»! ✨`,
+          `Мур-привіт! ${friendName} завітав у гості за улюбленим дуетом: «${drinkName}» і «${pastryName}»! 🐾`,
+        ]
+      : [
+          `Привітик! Це я, ${friendName}! Зроби мені, будь ласка, «${drinkName}»! 💖`,
+          `Ура! ${friendName} прибіг у «Мур-Лате» — приготуєш для мене «${drinkName}»? ✨`,
+        ];
+    return pickVariedLine(customPool, recentLines, order.id);
+  }
   // Chapter 4: Traveler's Roads scripted dialogues
   if (order.expeditionRole && order.expeditionRoute) {
     return getExpeditionGreeting(

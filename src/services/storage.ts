@@ -1,3 +1,13 @@
+import {
+  VALID_CUSTOM_ACCESSORIES,
+  VALID_CUSTOM_DRINK_IDS,
+  VALID_CUSTOM_PASTRY_IDS,
+  VALID_CUSTOM_SPECIES,
+} from '../data/customFriend.ts';
+import {
+  GARDEN_PLANT_ORDER,
+  createInitialGardenState,
+} from '../utils/garden.ts';
 import { BIRTHDAY_THEME_ORDER } from '../data/birthdayStory.ts';
 import {
   DAY_GUEST_TARGET,
@@ -28,15 +38,21 @@ import type {
   BirthdayStoryStatus,
   BirthdayThemeId,
   BlenderIngredientId,
+  CafeAreaMode,
   CafeDecorId,
   CafeSaveState,
+  CustomFriendAccessory,
+  CustomFriendProfile,
+  CustomFriendSpecies,
   DayMemoryEntry,
   DayPhase,
   DayProgressState,
   DayThemeId,
+  DrinkRecipeId,
   ExpeditionDay2ChoiceId,
   ExpeditionStoryStatus,
   FriendshipMomentId,
+  GardenGrowthStage,
   GuestId,
   HotIngredientId,
   LivingFriendshipState,
@@ -49,6 +65,7 @@ import type {
   MarzipanNeckAccessoryId,
   MysteryDay1ChoiceId,
   MysteryDay2ChoiceId,
+  PastryRecipeId,
   PendingFriendGift,
   PuhBirthdayStoryState,
   RareStickerId,
@@ -66,6 +83,7 @@ import type {
   WallArtState,
   WallFrameStyle,
   WeatherType,
+  WindowsillGardenState,
 } from '../types/game';
 import { createInitialBirthdayStoryState } from '../utils/birthdayStory.ts';
 import { createFreshDayProgress } from '../utils/dayDirector.ts';
@@ -122,6 +140,7 @@ const VALID_GUEST_IDS: GuestId[] = [
   'anyutka',
   'sisters',
   'mandrivnyk',
+  'custom_friend',
 ];
 const VALID_DAY_PHASES: DayPhase[] = ['morning', 'open', 'evening'];
 const VALID_HOT_INGREDIENTS: HotIngredientId[] = [
@@ -241,6 +260,9 @@ export const DEFAULT_SAVE_STATE: CafeSaveState = {
   readLetterIds: [],
   wallArt: { ...DEFAULT_WALL_ART },
   marzipanCare: { ...DEFAULT_MARZIPAN_CARE },
+  cafeArea: 'hall',
+  windowsillGarden: createInitialGardenState(),
+  customFriend: null,
 };
 
 export type LoadSaveStatus =
@@ -710,6 +732,78 @@ export function sanitizeWallArt(raw: unknown): WallArtState {
   };
 }
 
+function sanitizeWindowsillGarden(raw: unknown): WindowsillGardenState {
+  const initial = createInitialGardenState();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return initial;
+  }
+  const c = raw as Partial<WindowsillGardenState>;
+  const safeNum = (v: unknown) =>
+    typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
+
+  const slots = { ...initial.slots };
+  if (c.slots && typeof c.slots === 'object' && !Array.isArray(c.slots)) {
+    const rawSlots = c.slots as Record<string, unknown>;
+    for (const id of GARDEN_PLANT_ORDER) {
+      const val = rawSlots[id];
+      if (val === 0 || val === 1 || val === 2 || val === 3) {
+        slots[id] = val as GardenGrowthStage;
+      }
+    }
+  }
+
+  return {
+    slots,
+    harvestCount: safeNum(c.harvestCount),
+    freshHarvestCharges: Math.min(9, safeNum(c.freshHarvestCharges)),
+  };
+}
+
+function sanitizeCustomFriend(raw: unknown): CustomFriendProfile | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return null;
+  }
+  const c = raw as Partial<CustomFriendProfile>;
+  const name =
+    typeof c.name === 'string' && c.name.trim()
+      ? c.name.trim().slice(0, 22)
+      : 'Зефірка';
+  const species: CustomFriendSpecies =
+    c.species && VALID_CUSTOM_SPECIES.includes(c.species) ? c.species : 'bunny';
+  const accessory: CustomFriendAccessory =
+    c.accessory && VALID_CUSTOM_ACCESSORIES.includes(c.accessory)
+      ? c.accessory
+      : 'bow';
+  const furColor =
+    typeof c.furColor === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(c.furColor)
+      ? c.furColor
+      : '#F3B47E';
+  const earAccentColor =
+    typeof c.earAccentColor === 'string' &&
+    /^#[0-9a-fA-F]{3,8}$/.test(c.earAccentColor)
+      ? c.earAccentColor
+      : '#F8D4DC';
+  const favoriteDrinkId: DrinkRecipeId =
+    c.favoriteDrinkId && VALID_CUSTOM_DRINK_IDS.includes(c.favoriteDrinkId)
+      ? c.favoriteDrinkId
+      : 'cocoa_marshmallow';
+  const favoritePastryId: PastryRecipeId =
+    c.favoritePastryId && VALID_CUSTOM_PASTRY_IDS.includes(c.favoritePastryId)
+      ? c.favoritePastryId
+      : 'donut_pink_sprinkles';
+
+  return {
+    enabled: typeof c.enabled === 'boolean' ? c.enabled : true,
+    name,
+    species,
+    furColor,
+    earAccentColor,
+    accessory,
+    favoriteDrinkId,
+    favoritePastryId,
+  };
+}
+
 function sanitizeMarzipanCare(raw: unknown): MarzipanCareState {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return { ...DEFAULT_MARZIPAN_CARE };
@@ -910,6 +1004,10 @@ export function parseAndSanitizeSave(rawObj: unknown): ParseSaveResult {
   const readLetterIds = sanitizeReadLetterIds(parsed.readLetterIds);
   const wallArt = sanitizeWallArt(parsed.wallArt);
   const marzipanCare = sanitizeMarzipanCare(parsed.marzipanCare);
+  const cafeArea: CafeAreaMode =
+    parsed.cafeArea === 'terrace' ? 'terrace' : 'hall';
+  const windowsillGarden = sanitizeWindowsillGarden(parsed.windowsillGarden);
+  const customFriend = sanitizeCustomFriend(parsed.customFriend);
 
   return {
     ok: true,
@@ -942,6 +1040,9 @@ export function parseAndSanitizeSave(rawObj: unknown): ParseSaveResult {
       readLetterIds,
       wallArt,
       marzipanCare,
+      cafeArea,
+      windowsillGarden,
+      customFriend,
     },
   };
 }

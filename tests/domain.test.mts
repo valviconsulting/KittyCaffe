@@ -97,6 +97,15 @@ import {
   resolveCafeLightingMood,
 } from '../src/utils/atmosphere.ts';
 import {
+  GARDEN_HARVEST_COINS,
+  countRipeGardenPlants,
+  createInitialGardenState,
+  harvestGardenPlant,
+  nurtureGardenOnServe,
+  waterGardenPlant,
+} from '../src/utils/garden.ts';
+import { DEFAULT_CUSTOM_FRIEND_DRAFT } from '../src/data/customFriend.ts';
+import {
   MARZIPAN_GIFT_BOX_COINS,
   MARZIPAN_JOY_MAX,
   advanceMarzipanJoy,
@@ -2083,6 +2092,68 @@ if (wave3SaveRoundTrip.ok) {
     'cozy_lamp',
     'hanging_fern',
   ]);
+}
+
+// 26. Concept 2.0 Wave 4: Windowsill Garden, Summer Terrace & Create-Your-Own-Friend
+let garden = createInitialGardenState();
+assert.equal(countRipeGardenPlants(garden), 0);
+const w1 = waterGardenPlant(garden, 'strawberry');
+assert.equal(w1.grew, true);
+assert.equal(w1.nowRipe, true);
+garden = w1.nextState;
+assert.equal(countRipeGardenPlants(garden), 1);
+
+const h1 = harvestGardenPlant(garden, 'strawberry');
+assert.equal(h1.harvested, true);
+assert.equal(h1.coinsEarned, GARDEN_HARVEST_COINS);
+assert.equal(h1.nextState.slots.strawberry, 1);
+assert.equal(h1.nextState.harvestCount, 1);
+assert.equal(h1.nextState.freshHarvestCharges, 1);
+
+const nurtured = nurtureGardenOnServe(h1.nextState);
+assert.equal(nurtured.slots.mint, 2);
+
+// Custom Friend forced spawn + personalized greeting + validation
+const customOrder = generateOrder(12, 'sunny', 'puh', {
+  customFriend: { ...DEFAULT_CUSTOM_FRIEND_DRAFT, name: 'Пломбір' },
+  forceCustomFriend: true,
+});
+assert.equal(customOrder.guestId, 'custom_friend');
+assert.equal(customOrder.drinkId, DEFAULT_CUSTOM_FRIEND_DRAFT.favoriteDrinkId);
+assert.equal(customOrder.pastryId, DEFAULT_CUSTOM_FRIEND_DRAFT.favoritePastryId);
+const customGreeting = buildOrderGreeting(
+  customOrder,
+  DRINK_RECIPES[customOrder.drinkId as keyof typeof DRINK_RECIPES].name,
+  'sunny',
+  { customFriendName: 'Пломбір' }
+);
+assert.ok(customGreeting.includes('Пломбір'));
+
+// Wave 4 save persistence & legacy fallback
+const legacyNoWave4 = parseAndSanitizeSave({ version: 10, coins: 90 });
+assert.equal(legacyNoWave4.ok, true);
+if (legacyNoWave4.ok) {
+  assert.equal(legacyNoWave4.state.cafeArea, 'hall');
+  assert.equal(legacyNoWave4.state.customFriend, null);
+  assert.equal(legacyNoWave4.state.windowsillGarden.harvestCount, 0);
+}
+
+const wave4RoundTrip = importSaveJson(
+  exportSaveJson({
+    ...DEFAULT_SAVE_STATE,
+    cafeArea: 'terrace',
+    windowsillGarden: nurtured,
+    customFriend: { ...DEFAULT_CUSTOM_FRIEND_DRAFT, name: 'Хмаринка', species: 'fox', accessory: 'crown' },
+  })
+);
+assert.equal(wave4RoundTrip.ok, true);
+if (wave4RoundTrip.ok) {
+  assert.equal(wave4RoundTrip.state.cafeArea, 'terrace');
+  assert.equal(wave4RoundTrip.state.windowsillGarden.harvestCount, 1);
+  assert.equal(wave4RoundTrip.state.windowsillGarden.freshHarvestCharges, 1);
+  assert.equal(wave4RoundTrip.state.customFriend?.name, 'Хмаринка');
+  assert.equal(wave4RoundTrip.state.customFriend?.species, 'fox');
+  assert.equal(wave4RoundTrip.state.customFriend?.accessory, 'crown');
 }
 
 console.log('ALL_DOMAIN_TESTS_PASSED');

@@ -28,7 +28,9 @@ import {
 import type {
   BirthdayThemeId,
   BlenderIngredientId,
+  CafeAreaMode,
   CafeDecorId,
+  CustomFriendProfile,
   ExpeditionDay2ChoiceId,
   GuestEmotion,
   GuestId,
@@ -58,6 +60,7 @@ import type { VoiceClipId } from '../../data/voiceManifest';
 import { AssetIllustration } from '../common/AssetIllustration';
 import { BirthdayDecorOverlaySvg } from '../svg/BirthdayDecorOverlaySvg';
 import { CafeBackgroundSvg } from '../svg/CafeBackgroundSvg';
+import { TerraceBackdropSvg } from '../svg/TerraceBackdropSvg';
 import {
   CatWallClockSvg,
   CozyMushroomLampSvg,
@@ -126,6 +129,10 @@ interface CafeHallSceneProps {
   canOfferStarlightInvite?: boolean;
   canOfferExpeditionInvite?: boolean;
   wallArt?: WallArtState;
+  cafeArea?: CafeAreaMode;
+  gardenRipeCount?: number;
+  freshHarvestCharges?: number;
+  customFriend?: CustomFriendProfile | null;
   guidedHint?: GuidedHintState | null;
   hintsActive?: boolean;
   kidsMode?: boolean;
@@ -136,6 +143,8 @@ interface CafeHallSceneProps {
   whippedCream?: boolean;
   selectedPastry?: PreparedPastry | null;
   onToggleKidsMode?: () => void;
+  onToggleCafeArea?: () => void;
+  onOpenGarden?: () => void;
   onReplayVoice?: () => void;
   onSpeakGuidedHint?: () => void;
   onSpeakClip?: (clipId: VoiceClipId) => void;
@@ -208,6 +217,10 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
   canOfferStarlightInvite = false,
   canOfferExpeditionInvite = false,
   wallArt,
+  cafeArea = 'hall',
+  gardenRipeCount = 0,
+  freshHarvestCharges = 0,
+  customFriend = null,
   guidedHint = null,
   hintsActive = false,
   kidsMode = false,
@@ -218,6 +231,8 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
   whippedCream = false,
   selectedPastry = null,
   onToggleKidsMode,
+  onToggleCafeArea,
+  onOpenGarden,
   onReplayVoice,
   onSpeakGuidedHint,
   onSpeakClip,
@@ -844,29 +859,40 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
       {/* Background + Window Weather locked in ONE container so portrait phones show the FULL cozy interior AND tablets/desktop fill inset-0 cleanly! */}
       <div
         data-cafe-backdrop="true"
+        data-cafe-area={cafeArea}
         className={`pointer-events-none absolute inset-x-0 overflow-hidden transition-all duration-300 sm:inset-0 sm:h-auto ${
           isMobileOpenCafe
             ? 'max-sm:bottom-[74px] max-sm:h-[320px] max-sm:[@media(min-height:760px)]:bottom-[152px] max-sm:[@media(min-height:760px)]:h-[396px]'
             : 'inset-y-0'
         }`}
       >
-        <AssetIllustration
-          src={CAFE_ASSETS.background}
-          alt="Ілюстрований інтер’єр кав’ярні Мур-Лате"
-          className="absolute inset-0 h-full w-full pointer-events-none"
-          imgClassName="h-full w-full object-cover object-center saturate-[1.03] contrast-[1.01] transition-all duration-300"
-          fallback={<CafeBackgroundSvg weather={weather} />}
-        />
+        {cafeArea === 'terrace' ? (
+          <TerraceBackdropSvg
+            weather={weather}
+            isEvening={isLateAfternoon || isDayComplete}
+            className="absolute inset-0 h-full w-full pointer-events-none"
+          />
+        ) : (
+          <>
+            <AssetIllustration
+              src={CAFE_ASSETS.background}
+              alt="Ілюстрований інтер’єр кав’ярні Мур-Лате"
+              className="absolute inset-0 h-full w-full pointer-events-none"
+              imgClassName="h-full w-full object-cover object-center saturate-[1.03] contrast-[1.01] transition-all duration-300"
+              fallback={<CafeBackgroundSvg weather={weather} />}
+            />
 
-        {/* Warm 5-mood lighting halos, fairy glints & live weather effects over central window */}
-        <WindowWeatherOverlay
-          weather={weather}
-          servedToday={servedTodayCount}
-          guestsTarget={guestsTarget}
-          isLateAfternoon={isLateAfternoon}
-          isDayComplete={isDayComplete}
-          starfallActive={starfallActive}
-        />
+            {/* Warm 5-mood lighting halos, fairy glints & live weather effects over central window */}
+            <WindowWeatherOverlay
+              weather={weather}
+              servedToday={servedTodayCount}
+              guestsTarget={guestsTarget}
+              isLateAfternoon={isLateAfternoon}
+              isDayComplete={isDayComplete}
+              starfallActive={starfallActive}
+            />
+          </>
+        )}
 
         {/* Seamless top plaster fade on portrait phones so upper speech-bubble area melts gently into the café wall */}
         {isMobileOpenCafe && (
@@ -888,13 +914,13 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
         />
       )}
 
-      {/* Step 06 Personalization: Child's Own Framed Watercolor Painting on the Café Wall */}
-      {wallArt && onOpenWallArt && (
+      {/* Step 06 Personalization: Child's Own Framed Watercolor Painting on the Indoor Café Wall */}
+      {cafeArea === 'hall' && wallArt && onOpenWallArt && (
         <CafeWallArtFrame wallArt={wallArt} onEdit={onOpenWallArt} />
       )}
 
-      {/* Shop Decor: Wooden Cat Wall Clock on sunlit warm plaster wall beside framed wall art */}
-      {hasCatClock && (
+      {/* Shop Decor: Wooden Cat Wall Clock on sunlit indoor plaster wall beside framed wall art */}
+      {cafeArea === 'hall' && hasCatClock && (
         <div
           title="Настінний годинник-котик"
           className="pointer-events-none hidden sm:block absolute left-[63.5%] lg:left-[64.2%] top-[43%] lg:top-[44%] z-[13] drop-shadow-[0_4px_6px_rgba(68,38,18,0.3)]"
@@ -1082,35 +1108,100 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
         )}
       </div>
 
-      {/* Best-Friend Souvenirs Shelf (compact top-right wooden ledge on sm+) */}
-      {unlockedFriendSouvenirs.length > 0 && (
-        <motion.button
-          type="button"
-          initial={{ opacity: 0, y: -6 }}
-          animate={{ opacity: 1, y: 0 }}
-          onClick={(e) => {
-            e.stopPropagation();
-            onOpenFriendshipAlbum();
-          }}
-          title="Сувеніри від найкращих друзів! Натисни, щоб відкрити Альбом дружби."
-          className="hidden sm:flex absolute right-2.5 top-2 z-20 flex-col items-center rounded-xl border-[1.5px] border-[#B6824C]/85 bg-[#FAF0DE]/84 backdrop-blur-[2px] px-2 py-0.5 shadow-[0_3px_10px_rgba(62,36,18,0.2)] hover:brightness-102"
-        >
-          <span className="text-[8px] font-bold uppercase tracking-wider text-[#8C5D34] leading-none mb-0.5">
-            💖 Поличка друзів
-          </span>
-          <div className="flex items-end gap-0.5">
-            {unlockedFriendSouvenirs.map((friendId) => (
-              <span
-                key={friendId}
-                title={`${GUESTS[friendId].name}: ${GUESTS[friendId].souvenirName}`}
-                className="inline-flex"
+      {/* Top-Right Diegetic Stack (sm+): Summer Terrace Toggle, Windowsill Garden & Best-Friend Souvenirs Shelf */}
+      <div className="hidden sm:flex absolute right-2.5 top-2 z-20 flex-col items-end gap-1.5">
+        {(onToggleCafeArea || onOpenGarden) && (
+          <div className="flex items-center gap-1.5">
+            {onToggleCafeArea && (
+              <motion.button
+                type="button"
+                data-cafe-area-toggle="true"
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggleCafeArea();
+                }}
+                title={
+                  cafeArea === 'terrace'
+                    ? 'Повернутися в затишну залу кав’ярні'
+                    : 'Вийти на сонячну Літню терасу!'
+                }
+                className={`inline-flex items-center gap-1 rounded-xl border-[1.5px] px-2.5 py-1 text-[10.5px] font-bold shadow-[0_3px_10px_rgba(48,28,14,0.2)] backdrop-blur-[2px] transition-colors ${
+                  cafeArea === 'terrace'
+                    ? 'border-[#C89A67] bg-[#FFF7E6]/92 text-[#6B411C]'
+                    : 'border-[#73AE7E] bg-[#EEF9F0]/92 text-[#1F5E34]'
+                }`}
               >
-                <SouvenirSvg souvenirId={friendId} className="h-6 w-6" />
-              </span>
-            ))}
+                <span aria-hidden="true">
+                  {cafeArea === 'terrace' ? '🏠' : '🏡'}
+                </span>
+                <span>{cafeArea === 'terrace' ? 'У залу' : 'Тераса'}</span>
+              </motion.button>
+            )}
+
+            {onOpenGarden && (
+              <motion.button
+                type="button"
+                data-garden-open="true"
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenGarden();
+                }}
+                title="Затишний садок на підвіконні: поливай рослинки та збирай «Свіжий урожай +5 🐟»!"
+                className={`relative inline-flex items-center gap-1 rounded-xl border-[1.5px] px-2.5 py-1 text-[10.5px] font-bold shadow-[0_3px_10px_rgba(48,28,14,0.2)] backdrop-blur-[2px] ${
+                  gardenRipeCount > 0
+                    ? 'border-[#D99B2B] bg-gradient-to-r from-[#FFF6CF] to-[#EBF9EE] text-[#5B3B08]'
+                    : 'border-[#7EB688] bg-[#EFFAF1]/92 text-[#215935]'
+                }`}
+              >
+                <span aria-hidden="true">🌿</span>
+                <span>Садок</span>
+                {gardenRipeCount > 0 ? (
+                  <span className="rounded-full bg-[#F2BE48] px-1.5 text-[9.5px] font-extrabold text-[#4F2D04]">
+                    ✨{gardenRipeCount}
+                  </span>
+                ) : freshHarvestCharges > 0 ? (
+                  <span className="rounded-full bg-[#BCE5C7] px-1.5 text-[9.5px] font-extrabold text-[#17502B]">
+                    +{freshHarvestCharges}
+                  </span>
+                ) : null}
+              </motion.button>
+            )}
           </div>
-        </motion.button>
-      )}
+        )}
+
+        {unlockedFriendSouvenirs.length > 0 && (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenFriendshipAlbum();
+            }}
+            title="Сувеніри від найкращих друзів! Натисни, щоб відкрити Альбом дружби."
+            className="flex flex-col items-center rounded-xl border-[1.5px] border-[#B6824C]/85 bg-[#FAF0DE]/84 backdrop-blur-[2px] px-2 py-0.5 shadow-[0_3px_10px_rgba(62,36,18,0.2)] hover:brightness-102"
+          >
+            <span className="text-[8px] font-bold uppercase tracking-wider text-[#8C5D34] leading-none mb-0.5">
+              💖 Поличка друзів
+            </span>
+            <div className="flex items-end gap-0.5">
+              {unlockedFriendSouvenirs.map((friendId) => (
+                <span
+                  key={friendId}
+                  title={`${GUESTS[friendId].name}: ${GUESTS[friendId].souvenirName}`}
+                  className="inline-flex"
+                >
+                  <SouvenirSvg souvenirId={friendId} className="h-6 w-6" />
+                </span>
+              ))}
+            </div>
+          </motion.button>
+        )}
+      </div>
 
       {/* Celebratory Toast Banner (New Best Friend / Traveler Rare Sticker!) */}
       <AnimatePresence>
@@ -1325,6 +1416,46 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
             <span>Нова пригода: загадка Марселя! →</span>
           </button>
         )}
+        {isMobileOpenCafe && (onToggleCafeArea || onOpenGarden) && (
+          <div className="flex items-center justify-center gap-1.5 pt-0.5">
+            {onToggleCafeArea && (
+              <button
+                type="button"
+                data-mobile-area-toggle="true"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggleCafeArea();
+                }}
+                className="inline-flex items-center gap-1 rounded-full border border-[#7AB584] bg-[#EFFAF1]/95 px-2.5 py-0.5 text-[10px] font-bold text-[#1F5E34] shadow-2xs"
+              >
+                <span aria-hidden="true">
+                  {cafeArea === 'terrace' ? '🏠' : '🏡'}
+                </span>
+                <span>{cafeArea === 'terrace' ? 'У залу' : 'Тераса'}</span>
+              </button>
+            )}
+            {onOpenGarden && (
+              <button
+                type="button"
+                data-mobile-garden-open="true"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenGarden();
+                }}
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold shadow-2xs ${
+                  gardenRipeCount > 0
+                    ? 'border-[#D99B2B] bg-[#FFF5CF] text-[#5B3B08]'
+                    : 'border-[#7AB584] bg-[#EFFAF1]/95 text-[#1F5E34]'
+                }`}
+              >
+                <span aria-hidden="true">🌿</span>
+                <span>
+                  Садок{gardenRipeCount > 0 ? ` ✨${gardenRipeCount}` : ''}
+                </span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Portrait Mobile Large Guest Standing Behind Wooden Counter (3D depth: behind z-15 bar while Marzipan & Tray sit on front z-20 bar!) */}
@@ -1339,6 +1470,7 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
             emotion={emotion}
             lastReward={lastReward}
             isBestFriend={guestIsBestFriend}
+            customFriend={customFriend}
             largeMobile={true}
           />
         </div>
@@ -1392,6 +1524,7 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
                 emotion={emotion}
                 lastReward={lastReward}
                 isBestFriend={guestIsBestFriend}
+                customFriend={customFriend}
                 largeDesktop={!isWorkbenchOpen}
               />
             </div>
@@ -1406,7 +1539,14 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
             >
               {isTraveler && <span aria-hidden="true">🎒</span>}
               {guestIsBestFriend && <span aria-hidden="true">💖</span>}
-              <span>{guest.name}</span>
+              {order.guestId === 'custom_friend' && (
+                <span aria-hidden="true">🎨</span>
+              )}
+              <span>
+                {order.guestId === 'custom_friend' && customFriend
+                  ? customFriend.name
+                  : guest.name}
+              </span>
             </div>
           </div>
 

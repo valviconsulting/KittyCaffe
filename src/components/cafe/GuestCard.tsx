@@ -2,8 +2,13 @@ import { AnimatePresence, motion } from 'framer-motion';
 import React from 'react';
 import { CAFE_ASSETS } from '../../config/assets';
 import { GUESTS } from '../../data/guests';
-import type { GuestEmotion, GuestId } from '../../types/game';
+import type {
+  CustomFriendProfile,
+  GuestEmotion,
+  GuestId,
+} from '../../types/game';
 import { AssetIllustration } from '../common/AssetIllustration';
+import { CustomFriendAvatarSvg } from '../svg/CustomFriendAvatarSvg';
 import { GuestCharacterSvg } from '../svg/GuestCharacterSvg';
 import { FishCoinSvg } from '../svg/UiIconsSvg';
 
@@ -13,6 +18,7 @@ interface GuestCardProps {
   emotion: GuestEmotion;
   lastReward: number | null;
   isBestFriend?: boolean;
+  customFriend?: CustomFriendProfile | null;
   /** Larger portrait on portrait mobile when workbench is collapsed so guests feel warm & prominent */
   largeMobile?: boolean;
   /** Larger hero presence on desktop/laptop when workbench is collapsed */
@@ -25,6 +31,7 @@ export const GuestCard: React.FC<GuestCardProps> = ({
   emotion,
   lastReward,
   isBestFriend = false,
+  customFriend = null,
   largeMobile = false,
   largeDesktop = false,
 }) => {
@@ -32,6 +39,7 @@ export const GuestCard: React.FC<GuestCardProps> = ({
   const isHappy = emotion === 'happy';
   const isSistersDuo = guestId === 'sisters';
   const isHonorary = Boolean(guest.isHonorary);
+  const isCustomFriend = guestId === 'custom_friend' && Boolean(customFriend);
 
   return (
     <AnimatePresence mode="wait">
@@ -71,8 +79,15 @@ export const GuestCard: React.FC<GuestCardProps> = ({
           )}
         </AnimatePresence>
 
-        {/* Best Friend Tiny Heart Halo Badge OR Honorary VIP Crown Badge */}
-        {isHonorary && !isHappy ? (
+        {/* Best Friend Tiny Heart Halo Badge OR Honorary VIP Crown Badge OR Custom Friend Badge */}
+        {isCustomFriend && !isHappy ? (
+          <div
+            title={`Твій власний створений друг ${customFriend?.name ?? ''}!`}
+            className="pointer-events-none absolute -top-2 right-0 z-20 rounded-full border border-[#C97396] bg-gradient-to-r from-[#FDF0F5] to-[#FFF6DF] px-2 py-0.5 text-[10px] font-bold text-[#7D2245] shadow-xs whitespace-nowrap"
+          >
+            🎨 Мій друг
+          </div>
+        ) : isHonorary && !isHappy ? (
           <div
             title={guest.honoraryBadge ?? guest.subtitle}
             className="pointer-events-none absolute -top-2 right-0 z-20 rounded-full border border-[#D4972C] bg-gradient-to-r from-[#FFF5CF] to-[#FCE4EC] px-2 py-0.5 text-[10px] font-bold text-[#6E3E0B] shadow-xs whitespace-nowrap"
@@ -146,35 +161,56 @@ export const GuestCard: React.FC<GuestCardProps> = ({
                 : 'animate-guest-breathe'
           }`}
         >
-          <AssetIllustration
-            src={CAFE_ASSETS.guests[guestId]}
-            alt={guest.name}
-            className={`${
-              isSistersDuo
-                ? largeMobile
-                  ? 'h-[192px] w-[238px] [@media(min-height:760px)]:h-[224px] [@media(min-height:760px)]:w-[274px]'
-                  : 'h-[120px] w-[150px]'
-                : largeMobile
+          {isCustomFriend && customFriend ? (
+            <div
+              data-custom-friend-avatar="true"
+              className={`${
+                largeMobile
                   ? 'h-[196px] w-[174px] [@media(min-height:760px)]:h-[234px] [@media(min-height:760px)]:w-[206px]'
                   : 'h-[122px] w-[110px]'
-            } ${
-              isSistersDuo
-                ? largeDesktop
-                  ? 'sm:h-[192px] sm:w-[242px] md:h-[224px] md:w-[282px] lg:h-[268px] lg:w-[336px] xl:h-[304px] xl:w-[378px]'
-                  : 'sm:h-[158px] sm:w-[202px] md:h-[186px] md:w-[236px] lg:h-[218px] lg:w-[276px] xl:h-[246px] xl:w-[310px]'
-                : largeDesktop
+              } ${
+                largeDesktop
                   ? 'sm:h-[192px] sm:w-[180px] md:h-[226px] md:w-[214px] lg:h-[272px] lg:w-[258px] xl:h-[310px] xl:w-[294px]'
                   : 'sm:h-[158px] sm:w-[148px] md:h-[188px] md:w-[178px] lg:h-[220px] lg:w-[210px] xl:h-[250px] xl:w-[238px]'
-            } sm:drop-shadow-[0_10px_14px_rgba(90,48,18,0.34)] transition-[width,height] duration-200`}
-            imgClassName="h-full w-full object-contain object-bottom sm:saturate-[1.03] sm:contrast-[1.01]"
-            fallback={
-              <GuestCharacterSvg
-                guestId={guestId}
+              } sm:drop-shadow-[0_10px_14px_rgba(90,48,18,0.34)] transition-[width,height] duration-200`}
+            >
+              <CustomFriendAvatarSvg
+                profile={customFriend}
                 emotion={emotion}
                 className="h-full w-full"
               />
-            }
-          />
+            </div>
+          ) : (
+            <AssetIllustration
+              src={CAFE_ASSETS.guests[guestId]}
+              alt={guest.name}
+              className={`${
+                isSistersDuo
+                  ? largeMobile
+                    ? 'h-[192px] w-[238px] [@media(min-height:760px)]:h-[224px] [@media(min-height:760px)]:w-[274px]'
+                    : 'h-[120px] w-[150px]'
+                  : largeMobile
+                    ? 'h-[196px] w-[174px] [@media(min-height:760px)]:h-[234px] [@media(min-height:760px)]:w-[206px]'
+                    : 'h-[122px] w-[110px]'
+              } ${
+                isSistersDuo
+                  ? largeDesktop
+                    ? 'sm:h-[192px] sm:w-[242px] md:h-[224px] md:w-[282px] lg:h-[268px] lg:w-[336px] xl:h-[304px] xl:w-[378px]'
+                    : 'sm:h-[158px] sm:w-[202px] md:h-[186px] md:w-[236px] lg:h-[218px] lg:w-[276px] xl:h-[246px] xl:w-[310px]'
+                  : largeDesktop
+                    ? 'sm:h-[192px] sm:w-[180px] md:h-[226px] md:w-[214px] lg:h-[272px] lg:w-[258px] xl:h-[310px] xl:w-[294px]'
+                    : 'sm:h-[158px] sm:w-[148px] md:h-[188px] md:w-[178px] lg:h-[220px] lg:w-[210px] xl:h-[250px] xl:w-[238px]'
+              } sm:drop-shadow-[0_10px_14px_rgba(90,48,18,0.34)] transition-[width,height] duration-200`}
+              imgClassName="h-full w-full object-contain object-bottom sm:saturate-[1.03] sm:contrast-[1.01]"
+              fallback={
+                <GuestCharacterSvg
+                  guestId={guestId}
+                  emotion={emotion}
+                  className="h-full w-full"
+                />
+              }
+            />
+          )}
         </motion.div>
       </motion.div>
     </AnimatePresence>
