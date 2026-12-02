@@ -190,6 +190,12 @@ export const DEFAULT_MARZIPAN_CARE: MarzipanCareState = {
   yarnGamesPlayed: 0,
   petsCount: 0,
   lastPlayRewardDay: 0,
+  brushCount: 0,
+  sunbeamCatches: 0,
+  joySatiety: 0,
+  joyPlay: 0,
+  joyAffection: 0,
+  giftBoxesClaimed: 0,
 };
 
 export const DEFAULT_SAVE_STATE: CafeSaveState = {
@@ -696,12 +702,19 @@ function sanitizeMarzipanCare(raw: unknown): MarzipanCareState {
   const c = raw as Partial<MarzipanCareState>;
   const safeNum = (v: unknown) =>
     typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
+  const safeJoy = (v: unknown) => Math.min(3, safeNum(v));
 
   return {
     treatsGiven: safeNum(c.treatsGiven),
     yarnGamesPlayed: safeNum(c.yarnGamesPlayed),
     petsCount: safeNum(c.petsCount),
     lastPlayRewardDay: safeNum(c.lastPlayRewardDay),
+    brushCount: safeNum(c.brushCount),
+    sunbeamCatches: safeNum(c.sunbeamCatches),
+    joySatiety: safeJoy(c.joySatiety),
+    joyPlay: safeJoy(c.joyPlay),
+    joyAffection: safeJoy(c.joyAffection),
+    giftBoxesClaimed: safeNum(c.giftBoxesClaimed),
   };
 }
 

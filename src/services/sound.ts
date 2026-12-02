@@ -781,6 +781,66 @@ class SoundEngine {
       osc.stop(t + 0.74);
     });
   }
+
+  /** Cozy cat-treat crisp crunch when Marzipan munches in his Cozy Room */
+  playTreatCrunch() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    [0, 0.13, 0.27].forEach((offset, idx) => {
+      const dur = 0.075;
+      const len = Math.floor(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const env = Math.sin((i / len) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env * 0.75;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1600 + idx * 240, now + offset);
+      filter.Q.setValueAtTime(1.8, now + offset);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now + offset);
+      gain.gain.linearRampToValueAtTime(0.075, now + offset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(now + offset);
+      src.stop(now + offset + dur + 0.01);
+    });
+  }
+
+  /** Soft harp-like rising sparkle when brushing Marzipan's fur or catching sunbeam */
+  playBrushSparkle(step = 0) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const pentatonic = [659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+    const baseFreq = pentatonic[Math.abs(step) % pentatonic.length];
+
+    [baseFreq, baseFreq * 1.25].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const t = now + i * 0.055;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.065, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.38);
+    });
+  }
 }
 
 export const sound = new SoundEngine();

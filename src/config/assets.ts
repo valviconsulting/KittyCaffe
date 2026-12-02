@@ -1,14 +1,28 @@
-import type { GuestId } from '../types/game';
+import type { GuestId, MarzipanPose } from '../types/game';
 
 /**
- * External Studio Ghibli watercolor illustrations manifest.
- * Drop PNG files into `public/assets/` using these exact filenames —
+ * Set to `true` once the 4 upright semi-realistic Marzipan poses
+ * (`cat-marzipan-awake/wave/happy/oops.png`) are approved and placed in `public/assets/`.
+ * Keeps accessory anchor transforms and zero-404 asset paths locked in sync!
+ */
+export const MARZIPAN_UPRIGHT_POSES_READY = true;
+
+/**
+ * External cozy semi-realistic / storybook illustrations manifest.
+ * Drop PNG/WebP files into `public/assets/` using these exact filenames —
  * components automatically display them and seamlessly fall back to
- * watercolor inline SVGs while files are not yet present.
+ * inline SVGs while files are not yet present.
  */
 export const CAFE_ASSETS = {
   background: './assets/bg-cafe.png',
   marzipan: './assets/cat-marzipan.png',
+  marzipanPoses: {
+    sleeping: './assets/cat-marzipan.png',
+    awake: './assets/cat-marzipan-awake.png',
+    wave: './assets/cat-marzipan-wave.png',
+    happy: './assets/cat-marzipan-happy.png',
+    oops: './assets/cat-marzipan-oops.png',
+  } satisfies Record<MarzipanPose, string>,
   guests: {
     puh: './assets/guest-pukh.png',
     persyk: './assets/guest-persyk.png',

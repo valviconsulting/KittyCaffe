@@ -172,6 +172,8 @@ export type TravelerWishCategory = 'hot' | 'cold' | 'pastry';
 
 export type MarzipanAccessorySlot = 'head' | 'eyes' | 'neck';
 
+export type MarzipanPose = 'sleeping' | 'awake' | 'wave' | 'happy' | 'oops';
+
 export type MarzipanHeadAccessoryId = 'chef_hat' | 'gold_crown';
 export type MarzipanEyesAccessoryId = 'heart_glasses';
 export type MarzipanNeckAccessoryId = 'red_bowtie' | 'knit_scarf';
@@ -369,6 +371,13 @@ export interface MarzipanCareState {
   petsCount: number;
   /** Day number when the daily +5 fish yarn-game coin surprise was last awarded */
   lastPlayRewardDay: number;
+  /** Wave 2: Living Marzipan & Cozy Room interactions + positive-only joy pillars (0..3) */
+  brushCount: number;
+  sunbeamCatches: number;
+  joySatiety: number;
+  joyPlay: number;
+  joyAffection: number;
+  giftBoxesClaimed: number;
 }
 
 export interface CafeLetter {

@@ -1,18 +1,71 @@
 import React, { useId } from 'react';
-import type { MarzipanAccessoryId, MarzipanEquipped } from '../../types/game';
+import { MARZIPAN_UPRIGHT_POSES_READY } from '../../config/assets';
+import type {
+  MarzipanAccessoryId,
+  MarzipanEquipped,
+  MarzipanPose,
+} from '../../types/game';
 
 const INK = '#634333';
 
+interface PoseAnchorTransforms {
+  scarf: string;
+  bowtie: string;
+  glasses: string;
+  chefHat: string;
+  goldCrown: string;
+}
+
+const POSE_ANCHORS: Record<MarzipanPose, PoseAnchorTransforms> = {
+  sleeping: {
+    scarf: 'translate(232, 354) rotate(-26) scale(0.70)',
+    bowtie: 'translate(232, 358) rotate(-26) scale(0.68)',
+    glasses: 'translate(193, 294) rotate(-24) scale(0.72)',
+    chefHat: 'translate(154, 174) rotate(-24) scale(0.72)',
+    goldCrown: 'translate(154, 178) rotate(-24) scale(0.70)',
+  },
+  awake: {
+    scarf: 'translate(322, 292) scale(0.62)',
+    bowtie: 'translate(322, 295) scale(0.62)',
+    glasses: 'translate(322, 214) scale(0.56)',
+    chefHat: 'translate(320, 146) scale(0.64)',
+    goldCrown: 'translate(320, 148) scale(0.60)',
+  },
+  wave: {
+    scarf: 'translate(321, 276) scale(0.60)',
+    bowtie: 'translate(321, 280) scale(0.60)',
+    glasses: 'translate(321, 199) scale(0.54)',
+    chefHat: 'translate(320, 138) scale(0.62)',
+    goldCrown: 'translate(320, 140) scale(0.58)',
+  },
+  happy: {
+    scarf: 'translate(318, 308) scale(0.68)',
+    bowtie: 'translate(318, 312) scale(0.66)',
+    glasses: 'translate(318, 222) scale(0.62)',
+    chefHat: 'translate(320, 148) scale(0.68)',
+    goldCrown: 'translate(320, 152) scale(0.64)',
+  },
+  oops: {
+    scarf: 'translate(322, 274) scale(0.60)',
+    bowtie: 'translate(322, 278) scale(0.60)',
+    glasses: 'translate(324, 194) scale(0.56)',
+    chefHat: 'translate(320, 130) scale(0.64)',
+    goldCrown: 'translate(320, 134) scale(0.60)',
+  },
+};
+
 /**
- * Overlaid directly inside an `aspect-[8/7]` wrapper matching `cat-marzipan.png` (640x560).
+ * Overlaid directly inside an `aspect-[8/7]` wrapper matching `cat-marzipan*.png` (640x560).
  * Styled with soft gouache gradients, subtle fabric/velvet/gold folds, and slender warm contours
- * so accessories sit naturally on Marzipan's painted fur at every viewport size.
+ * so accessories sit naturally on Marzipan's painted fur across every pose and viewport size.
  */
 export const MarzipanAccessoriesOverlaySvg: React.FC<{
   equipped: MarzipanEquipped;
+  pose?: MarzipanPose;
   className?: string;
 }> = ({
   equipped,
+  pose = 'sleeping',
   className = 'pointer-events-none absolute inset-0 h-full w-full overflow-visible',
 }) => {
   const uid = useId().replace(/:/g, '');
@@ -20,6 +73,10 @@ export const MarzipanAccessoriesOverlaySvg: React.FC<{
   if (!equipped.head && !equipped.eyes && !equipped.neck) {
     return null;
   }
+
+  const anchors = MARZIPAN_UPRIGHT_POSES_READY
+    ? POSE_ANCHORS[pose]
+    : POSE_ANCHORS.sleeping;
 
   return (
     <svg viewBox="0 0 640 560" className={className} aria-hidden="true">
@@ -58,7 +115,7 @@ export const MarzipanAccessoriesOverlaySvg: React.FC<{
 
       {/* NECK SLOT: Knitted Wool Scarf OR Velvet Red Bow-Tie */}
       {equipped.neck === 'knit_scarf' && (
-        <g transform="translate(232, 354) rotate(-26) scale(0.70)">
+        <g transform={anchors.scarf}>
           {/* Soft contact shadow on ginger fur */}
           <ellipse cx="0" cy="20" rx="112" ry="26" fill="#4A250E" opacity="0.24" />
           {/* Trailing fringed tail draped cozily down right side */}
@@ -127,7 +184,7 @@ export const MarzipanAccessoriesOverlaySvg: React.FC<{
       )}
 
       {equipped.neck === 'red_bowtie' && (
-        <g transform="translate(232, 358) rotate(-26) scale(0.68)">
+        <g transform={anchors.bowtie}>
           <ellipse cx="0" cy="18" rx="56" ry="18" fill="#4A250E" opacity="0.26" />
           {/* Left & Right velvet ribbon wings */}
           <path
@@ -166,7 +223,7 @@ export const MarzipanAccessoriesOverlaySvg: React.FC<{
 
       {/* EYES SLOT: Rose-Tinted Heart Sunglasses with Glass Specular Glare */}
       {equipped.eyes === 'heart_glasses' && (
-        <g transform="translate(193, 294) rotate(-24) scale(0.72)">
+        <g transform={anchors.glasses}>
           {/* Soft bridge shadow on fur */}
           <ellipse cx="-52" cy="14" rx="34" ry="14" fill="#4A250E" opacity="0.18" />
           <ellipse cx="52" cy="14" rx="34" ry="14" fill="#4A250E" opacity="0.18" />
@@ -239,7 +296,7 @@ export const MarzipanAccessoriesOverlaySvg: React.FC<{
 
       {/* HEAD SLOT: Starched Linen Chef Toque OR Brushed-Gold Crown */}
       {equipped.head === 'chef_hat' && (
-        <g transform="translate(154, 174) rotate(-24) scale(0.72)">
+        <g transform={anchors.chefHat}>
           {/* Soft warm contact shadow on forehead fur */}
           <ellipse cx="0" cy="26" rx="70" ry="15" fill="#4A250E" opacity="0.22" />
           {/* Fluffy triple-cloud pleated linen toque */}
@@ -285,7 +342,7 @@ export const MarzipanAccessoriesOverlaySvg: React.FC<{
       )}
 
       {equipped.head === 'gold_crown' && (
-        <g transform="translate(154, 178) rotate(-24) scale(0.70)">
+        <g transform={anchors.goldCrown}>
           <ellipse cx="0" cy="24" rx="64" ry="14" fill="#4A250E" opacity="0.24" />
           <path
             d="M-62 18 L-72 -44 L-28 -10 L0 -64 L28 -10 L72 -44 L62 18 Q0 30 -62 18 Z"

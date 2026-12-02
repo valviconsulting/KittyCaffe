@@ -25,10 +25,11 @@ import { MarzipanCatSvg } from '../svg/MarzipanCatSvg';
 import { PastrySvg } from '../svg/PastryVisualSvg';
 import { FishCoinSvg } from '../svg/UiIconsSvg';
 
-type ShopTab = 'wardrobe' | 'decor' | 'recipes';
+export type ShopTab = 'wardrobe' | 'decor' | 'recipes';
 
 interface ShopModalProps {
   isOpen: boolean;
+  initialTab?: ShopTab;
   coins: number;
   ownedAccessories: MarzipanAccessoryId[];
   equippedAccessories: MarzipanEquipped;
@@ -55,6 +56,7 @@ export const ShopModal: React.FC<ShopModalProps> = (props) => {
 };
 
 const ShopModalInner: React.FC<ShopModalProps> = ({
+  initialTab = 'wardrobe',
   coins,
   ownedAccessories,
   equippedAccessories,
@@ -71,7 +73,7 @@ const ShopModalInner: React.FC<ShopModalProps> = ({
   onBuyRecipe,
   onOpenBackup,
 }) => {
-  const [tab, setTab] = useState<ShopTab>('wardrobe');
+  const [tab, setTab] = useState<ShopTab>(initialTab);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -207,13 +209,16 @@ const ShopModalInner: React.FC<ShopModalProps> = ({
                   <div className="relative flex h-24 w-28 shrink-0 items-end justify-center pt-3">
                     <div className="relative aspect-[8/7] h-[82px]">
                       <AssetIllustration
-                        src={CAFE_ASSETS.marzipan}
+                        src={CAFE_ASSETS.marzipanPoses.awake}
                         alt="Марципан у примірочній"
                         className="h-full w-full"
                         imgClassName="h-full w-full object-contain"
                         fallback={<MarzipanCatSvg isPurring={false} className="h-full w-full" />}
                       />
-                      <MarzipanAccessoriesOverlaySvg equipped={equippedAccessories} />
+                      <MarzipanAccessoriesOverlaySvg
+                        equipped={equippedAccessories}
+                        pose="awake"
+                      />
                     </div>
                   </div>
                   <div>

@@ -97,6 +97,13 @@ import {
   resolveCafeLightingMood,
 } from '../src/utils/atmosphere.ts';
 import {
+  MARZIPAN_GIFT_BOX_COINS,
+  MARZIPAN_JOY_MAX,
+  advanceMarzipanJoy,
+  getMarzipanCounterBubble,
+  resolveMarzipanPose,
+} from '../src/utils/marzipanLife.ts';
+import {
   FRIENDSHIP_MOMENTS,
   FRIENDSHIP_MOMENT_ORDER,
   MOOD_RIDDLES,
@@ -1904,5 +1911,148 @@ assert.ok(
   uniquePraises.size >= 4,
   `Expected >=4 distinct praises, got ${uniquePraises.size}`
 );
+
+// 24. Concept 2.0 Wave 2: Living Marzipan Pose Machine, Positive-Only Joy Gift Box & Backward-Compatible Care Persistence
+assert.equal(
+  resolveMarzipanPose({
+    isPurring: false,
+    emotion: 'waiting',
+    isGreetingGuest: false,
+    isIdleSleep: false,
+    isDayComplete: false,
+  }),
+  'awake'
+);
+assert.equal(
+  resolveMarzipanPose({
+    isPurring: false,
+    emotion: 'waiting',
+    isGreetingGuest: true,
+    isIdleSleep: false,
+  }),
+  'wave'
+);
+assert.equal(
+  resolveMarzipanPose({
+    isPurring: false,
+    emotion: 'happy',
+    isGreetingGuest: false,
+  }),
+  'happy'
+);
+assert.equal(
+  resolveMarzipanPose({
+    isPurring: false,
+    emotion: 'no_coffee',
+    isGreetingGuest: false,
+  }),
+  'oops'
+);
+assert.equal(
+  resolveMarzipanPose({
+    isPurring: false,
+    emotion: 'waiting',
+    isGreetingGuest: false,
+    isIdleSleep: true,
+  }),
+  'sleeping'
+);
+assert.equal(
+  resolveMarzipanPose({
+    isPurring: false,
+    emotion: 'waiting',
+    isGreetingGuest: false,
+    justCaughtSunbeam: true,
+    isIdleSleep: true,
+  }),
+  'happy'
+);
+
+// Honorary guests receive warm personalized greeting bubbles from waving Marzipan
+const anyutkaWave = getMarzipanCounterBubble({
+  pose: 'wave',
+  guestId: 'anyutka',
+  weather: 'sunny',
+  orderId: 3,
+  emotion: 'waiting',
+});
+assert.ok(anyutkaWave && anyutkaWave.includes('Анютк'));
+const mariykaWave = getMarzipanCounterBubble({
+  pose: 'wave',
+  guestId: 'mariyka',
+  weather: 'snowy',
+  orderId: 4,
+  emotion: 'waiting',
+});
+assert.ok(mariykaWave && mariykaWave.includes('Марійк'));
+
+// Positive-only Joy progression: filling all 3 pillars to 3/3 awards +10 fish Gift Box & resets meters cleanly
+let care = { ...DEFAULT_SAVE_STATE.marzipanCare };
+for (let i = 0; i < MARZIPAN_JOY_MAX; i++) {
+  const r1 = advanceMarzipanJoy(care, 'satiety');
+  assert.equal(r1.giftBoxTriggered, false);
+  care = r1.nextCare;
+}
+for (let i = 0; i < MARZIPAN_JOY_MAX; i++) {
+  const r2 = advanceMarzipanJoy(care, 'play');
+  assert.equal(r2.giftBoxTriggered, false);
+  care = r2.nextCare;
+}
+for (let i = 0; i < MARZIPAN_JOY_MAX - 1; i++) {
+  const r3 = advanceMarzipanJoy(care, 'affection');
+  assert.equal(r3.giftBoxTriggered, false);
+  care = r3.nextCare;
+}
+const giftResult = advanceMarzipanJoy(care, 'affection');
+assert.equal(giftResult.giftBoxTriggered, true);
+assert.equal(giftResult.bonusCoins, MARZIPAN_GIFT_BOX_COINS);
+assert.equal(giftResult.nextCare.giftBoxesClaimed, 1);
+assert.equal(giftResult.nextCare.joySatiety, 0);
+assert.equal(giftResult.nextCare.joyPlay, 0);
+assert.equal(giftResult.nextCare.joyAffection, 0);
+
+// Legacy v10 saves without Wave 2 MarzipanCareState fields sanitize safely to 0 and round-trip cleanly!
+const legacyMarzipanSave = parseAndSanitizeSave({
+  version: 10,
+  coins: 88,
+  marzipanCare: {
+    treatsGiven: 4,
+    yarnGamesPlayed: 2,
+    petsCount: 9,
+    lastPlayRewardDay: 1,
+  },
+});
+assert.equal(legacyMarzipanSave.ok, true);
+if (legacyMarzipanSave.ok) {
+  assert.equal(legacyMarzipanSave.state.marzipanCare.treatsGiven, 4);
+  assert.equal(legacyMarzipanSave.state.marzipanCare.brushCount, 0);
+  assert.equal(legacyMarzipanSave.state.marzipanCare.sunbeamCatches, 0);
+  assert.equal(legacyMarzipanSave.state.marzipanCare.joySatiety, 0);
+  assert.equal(legacyMarzipanSave.state.marzipanCare.giftBoxesClaimed, 0);
+}
+
+const careRoundTrip = importSaveJson(
+  exportSaveJson({
+    ...DEFAULT_SAVE_STATE,
+    marzipanCare: {
+      ...DEFAULT_SAVE_STATE.marzipanCare,
+      brushCount: 6,
+      sunbeamCatches: 5,
+      joySatiety: 2,
+      joyPlay: 3,
+      joyAffection: 1,
+      giftBoxesClaimed: 2,
+    },
+  })
+);
+assert.equal(careRoundTrip.ok, true);
+if (careRoundTrip.ok) {
+  assert.equal(careRoundTrip.state.marzipanCare.brushCount, 6);
+  assert.equal(careRoundTrip.state.marzipanCare.sunbeamCatches, 5);
+  assert.equal(careRoundTrip.state.marzipanCare.joySatiety, 2);
+  assert.equal(careRoundTrip.state.marzipanCare.joyPlay, 3);
+  assert.equal(careRoundTrip.state.marzipanCare.joyAffection, 1);
+  assert.equal(careRoundTrip.state.marzipanCare.giftBoxesClaimed, 2);
+}
 
 console.log('ALL_DOMAIN_TESTS_PASSED');

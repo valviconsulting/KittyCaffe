@@ -35,6 +35,7 @@ import type {
   HotIngredientId,
   LunaStarlightStoryState,
   MarzipanEquipped,
+  MarzipanPose,
   MysteryDay1ChoiceId,
   MysteryDay2ChoiceId,
   Order,
@@ -92,7 +93,11 @@ interface CafeHallSceneProps {
   trayDrink: PreparedDrink | null;
   trayPastry: PreparedPastry | null;
   marzipanPurring: boolean;
+  marzipanPose?: MarzipanPose;
+  marzipanCounterBubble?: string | null;
   marzipanPetsCount?: number;
+  counterSunbeamAvailable?: boolean;
+  sunbeamJustCaught?: boolean;
   equippedAccessories: MarzipanEquipped;
   enabledDecor: CafeDecorId[];
   musicBoxPlaying: boolean;
@@ -148,6 +153,7 @@ interface CafeHallSceneProps {
   onSelectExpeditionDay2Choice?: (choice: ExpeditionDay2ChoiceId) => void;
   onPetMarzipan: () => void;
   onOpenMarzipanCare?: () => void;
+  onCatchSunbeam?: () => void;
   onOpenWallArt?: () => void;
   onToggleMusicBox: () => void;
   onOpenSecretCreator: () => void;
@@ -169,7 +175,11 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
   trayDrink,
   trayPastry,
   marzipanPurring,
+  marzipanPose = 'awake',
+  marzipanCounterBubble = null,
   marzipanPetsCount = 0,
+  counterSunbeamAvailable = false,
+  sunbeamJustCaught = false,
   equippedAccessories,
   enabledDecor,
   musicBoxPlaying,
@@ -222,6 +232,7 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
   onSelectExpeditionDay2Choice,
   onPetMarzipan,
   onOpenMarzipanCare,
+  onCatchSunbeam,
   onOpenWallArt,
   onToggleMusicBox,
   onOpenSecretCreator,
@@ -1316,16 +1327,22 @@ export const CafeHallScene: React.FC<CafeHallSceneProps> = React.memo(({
           className="relative z-20 flex shrink-0 items-end pb-0.5"
         >
           <MarzipanHelper
+            pose={marzipanPose}
             isPurring={marzipanPurring}
             petsCount={marzipanPetsCount}
             guestHappy={isHappy}
             weather={weather}
             isWarmLampMode={isLateAfternoon || isDayComplete}
+            musicBoxActive={hasMusicBox && musicBoxPlaying && !muted}
+            counterBubble={marzipanCounterBubble}
+            sunbeamAvailable={counterSunbeamAvailable}
+            sunbeamJustCaught={sunbeamJustCaught}
             equippedAccessories={equippedAccessories}
             largeMobile={isMobileOpenCafe}
             largeDesktop={!isWorkbenchOpen}
             onPet={onPetMarzipan}
             onOpenCare={onOpenMarzipanCare}
+            onCatchSunbeam={onCatchSunbeam}
           />
         </div>
 

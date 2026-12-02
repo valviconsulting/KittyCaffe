@@ -489,6 +489,45 @@
   }
 }
 
+@keyframes marzipan-music-sway {
+  0%, 100% {
+    transform: rotate(-2.2deg) translateY(0px);
+  }
+  25% {
+    transform: rotate(0deg) translateY(-2.5px);
+  }
+  50% {
+    transform: rotate(2.2deg) translateY(0px);
+  }
+  75% {
+    transform: rotate(0deg) translateY(-2.5px);
+  }
+}
+
+@keyframes marzipan-wave-hop {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  30% {
+    transform: translateY(-5px) rotate(-2.2deg) scale(1.03);
+  }
+  60% {
+    transform: translateY(-2px) rotate(2.2deg) scale(1.02);
+  }
+}
+
+@keyframes sunbeam-flutter {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1) rotate(-6deg);
+  }
+  33% {
+    transform: translate3d(5px, -6px, 0) scale(1.1) rotate(8deg);
+  }
+  66% {
+    transform: translate3d(-4px, -3px, 0) scale(0.96) rotate(-4deg);
+  }
+}
+
 @keyframes lamp-filament-pulse {
   0%, 100% {
     opacity: 0.72;
@@ -546,6 +585,18 @@
   animation: marzipan-cozy-stretch 0.72s ease-in-out 1;
   will-change: transform;
 }
+.animate-marzipan-sway {
+  animation: marzipan-music-sway 2.56s ease-in-out infinite;
+  will-change: transform;
+}
+.animate-marzipan-wave {
+  animation: marzipan-wave-hop 1.15s ease-in-out infinite;
+  will-change: transform;
+}
+.animate-sunbeam-flutter {
+  animation: sunbeam-flutter 2.8s ease-in-out infinite;
+  will-change: transform;
+}
 .animate-lamp-pulse {
   animation: lamp-filament-pulse 4.4s ease-in-out infinite;
 }
@@ -563,6 +614,9 @@
   .animate-guest-happy,
   .animate-marzipan-breathe,
   .animate-marzipan-stretch,
+  .animate-marzipan-sway,
+  .animate-marzipan-wave,
+  .animate-sunbeam-flutter,
   .animate-lamp-pulse,
   .animate-shooting-star,
   .animate-heart-rise,

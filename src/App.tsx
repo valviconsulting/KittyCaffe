@@ -145,6 +145,14 @@ import {
   recordSolvedMoodRiddle,
 } from './utils/livingFriendship';
 import {
+  MARZIPAN_IDLE_SLEEP_MS,
+  MARZIPAN_SUNBEAM_COINS,
+  advanceMarzipanJoy,
+  getMarzipanCounterBubble,
+  resolveMarzipanPose,
+  type MarzipanTreatId,
+} from './utils/marzipanLife';
+import {
   advanceMysteryStageOnNextMorning,
   createInitialRecipeMysteryState,
   getMysteryOrderRoleForSlot,
@@ -446,6 +454,9 @@ export function App() {
   const [isLatteArtOpen, setIsLatteArtOpen] = useState<boolean>(false);
   const [isSecretCreatorOpen, setIsSecretCreatorOpen] = useState<boolean>(false);
   const [isShopOpen, setIsShopOpen] = useState<boolean>(false);
+  const [shopInitialTab, setShopInitialTab] = useState<
+    'wardrobe' | 'decor' | 'recipes'
+  >('wardrobe');
   const [isFriendshipAlbumOpen, setIsFriendshipAlbumOpen] =
     useState<boolean>(false);
   const [isBackupOpen, setIsBackupOpen] = useState<boolean>(false);
@@ -484,6 +495,13 @@ export function App() {
   const [activeTab, setActiveTab] = useState<StationTab>('hot');
   const [isWorkbenchOpen, setIsWorkbenchOpen] = useState<boolean>(false);
   const [marzipanPurring, setMarzipanPurring] = useState<boolean>(false);
+  const [marzipanWavingOrderId, setMarzipanWavingOrderId] = useState<
+    number | null
+  >(() => order.id);
+  const [marzipanIdleSleep, setMarzipanIdleSleep] = useState<boolean>(false);
+  const [counterSunbeamAvailable, setCounterSunbeamAvailable] =
+    useState<boolean>(false);
+  const [sunbeamJustCaught, setSunbeamJustCaught] = useState<boolean>(false);
 
   // Serving Tray
   const [trayDrink, setTrayDrink] = useState<PreparedDrink | null>(null);
@@ -615,6 +633,7 @@ export function App() {
 
   // Cleanup active timers on unmount
   const marzipanTimerRef = useRef<number | null>(null);
+  const sunbeamCaughtTimerRef = useRef<number | null>(null);
   const nextGuestTimerRef = useRef<number | null>(null);
   const blendTimerRef = useRef<number | null>(null);
   const ovenIntervalRef = useRef<number | null>(null);
@@ -624,6 +643,8 @@ export function App() {
   useEffect(() => {
     return () => {
       if (marzipanTimerRef.current) window.clearTimeout(marzipanTimerRef.current);
+      if (sunbeamCaughtTimerRef.current)
+        window.clearTimeout(sunbeamCaughtTimerRef.current);
       if (nextGuestTimerRef.current) window.clearTimeout(nextGuestTimerRef.current);
       if (blendTimerRef.current) window.clearTimeout(blendTimerRef.current);
       if (ovenIntervalRef.current) window.clearInterval(ovenIntervalRef.current);
@@ -631,6 +652,39 @@ export function App() {
       if (celebrationTimerRef.current)
         window.clearTimeout(celebrationTimerRef.current);
       voice.stop();
+    };
+  }, []);
+
+  // Wave 2 Living Marzipan: stop waving hello cleanly after a few seconds
+  useEffect(() => {
+    if (marzipanWavingOrderId === null) return;
+    const waveMs = order.isHonoraryGuest ? 4200 : 2900;
+    const id = window.setTimeout(() => {
+      setMarzipanWavingOrderId(null);
+    }, waveMs);
+    return () => window.clearTimeout(id);
+  }, [marzipanWavingOrderId, order.isHonoraryGuest]);
+
+  // Wave 2 Living Marzipan: only curls up to nap after 45s of calm inactivity
+  useEffect(() => {
+    let idleTimer = window.setTimeout(() => {
+      setMarzipanIdleSleep(true);
+    }, MARZIPAN_IDLE_SLEEP_MS);
+
+    const handleActivity = () => {
+      setMarzipanIdleSleep((prev) => (prev ? false : prev));
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        setMarzipanIdleSleep(true);
+      }, MARZIPAN_IDLE_SLEEP_MS);
+    };
+
+    window.addEventListener('pointerdown', handleActivity, { passive: true });
+    window.addEventListener('keydown', handleActivity);
+    return () => {
+      window.clearTimeout(idleTimer);
+      window.removeEventListener('pointerdown', handleActivity);
+      window.removeEventListener('keydown', handleActivity);
     };
   }, []);
 
@@ -798,6 +852,8 @@ export function App() {
       nextGreeting
     );
     setOrder(next);
+    setMarzipanWavingOrderId(next.id);
+    setMarzipanIdleSleep(false);
     setSpeechText(nextGreeting);
     setEmotion('waiting');
     setLastReward(null);
@@ -908,9 +964,27 @@ export function App() {
     }
   };
 
+  // Wave 2 Living Marzipan: playful dancing golden butterfly/sunbeam on the counter every ~26s
+  useEffect(() => {
+    if (anyModalOpen || marzipanIdleSleep || isDayTargetReached(saveState.dayProgress)) {
+      return;
+    }
+    if (counterSunbeamAvailable) {
+      const hideId = window.setTimeout(() => {
+        setCounterSunbeamAvailable(false);
+      }, 14_000);
+      return () => window.clearTimeout(hideId);
+    }
+    const spawnId = window.setTimeout(() => {
+      setCounterSunbeamAvailable(true);
+    }, 26_000);
+    return () => window.clearTimeout(spawnId);
+  }, [anyModalOpen, marzipanIdleSleep, counterSunbeamAvailable, saveState.dayProgress]);
+
   const handlePetMarzipan = () => {
     sound.playPurr();
     setMarzipanPurring(true);
+    setMarzipanIdleSleep(false);
     canAutoSaveRef.current = true;
     setSaveState((prev) => ({
       ...prev,
@@ -925,7 +999,31 @@ export function App() {
     }, 1700);
   };
 
-  // --- Step 06: Personalization & Marzipan Care Handlers (StrictMode-pure) ---
+  const handleCatchCounterSunbeam = () => {
+    if (!counterSunbeamAvailable) return;
+    setCounterSunbeamAvailable(false);
+    setSunbeamJustCaught(true);
+    setMarzipanIdleSleep(false);
+    sound.playBrushSparkle(3);
+    sound.playPurr();
+    canAutoSaveRef.current = true;
+    setSaveState((prev) => ({
+      ...prev,
+      coins: prev.coins + MARZIPAN_SUNBEAM_COINS,
+      marzipanCare: {
+        ...prev.marzipanCare,
+        sunbeamCatches: prev.marzipanCare.sunbeamCatches + 1,
+      },
+    }));
+    if (sunbeamCaughtTimerRef.current) {
+      window.clearTimeout(sunbeamCaughtTimerRef.current);
+    }
+    sunbeamCaughtTimerRef.current = window.setTimeout(() => {
+      setSunbeamJustCaught(false);
+    }, 1800);
+  };
+
+  // --- Step 06 & Wave 2: Personalization & Marzipan Care Handlers (StrictMode-pure) ---
   const handleMarkLetterRead = (letterId: string) => {
     if (saveState.readLetterIds.includes(letterId)) return;
     canAutoSaveRef.current = true;
@@ -954,44 +1052,90 @@ export function App() {
   };
 
   const handleGiveMarzipanTreat = (
-    _treatId: 'fish_crunch' | 'cat_milk' | 'salmon_delight',
+    _treatId: MarzipanTreatId,
     cost: number
-  ) => {
-    if (cost > 0 && saveState.coins < cost) return;
+  ): boolean => {
+    if (cost > 0 && saveState.coins < cost) return false;
+    const previewJoy = advanceMarzipanJoy(saveState.marzipanCare, 'satiety');
     canAutoSaveRef.current = true;
     setSaveState((prev) => {
       if (cost > 0 && prev.coins < cost) return prev;
+      const joy = advanceMarzipanJoy(prev.marzipanCare, 'satiety');
       return {
         ...prev,
-        coins: prev.coins - cost,
+        coins: prev.coins - cost + joy.bonusCoins,
         marzipanCare: {
-          ...prev.marzipanCare,
-          treatsGiven: prev.marzipanCare.treatsGiven + 1,
+          ...joy.nextCare,
+          treatsGiven: joy.nextCare.treatsGiven + 1,
         },
       };
     });
+    return previewJoy.giftBoxTriggered;
   };
 
-  const handleCompleteYarnRound = (): boolean => {
+  const handleCompleteYarnRound = (): {
+    gotDailyBonus: boolean;
+    giftBoxTriggered: boolean;
+  } => {
     const currentDay = saveState.dayProgress.dayNumber;
     const deservesDailyBonus =
       saveState.marzipanCare.lastPlayRewardDay < currentDay;
+    const previewJoy = advanceMarzipanJoy(saveState.marzipanCare, 'play');
     canAutoSaveRef.current = true;
     setSaveState((prev) => {
-      const canClaim = prev.marzipanCare.lastPlayRewardDay < prev.dayProgress.dayNumber;
+      const canClaim =
+        prev.marzipanCare.lastPlayRewardDay < prev.dayProgress.dayNumber;
+      const joy = advanceMarzipanJoy(prev.marzipanCare, 'play');
       return {
         ...prev,
-        coins: prev.coins + (canClaim ? 5 : 0),
+        coins: prev.coins + (canClaim ? 5 : 0) + joy.bonusCoins,
         marzipanCare: {
-          ...prev.marzipanCare,
-          yarnGamesPlayed: prev.marzipanCare.yarnGamesPlayed + 1,
+          ...joy.nextCare,
+          yarnGamesPlayed: joy.nextCare.yarnGamesPlayed + 1,
           lastPlayRewardDay: canClaim
             ? prev.dayProgress.dayNumber
-            : prev.marzipanCare.lastPlayRewardDay,
+            : joy.nextCare.lastPlayRewardDay,
         },
       };
     });
-    return deservesDailyBonus;
+    return {
+      gotDailyBonus: deservesDailyBonus,
+      giftBoxTriggered: previewJoy.giftBoxTriggered,
+    };
+  };
+
+  const handleCompleteSunbeamRound = (): boolean => {
+    const previewJoy = advanceMarzipanJoy(saveState.marzipanCare, 'play');
+    canAutoSaveRef.current = true;
+    setSaveState((prev) => {
+      const joy = advanceMarzipanJoy(prev.marzipanCare, 'play');
+      return {
+        ...prev,
+        coins: prev.coins + joy.bonusCoins,
+        marzipanCare: {
+          ...joy.nextCare,
+          sunbeamCatches: joy.nextCare.sunbeamCatches + 1,
+        },
+      };
+    });
+    return previewJoy.giftBoxTriggered;
+  };
+
+  const handleCompleteBrushRound = (): boolean => {
+    const previewJoy = advanceMarzipanJoy(saveState.marzipanCare, 'affection');
+    canAutoSaveRef.current = true;
+    setSaveState((prev) => {
+      const joy = advanceMarzipanJoy(prev.marzipanCare, 'affection');
+      return {
+        ...prev,
+        coins: prev.coins + joy.bonusCoins,
+        marzipanCare: {
+          ...joy.nextCare,
+          brushCount: joy.nextCare.brushCount + 1,
+        },
+      };
+    });
+    return previewJoy.giftBoxTriggered;
   };
 
   const handleSaveSecretDrink = (recipe: SecretDrinkRecipe) => {
@@ -2694,6 +2838,25 @@ export function App() {
     }
   };
 
+  const marzipanPose = resolveMarzipanPose({
+    isPurring: marzipanPurring,
+    emotion,
+    isGreetingGuest: marzipanWavingOrderId === order.id,
+    justCaughtSunbeam: sunbeamJustCaught,
+    isIdleSleep: marzipanIdleSleep,
+    isDayComplete: isDayTargetReached(saveState.dayProgress),
+  });
+
+  const marzipanCounterBubble = getMarzipanCounterBubble({
+    pose: marzipanPose,
+    guestId: order.guestId,
+    weather: saveState.weather,
+    orderId: order.id,
+    emotion,
+    justCaughtSunbeam: sunbeamJustCaught,
+    sunbeamCatches: saveState.marzipanCare.sunbeamCatches,
+  });
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="cafe-outer-bg flex h-[100dvh] w-full justify-center overflow-hidden">
@@ -2727,6 +2890,7 @@ export function App() {
             }}
             onOpenShop={() => {
               sound.playPop();
+              setShopInitialTab('wardrobe');
               setIsShopOpen(true);
             }}
             onOpenFriendshipAlbum={() => {
@@ -2745,7 +2909,11 @@ export function App() {
             trayDrink={trayDrink}
             trayPastry={trayPastry}
             marzipanPurring={marzipanPurring}
+            marzipanPose={marzipanPose}
+            marzipanCounterBubble={marzipanCounterBubble}
             marzipanPetsCount={saveState.marzipanCare.petsCount}
+            counterSunbeamAvailable={counterSunbeamAvailable}
+            sunbeamJustCaught={sunbeamJustCaught}
             equippedAccessories={saveState.equippedAccessories}
             enabledDecor={saveState.enabledDecor}
             musicBoxPlaying={saveState.musicBoxPlaying}
@@ -2830,6 +2998,7 @@ export function App() {
               sound.playPop();
               setIsMarzipanCareOpen(true);
             }}
+            onCatchSunbeam={handleCatchCounterSunbeam}
             onOpenWallArt={() => {
               sound.playPop();
               setIsWallArtOpen(true);
@@ -3036,7 +3205,9 @@ export function App() {
 
             {isShopOpen && (
               <ShopModal
+                key={`shop-${shopInitialTab}`}
                 isOpen={isShopOpen}
+                initialTab={shopInitialTab}
                 coins={saveState.coins}
                 ownedAccessories={saveState.ownedAccessories}
                 equippedAccessories={saveState.equippedAccessories}
@@ -3242,6 +3413,13 @@ export function App() {
                 care={saveState.marzipanCare}
                 onGiveTreat={handleGiveMarzipanTreat}
                 onCompleteYarnRound={handleCompleteYarnRound}
+                onCompleteSunbeamRound={handleCompleteSunbeamRound}
+                onCompleteBrushRound={handleCompleteBrushRound}
+                onOpenWardrobe={() => {
+                  setIsMarzipanCareOpen(false);
+                  setShopInitialTab('wardrobe');
+                  setIsShopOpen(true);
+                }}
                 onClose={() => {
                   sound.playPop();
                   setIsMarzipanCareOpen(false);
