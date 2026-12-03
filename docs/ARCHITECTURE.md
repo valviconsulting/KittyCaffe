@@ -13,7 +13,7 @@
    - Теплий папір `#FAF4E8`, темно-коричневі контури `#5A3E32` (ніколи не різкий `#000000`), медово-дерев’яна стійка, пастельна шавлія `#BFD8C4` і теплі золотисті акценти.
    - Шрифти: `Comfortaa` (інтерфейс) + `Caveat` (рукописні заголовки й крейдяна дошка).
    - Реалістичні локальні ілюстрації інтер’єру (`bg-cafe`), квітучої тераси з гліциніями (`bg-terrace`), садка на підвіконні з гліциніями (`bg-garden`), 5 поз Марципана (`sleeping`, `awake`, `wave`, `happy`, `oops`) та портретів гостей у форматах `.webp` + `.png` (із безшовним inline-SVG fallback).
-5. **Офлайн-автономність (PWA)**: жодних зовнішніх бекендів; усі ілюстрації в `public/assets/`, усі 128 модульних аудіокліпів озвучки в `public/audio/voice/`, усі SFX + музична скринька синтезуються локально через Web Audio API (`src/services/sound.ts`), а Service Worker (`public/sw.js`) кешує застосунок і ресурси для гри без інтернету.
+5. **Офлайн-автономність (PWA)**: жодних зовнішніх бекендів; усі ілюстрації в `public/assets/`, усі 164 модульні аудіокліпи озвучки в `public/audio/voice/`, усі SFX + музична скринька синтезуються локально через Web Audio API (`src/services/sound.ts`), а Service Worker (`public/sw.js`, `mur-late-pwa-v4`) кешує застосунок і ресурси для гри без інтернету.
 
 ---
 
@@ -25,7 +25,7 @@
 | Build & Dev | Vite `8.3` (`@vitejs/plugin-react`) | Миттєвий HMR, code-splitting модалок (`React.lazy`) і production-збірка |
 | Styling | Tailwind CSS `4.3` (`@tailwindcss/vite`) + `src/index.css` | Адаптивна верстка (`390px–1920px`), тактильна 3D-дерев’яна стійка |
 | Animation | Framer Motion `14.14` | Пружні натискання, дихання персонажів, анімація качалки тіста, `MotionConfig reducedMotion="user"` |
-| Audio & Voice | Web Audio API (`sound.ts`) + Hybrid Voice (`voice.ts`) | Усі SFX (дзвіночок, пар, молоко, блендер, пічка, розкатування тіста, хрумкіт, щіточка, муркотіння) + 128 модульних українських MP3-кліпів (`scripts/generate-voice.py`) |
+| Audio & Voice | Web Audio API (`sound.ts`) + Studio Voice (`voice.ts`) | Усі SFX (дзвіночок, пар, молоко, блендер, пічка, розкатування тіста, хрумкіт, щіточка, муркотіння) + 164 студійні українські MP3-кліпи (`scripts/generate-voice.py`) |
 | Offline PWA | `public/sw.js` + `public/manifest.webmanifest` | Network-first для навігації (`index.html`), stale-while-revalidate для асетів, голосу та шрифтів (сумісний із `/` і `/KittyCaffe/`) |
 | Persistence | `localStorage` (`src/services/storage.ts`) | Ключ `mur_late_save_v1` із безпечною міграцією й allowlist-санітизацією старих збережень (`v1`–`v4+`) |
 | Quality | `oxlint` + `tsc -b` + `tests/domain.test.mts` | Статичний аналіз (0 попереджень/помилок), перевірка типів, доменні тести |
@@ -39,7 +39,7 @@ flowchart TD
   Main["src/main.tsx (+ Production SW registration)"] --> App["src/App.tsx (Root State & Orchestration)"]
   Storage["src/services/storage.ts (localStorage)"]
   Sound["src/services/sound.ts (Web Audio SFX + Music Box)"]
-  Voice["src/services/voice.ts (128 Modular MP3s + Web Speech Fallback)"]
+  Voice["src/services/voice.ts (164 Studio MP3s)"]
   Domain["src/data/* (recipes, guests, dialogues, livingFriendship, shop, customFriend, stickers, weather)"]
   Utils["src/utils/* (guidedHints, garden, marzipanLife, orderRandomizer)"]
   Types["src/types/game.ts (Shared Domain Contracts)"]

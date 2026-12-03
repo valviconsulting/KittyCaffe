@@ -56,4 +56,6 @@ export const CAFE_ASSETS = {
     iceCream: './assets/items/ing-iceCream.png',
     whippedCream: './assets/items/ing-whippedCream.png',
   } as Partial<Record<string, string>>,
+  wardrobe: {} as Partial<Record<string, string>>,
+  decor: {} as Partial<Record<string, string>>,
 } as const;

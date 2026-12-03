@@ -981,22 +981,10 @@ export function App() {
     setHintsOverride(null);
     if (nextKidsMode) {
       const currentOrder = orderRef.current;
-      const isScripted = Boolean(
-        currentOrder.birthdayStoryRole ||
-          currentOrder.mysteryRole ||
-          currentOrder.starlightRole ||
-          currentOrder.expeditionRole ||
-          currentOrder.friendGiftRole ||
-          currentOrder.isMoodRiddle
-      );
-      if (isScripted) {
-        voice.playClip('kids_mode_on');
-      } else {
-        void voice.playClips([
-          'kids_mode_on',
-          ...buildOrderVoiceClips(currentOrder),
-        ]);
-      }
+      void voice.playClips([
+        'kids_mode_on',
+        ...buildOrderVoiceClips(currentOrder),
+      ]);
     } else {
       voice.stop();
     }

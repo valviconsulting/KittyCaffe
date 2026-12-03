@@ -1,5 +1,7 @@
 import React, { useId } from 'react';
+import { CAFE_ASSETS } from '../../config/assets';
 import type { CafeDecorId, RegularGuestId } from '../../types/game';
+import { RasterSprite } from '../common/AssetIllustration';
 
 const INK = '#634333';
 
@@ -321,6 +323,10 @@ export const DecorPreviewSvg: React.FC<{
   decorId: CafeDecorId;
   className?: string;
 }> = ({ decorId, className = 'h-12 w-12' }) => {
+  const rasterSrc = CAFE_ASSETS.decor[decorId];
+  if (rasterSrc) {
+    return <RasterSprite src={rasterSrc} className={className} />;
+  }
   switch (decorId) {
     case 'daisy_vase':
       return <DaisyVaseSvg className={className} />;

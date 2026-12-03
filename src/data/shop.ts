@@ -55,7 +55,7 @@ export const MARZIPAN_WARDROBE: WardrobeShopItem[] = [
     slot: 'eyes',
     slotLabel: 'Окуляри',
     name: 'Рожеві окуляри-сердечка',
-    description: 'Найстильніші акварельні окуляри у формі сердечок!',
+    description: 'Найстильніші рожеві окуляри у формі сердечок!',
     price: 45,
     emoji: '🕶️',
     accentBg: '#FDF0F5',

@@ -165,7 +165,7 @@ export const GuestCharacterSvg: React.FC<GuestCharacterSvgProps> = ({
       viewBox="0 0 200 190"
       className={`${className} overflow-visible drop-shadow-[0_8px_12px_rgba(90,62,50,0.14)]`}
       role="img"
-      aria-label="Акварельний гість кав’ярні"
+      aria-label="Гість кав’ярні «Мур-Лате»"
     >
       <defs>
         <radialGradient id={`blush-${uid}`} cx="50%" cy="50%" r="50%">

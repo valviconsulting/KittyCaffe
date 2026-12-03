@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
-import { MARZIPAN_UPRIGHT_POSES_READY } from '../../config/assets';
+import { CAFE_ASSETS, MARZIPAN_UPRIGHT_POSES_READY } from '../../config/assets';
+import { RasterSprite } from '../common/AssetIllustration';
 import type {
   MarzipanAccessoryId,
   MarzipanEquipped,
@@ -605,8 +606,13 @@ export const MarzipanAccessoriesOverlaySvg: React.FC<{
 export const AccessoryPreviewSvg: React.FC<{
   accessoryId: MarzipanAccessoryId;
   className?: string;
-}> = ({ accessoryId, className = 'w-12 h-12' }) => (
-  <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+}> = ({ accessoryId, className = 'w-12 h-12' }) => {
+  const rasterSrc = CAFE_ASSETS.wardrobe[accessoryId];
+  if (rasterSrc) {
+    return <RasterSprite src={rasterSrc} className={className} />;
+  }
+  return (
+    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
     {accessoryId === 'chef_hat' && (
       <g transform="translate(32, 42) scale(0.32)">
         <path
@@ -736,5 +742,6 @@ export const AccessoryPreviewSvg: React.FC<{
         <circle cx="0" cy="38" r="5" fill={INK} />
       </g>
     )}
-  </svg>
-);
+    </svg>
+  );
+};

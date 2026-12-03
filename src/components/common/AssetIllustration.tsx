@@ -44,3 +44,35 @@ export const AssetIllustration: React.FC<AssetIllustrationProps> = ({
     </div>
   );
 };
+
+interface RasterSpriteProps {
+  src: string;
+  alt?: string;
+  className?: string;
+}
+
+/**
+ * Compact WebP-first inline sprite helper for station icons, pastries, drinks, and shop previews.
+ */
+export const RasterSprite: React.FC<RasterSpriteProps> = ({
+  src,
+  alt = '',
+  className = 'h-full w-full',
+}) => {
+  const webpSrc = src.endsWith('.png') ? src.replace(/\.png$/, '.webp') : null;
+  return (
+    <picture
+      className={`inline-block shrink-0 ${className}`}
+      aria-hidden={alt ? undefined : true}
+    >
+      {webpSrc && <source srcSet={webpSrc} type="image/webp" />}
+      <img
+        src={src}
+        alt={alt}
+        className="h-full w-full object-contain"
+        draggable={false}
+        decoding="async"
+      />
+    </picture>
+  );
+};

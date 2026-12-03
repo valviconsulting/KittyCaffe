@@ -48,7 +48,7 @@ export const TopBar: React.FC<TopBarProps> = React.memo(({
             Мур-Лате
           </h1>
           <p className="hidden xl:block text-[9.5px] font-semibold text-[#8F6B56] -mt-0.5">
-            Акварельна кав’ярня для тваринок
+            Затишна кав’ярня для тваринок
           </p>
         </div>
       </div>
