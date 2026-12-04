@@ -1,11 +1,13 @@
 import { motion } from 'framer-motion';
 import React, { useId } from 'react';
+import { CAFE_ASSETS } from '../../config/assets';
 import type {
   BlenderIngredientId,
   HotIngredientId,
   PreparedDrink,
   TallGlassIngredientId,
 } from '../../types/game';
+import { RasterSprite } from '../common/AssetIllustration';
 import { TakeawayCupSvg } from './TakeawayCupSvg';
 
 interface HotCupSvgProps {
@@ -1110,6 +1112,36 @@ export const BlenderSvg: React.FC<BlenderSvgProps> = ({
   );
 };
 
+function resolveDrinkRaster(drink: PreparedDrink): string | null {
+  if (drink.takeaway) return null;
+  if (drink.category === 'hot') {
+    const ing = drink.ingredients;
+    if ((ing.matcha ?? 0) > 0) return CAFE_ASSETS.drinks.matcha_latte ?? null;
+    if ((ing.cocoa ?? 0) > 0) return CAFE_ASSETS.drinks.cocoa_marshmallow ?? null;
+    if ((ing.espresso ?? 0) > 0) {
+      if ((ing.warmMilk ?? 0) > 0 || (ing.foam ?? 0) > 0) {
+        return CAFE_ASSETS.drinks.cappuccino ?? null;
+      }
+      return CAFE_ASSETS.drinks.espresso ?? null;
+    }
+    if ((ing.warmMilk ?? 0) > 0 || (ing.foam ?? 0) > 0) {
+      return CAFE_ASSETS.drinks.babyccino ?? null;
+    }
+    return null;
+  }
+  if (drink.category === 'milkshake') {
+    if ((drink.blenderIngredients.strawberrySyrup ?? 0) > 0) {
+      return CAFE_ASSETS.drinks.strawberry_milkshake ?? null;
+    }
+    return CAFE_ASSETS.drinks.vanilla_milkshake ?? null;
+  }
+  const ing = drink.ingredients;
+  if ((ing.orangeJuice ?? 0) > 0 || (ing.strawberrySyrup ?? 0) > 0) {
+    return CAFE_ASSETS.drinks.sunrise ?? null;
+  }
+  return CAFE_ASSETS.drinks.kids_mojito ?? null;
+}
+
 export const DrinkPreviewSvg: React.FC<{
   drink: PreparedDrink;
   className?: string;
@@ -1123,6 +1155,25 @@ export const DrinkPreviewSvg: React.FC<{
             src={drink.latteArtDataUrl}
             alt="Мініатюра лате-арту"
             className="absolute -right-1 -top-1 h-6 w-6 rounded-full border-2 border-[#FFFDF8] object-cover shadow-sm ring-1 ring-[#A67D58]"
+          />
+        )}
+      </div>
+    );
+  }
+
+  const rasterSrc = resolveDrinkRaster(drink);
+  if (rasterSrc) {
+    return (
+      <div className={`relative inline-flex items-center justify-center ${className}`}>
+        <RasterSprite
+          src={rasterSrc}
+          className="h-full w-full drop-shadow-[0_3px_5px_rgba(90,54,28,0.22)]"
+        />
+        {drink.category === 'hot' && drink.latteArtDataUrl && (
+          <img
+            src={drink.latteArtDataUrl}
+            alt="Мініатюра лате-арту"
+            className="absolute -right-1 -top-1 h-7 w-7 rounded-full border-2 border-[#FFFDF8] object-cover shadow-sm ring-1 ring-[#A67D58]"
           />
         )}
       </div>

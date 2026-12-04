@@ -695,7 +695,7 @@ export const HotDrinksStation: React.FC<HotDrinksStationProps> = ({
 
                     <IngredientIconSvg
                       type={item.id}
-                      className={`relative z-10 h-5 w-5 sm:h-6 sm:w-6 shrink-0 drop-shadow-[0_1px_1px_rgba(90,62,50,0.16)] transition-transform ${
+                      className={`relative z-10 h-6 w-6 sm:h-7 sm:w-7 shrink-0 drop-shadow-[0_1px_2px_rgba(90,62,50,0.2)] transition-transform ${
                         isPouringMilk ? '-rotate-12 scale-105' : ''
                       }`}
                     />
@@ -757,7 +757,7 @@ export const HotDrinksStation: React.FC<HotDrinksStationProps> = ({
 
                   <IngredientIconSvg
                     type={item.id}
-                    className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 drop-shadow-[0_1px_1px_rgba(90,62,50,0.16)]"
+                    className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 drop-shadow-[0_1px_2px_rgba(90,62,50,0.2)]"
                   />
                   <span className="text-[9.5px] min-[420px]:text-[11px] sm:text-xs font-bold leading-[1.12] text-[#4D3224]">
                     {item.label}

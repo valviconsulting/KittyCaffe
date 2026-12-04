@@ -1,10 +1,40 @@
 import React, { useId } from 'react';
+import { CAFE_ASSETS } from '../../config/assets';
 import type { PreparedPastry } from '../../types/game';
+import { RasterSprite } from '../common/AssetIllustration';
 
 interface PastrySvgProps {
   pastry: PreparedPastry;
   showPlate?: boolean;
   className?: string;
+}
+
+function resolvePastryRaster(
+  pastry: PreparedPastry,
+  showPlate: boolean
+): string | null {
+  switch (pastry.type) {
+    case 'croissant':
+      return CAFE_ASSETS.pastries.croissant ?? null;
+    case 'cookie':
+      return CAFE_ASSETS.pastries.cookie ?? null;
+    case 'carrot_cake':
+      return CAFE_ASSETS.pastries.carrot_cake ?? null;
+    case 'donut':
+      if (pastry.glaze === 'pink') return CAFE_ASSETS.pastries.donut_pink ?? null;
+      if (pastry.glaze === 'chocolate') return CAFE_ASSETS.pastries.donut_chocolate ?? null;
+      if (pastry.glaze === 'caramel') return CAFE_ASSETS.pastries.donut_caramel ?? null;
+      return null;
+    case 'waffle':
+      if (pastry.topping === 'honey') return CAFE_ASSETS.pastries.waffle_honey ?? null;
+      if (pastry.topping === 'berry') return CAFE_ASSETS.pastries.waffle_berry ?? null;
+      return null;
+    case 'pizza':
+      // Show realistic artisan pizza in showcase buttons; keep interactive dynamic toppings on the live plate
+      return !showPlate ? (CAFE_ASSETS.pastries.pizza ?? null) : null;
+    default:
+      return null;
+  }
 }
 
 export const PastrySvg: React.FC<PastrySvgProps> = ({
@@ -13,6 +43,76 @@ export const PastrySvg: React.FC<PastrySvgProps> = ({
   className = 'w-28 h-24',
 }) => {
   const uid = useId().replace(/:/g, '');
+  const rasterSrc = resolvePastryRaster(pastry, showPlate);
+
+  if (rasterSrc) {
+    const isWarmedCroissant = pastry.type === 'croissant' && pastry.warmed;
+    const showExtraSprinkles =
+      pastry.type === 'donut' &&
+      pastry.sprinkles &&
+      pastry.glaze !== 'pink';
+
+    return (
+      <div
+        className={`relative inline-flex items-center justify-center ${className}`}
+        role="img"
+        aria-label="Десерт"
+      >
+        {showPlate && (
+          <svg
+            viewBox="0 0 150 48"
+            className="pointer-events-none absolute bottom-0 inset-x-0 w-full h-[38%]"
+            aria-hidden="true"
+          >
+            <ellipse cx="75" cy="30" rx="64" ry="13" fill="#5A361B" opacity="0.2" />
+            <ellipse
+              cx="75"
+              cy="26"
+              rx="62"
+              ry="13"
+              fill="#FFFDF9"
+              stroke="#C9A886"
+              strokeWidth="2.4"
+            />
+            <ellipse cx="75" cy="26" rx="46" ry="8.5" fill="#F6E9D7" opacity="0.7" />
+          </svg>
+        )}
+        <RasterSprite
+          src={rasterSrc}
+          className={`relative z-10 ${
+            showPlate ? 'h-[82%] w-[82%] -translate-y-1' : 'h-full w-full'
+          } drop-shadow-[0_3px_4px_rgba(90,54,28,0.24)] ${
+            isWarmedCroissant ? 'brightness-[1.03] saturate-[1.12]' : ''
+          }`}
+        />
+        {isWarmedCroissant && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-1 right-2 z-20 animate-pulse text-xs"
+          >
+            ✨
+          </span>
+        )}
+        {showExtraSprinkles && (
+          <svg
+            viewBox="0 0 100 100"
+            className="pointer-events-none absolute inset-0 z-20 h-full w-full"
+            aria-hidden="true"
+          >
+            <g strokeLinecap="round" strokeWidth="3.2">
+              <line x1="34" y1="36" x2="39" y2="33" stroke="#FF8CB4" />
+              <line x1="60" y1="33" x2="65" y2="37" stroke="#FFE173" />
+              <line x1="46" y1="28" x2="52" y2="27" stroke="#8CE4D6" />
+              <line x1="68" y1="48" x2="72" y2="44" stroke="#FFFDF8" />
+              <line x1="30" y1="50" x2="34" y2="54" stroke="#FFE173" />
+              <line x1="52" y1="62" x2="58" y2="60" stroke="#FF8CB4" />
+              <line x1="40" y1="60" x2="44" y2="64" stroke="#8CE4D6" />
+            </g>
+          </svg>
+        )}
+      </div>
+    );
+  }
 
   return (
     <svg viewBox="0 0 150 120" className={className} aria-label="Десерт">

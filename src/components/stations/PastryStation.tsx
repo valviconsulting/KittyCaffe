@@ -66,8 +66,8 @@ export const PastryStation: React.FC<PastryStationProps> = ({
       grad: 'linear-gradient(155deg, #FFF3F6 0%, #F6D2DC 100%)',
       sample: {
         type: 'donut',
-        glaze: 'none',
-        sprinkles: false,
+        glaze: 'pink',
+        sprinkles: true,
       } as PreparedPastry,
     },
     {

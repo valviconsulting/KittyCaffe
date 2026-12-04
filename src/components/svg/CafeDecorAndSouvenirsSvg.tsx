@@ -5,11 +5,20 @@ import { RasterSprite } from '../common/AssetIllustration';
 
 const INK = '#634333';
 
-/** Shop Decor 1: Hand-Glazed Sage Ceramic Bud Vase with Chamomile Daisies on Counter */
+/** Shop Decor 1: Hand-Painted Cream Ceramic Pitcher-Vase with Fresh Daisies on Counter */
 export const DaisyVaseSvg: React.FC<{ className?: string }> = ({
   className = 'h-12 w-10',
 }) => {
   const uid = useId().replace(/:/g, '');
+  const rasterSrc = CAFE_ASSETS.decor.daisy_vase;
+  if (rasterSrc) {
+    return (
+      <RasterSprite
+        src={rasterSrc}
+        className={`${className} drop-shadow-[0_3px_4px_rgba(74,43,20,0.28)]`}
+      />
+    );
+  }
   return (
     <svg viewBox="0 0 48 62" className={className} aria-hidden="true">
       <defs>
@@ -120,6 +129,15 @@ export const CatWallClockSvg: React.FC<{ className?: string }> = ({
   className = 'h-16 w-12',
 }) => {
   const uid = useId().replace(/:/g, '');
+  const rasterSrc = CAFE_ASSETS.decor.cat_clock;
+  if (rasterSrc) {
+    return (
+      <RasterSprite
+        src={rasterSrc}
+        className={`${className} drop-shadow-[0_3px_5px_rgba(74,43,20,0.28)]`}
+      />
+    );
+  }
   return (
     <svg viewBox="0 0 64 88" className={className} aria-hidden="true">
       <defs>
@@ -173,6 +191,27 @@ export const MusicBoxCounterSvg: React.FC<{
   className?: string;
 }> = ({ isPlaying = false, className = 'h-10 w-12' }) => {
   const uid = useId().replace(/:/g, '');
+  const rasterSrc = CAFE_ASSETS.decor.music_box;
+  if (rasterSrc) {
+    return (
+      <div className={`relative inline-flex items-center justify-center ${className}`} aria-hidden="true">
+        {isPlaying && (
+          <>
+            <span className="animate-zzz-1 pointer-events-none absolute -top-2.5 left-1 text-xs font-bold text-[#E97E9E]">
+              ♪
+            </span>
+            <span className="animate-zzz-2 pointer-events-none absolute -top-3 right-1 text-xs font-bold text-[#E97E9E]">
+              ♫
+            </span>
+          </>
+        )}
+        <RasterSprite
+          src={rasterSrc}
+          className="h-full w-full drop-shadow-[0_3px_4px_rgba(74,43,20,0.3)]"
+        />
+      </div>
+    );
+  }
   return (
     <svg viewBox="0 0 64 54" className={className} aria-hidden="true">
       <defs>
@@ -211,6 +250,24 @@ export const CozyMushroomLampSvg: React.FC<{ className?: string }> = ({
   className = 'h-12 w-10',
 }) => {
   const uid = useId().replace(/:/g, '');
+  const rasterSrc = CAFE_ASSETS.decor.cozy_lamp;
+  if (rasterSrc) {
+    return (
+      <div className={`relative inline-flex items-center justify-center ${className}`} aria-hidden="true">
+        <span
+          className="animate-lamp-pulse pointer-events-none absolute -inset-2 rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(255,230,148,0.62) 0%, rgba(255,184,92,0.22) 55%, rgba(255,184,92,0) 75%)',
+          }}
+        />
+        <RasterSprite
+          src={rasterSrc}
+          className="relative z-10 h-full w-full drop-shadow-[0_3px_5px_rgba(74,43,20,0.3)]"
+        />
+      </div>
+    );
+  }
   return (
     <svg viewBox="0 0 56 66" className={className} aria-hidden="true">
       <defs>
@@ -264,6 +321,15 @@ export const HangingStrawberryBasketSvg: React.FC<{ className?: string }> = ({
   className = 'h-20 w-16',
 }) => {
   const uid = useId().replace(/:/g, '');
+  const rasterSrc = CAFE_ASSETS.decor.hanging_fern;
+  if (rasterSrc) {
+    return (
+      <RasterSprite
+        src={rasterSrc}
+        className={`${className} drop-shadow-[0_4px_6px_rgba(74,43,20,0.28)]`}
+      />
+    );
+  }
   return (
     <svg viewBox="0 0 74 96" className={className} aria-hidden="true">
       <defs>
